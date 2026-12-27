@@ -28,15 +28,18 @@
     "targets": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "accepted_scenes"
-      ],
       "properties": {
         "accepted_scenes": {
           "type": "integer",
           "minimum": 1
+        },
+        "level_score": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
         }
-      }
+      },
+      "minProperties": 1
     },
     "limits": {
       "type": "object",

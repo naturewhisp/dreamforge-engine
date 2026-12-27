@@ -1,4 +1,4 @@
-import type { Scene, Vec3 } from '../types.ts';
+import type { Operation, Scene, SceneDelta, SimpleOperation, Vec3 } from '../types.ts';
 
 export interface Mover {
   entity_id: string;
@@ -25,6 +25,23 @@ export interface Level {
   scene: Scene;
   rules: LevelRules;
 }
+
+export type RuleOperation =
+  | { op: 'set_spawn'; value: Vec3 }
+  | { op: 'set_goal'; entity_id: string }
+  | { op: 'set_hazard' | 'set_collectible'; entity_id: string; value: boolean }
+  | { op: 'set_mover'; mover: Mover }
+  | { op: 'remove_mover'; entity_id: string };
+
+/** Modifica di un livello: prima la scena, poi le regole di gioco. */
+export interface LevelDelta extends Omit<SceneDelta, 'scene_id' | 'operations'> {
+  level_id: string;
+  scene_operations: Operation[];
+  rule_operations: RuleOperation[];
+}
+
+/** Operazioni senza skill: rigiocarle dà lo stesso risultato anche se una skill cambia. */
+export interface ExpandedOperations { scene_operations: SimpleOperation[]; rule_operations: RuleOperation[] }
 
 export interface GameConcept {
   schema_version: '0.1';

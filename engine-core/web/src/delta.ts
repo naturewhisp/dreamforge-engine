@@ -55,6 +55,16 @@ export function applyDelta(base: Scene, value: unknown, options: ApplyOptions = 
   }
 
   const scene = structuredClone(base);
+  const outcome = applyOperations(scene, options.previousOperations ?? [], delta.operations);
+  if (!outcome.ok) return { ok: false, error: outcome.error };
+  const { expanded } = outcome;
+  const problems = checkScene(scene);
+  if (problems.length > 0) return failed('invalid_result', 'il delta produce una scena non valida', { details: problems });
+  return { ok: true, scene, state_hash: stateHash(scene), expanded_operations: expanded };
+}
+
+/** Esegue le operazioni **sulla scena ricevuta**, espandendo le skill. Chi chiama passa una copia. */
+export function applyOperations(scene: Scene, previous: Operation[], operations: Operation[]): { ok: true; expanded: SimpleOperation[] } | { ok: false; error: DeltaError } {
   const expanded: SimpleOperation[] = [];
   const run = (operation: Operation) => {
     for (const simple of expand(scene, operation)) {
@@ -64,15 +74,13 @@ export function applyDelta(base: Scene, value: unknown, options: ApplyOptions = 
   };
   let index: number | undefined;
   try {
-    options.previousOperations?.forEach(run);
-    for (index = 0; index < delta.operations.length; index++) run(delta.operations[index]!);
+    previous.forEach(run);
+    for (index = 0; index < operations.length; index++) run(operations[index]!);
   } catch (error) {
-    if (error instanceof OperationError) return failed(error.code, error.message, index === undefined ? {} : { operation_index: index });
+    if (error instanceof OperationError) return { ok: false, error: { code: error.code, message: error.message, ...(index === undefined ? {} : { operation_index: index }) } };
     throw error;
   }
-  const problems = checkScene(scene);
-  if (problems.length > 0) return failed('invalid_result', 'il delta produce una scena non valida', { details: problems });
-  return { ok: true, scene, state_hash: stateHash(scene), expanded_operations: expanded };
+  return { ok: true, expanded };
 }
 
 function failed(code: DeltaErrorCode, message: string, extra: Partial<DeltaError> = {}): ApplyResult {

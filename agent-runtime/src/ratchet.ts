@@ -19,13 +19,16 @@ export const REGRESSION_TOLERANCE = 0.02;
 /** Guadagno minimo sul totale: sotto questa soglia è rumore. */
 export const MIN_GAIN = 0.003;
 
+/** Guadagno richiesto. Chi corregge un difetto non deve alzare il voto: basta non perdere terreno. */
+export interface JudgeOptions { gain?: number }
+
 /** `best` contiene il massimo raggiunto finora in ogni aspetto. */
-export function judge(champion: Evaluation, candidate: Evaluation, best: Record<string, number>): Judgement {
+export function judge(champion: Evaluation, candidate: Evaluation, best: Record<string, number>, { gain = MIN_GAIN }: JudgeOptions = {}): Judgement {
   if (candidate.blocked_by.length > 0) return { accepted: false, rule: 'Q2_blocked' };
   if (champion.blocked_by.length > 0) return { accepted: true, rule: 'Q1_improved' };
   const regressed = Object.entries(best).some(([aspect, value]) => (candidate.aspects[aspect] ?? 0) < value - REGRESSION_TOLERANCE);
   if (regressed) return { accepted: false, rule: 'Q3_regression' };
-  return candidate.total >= champion.total + MIN_GAIN ? { accepted: true, rule: 'Q1_improved' } : { accepted: false, rule: 'Q4_no_gain' };
+  return candidate.total >= champion.total + gain ? { accepted: true, rule: 'Q1_improved' } : { accepted: false, rule: 'Q4_no_gain' };
 }
 
 export interface ImproveStep<E extends Evaluation> extends Judgement {

@@ -60,7 +60,7 @@ h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.0
 #aspects em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 #go{display:flex;gap:10px;flex-wrap:wrap}
 #play{background:var(--accent);color:#fff;flex:1 1 150px;min-height:54px;font-size:19px}
-#watch,#sound{background:#f6dcc0;min-height:54px}
+#watch,#sound,#save{background:#f6dcc0;min-height:54px}
 #watch{flex:1 1 180px}
 #sound[aria-pressed=true]{background:var(--sun)}
 #hint{font-size:14px}
@@ -71,7 +71,7 @@ h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.0
     <p id="lead">Salta da un tetto all'altro e raggiungi la lanterna. Stesso concept, tre momenti del miglioramento automatico: provali e senti la differenza.</p>
     <div id="versions" role="group" aria-label="Versione del livello"></div>
     <ul id="aspects" aria-label="Voti misurati, da 0 a 100"></ul>
-    <div id="go"><button id="play" disabled>Carico…</button><button id="watch" disabled>Guarda il simulato</button><button id="sound" aria-pressed="false">Suono</button></div>
+    <div id="go"><button id="play" disabled>Carico…</button><button id="watch" disabled>Guarda il simulato</button><button id="sound" aria-pressed="false">Suono</button><button id="save" hidden>Salva l'ultima partita</button></div>
     <p id="hint">Telefono: leva a sinistra, salto a destra, trascina per girare la vista. Computer: frecce o WASD, spazio, mouse.</p>
   </section>
 </main>

@@ -182,6 +182,57 @@ Nessuna operazione può cambiare `semantic_class`, `bounds` o `seed`: servirebbe
 
 ---
 
+### 3.3 LevelDelta
+
+Un livello è una scena più le regole di gioco (§10), e spesso cambiano insieme: togliere un pericolo significa togliere l'oggetto **e** la regola. Gli agenti consegnano quindi un `LevelDelta`:
+
+```json
+{
+  "schema_version": "0.1",
+  "delta_id": "delta_0002",
+  "level_id": "level_three_platforms",
+  "base_state_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "extends_attempt_id": null,
+  "author": {
+    "role": "architect",
+    "model_profile_id": "mock",
+    "prompt_version_id": "architect_001"
+  },
+  "intent": "Allarga il secondo salto e trasforma la piattaforma in un ascensore",
+  "scene_operations": [
+    {
+      "op": "translate",
+      "entity_id": "platform_01",
+      "axis": "x",
+      "value": 0.5
+    }
+  ],
+  "rule_operations": [
+    {
+      "op": "set_mover",
+      "mover": {
+        "entity_id": "platform_01",
+        "offset": [
+          0,
+          1.5,
+          0
+        ],
+        "period_s": 5,
+        "phase": 0
+      }
+    }
+  ]
+}
+```
+
+- `scene_operations`: le stesse del §3.1, eseguite per prime.
+- `rule_operations`: `set_spawn`, `set_goal`, `set_hazard`, `set_collectible`, `set_mover`, `remove_mover`. È un insieme chiuso: niente codice.
+- Valgono le regole del §3.2. Se alla fine una regola indica un oggetto che non esiste, il delta è respinto per intero.
+- `base_state_hash` è l'impronta di scena e regole insieme.
+- `bounds` non cambia mai: chi avvia l'esecuzione fissa uno spazio abbastanza grande.
+
+---
+
 ## 4. Snapshot
 
 Lo snapshot è una cartella con immagini separate più un file di metadati.
@@ -364,41 +415,121 @@ Ogni scelta autonoma lascia un record. È ciò che permette di capire a posterio
 
 ---
 
-## 8. Telemetria SQLite
+## 8. Registro SQLite
 
 Il database è anche la lavagna condivisa degli agenti. Scrive solo il kernel.
+
+**Il registro degli eventi è l'unica fonte** (ADR-021). Compiti, tentativi, decisioni e transizioni approvate sono viste: non si possono scrivere, quindi non possono divergere. Lo schema in uso è `agent-runtime/src/kernel/schema.sql`:
 
 ```sql
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE runs (
+CREATE TABLE IF NOT EXISTS runs (
   run_id TEXT PRIMARY KEY,
   kind TEXT NOT NULL CHECK (kind IN ('mission','evaluation','dream')),
-  suite TEXT CHECK (suite IN ('train','validation','holdout')),
-  config_id TEXT NOT NULL,
-  mandate_json TEXT,
   started_at TEXT NOT NULL,
   ended_at TEXT,
-  end_reason TEXT CHECK (end_reason IN ('completed','budget','unreachable','stopped','error')),
-  CHECK ((kind = 'evaluation') = (suite IS NOT NULL)),
-  CHECK (kind = 'evaluation' OR mandate_json IS NOT NULL)
+  end_reason TEXT CHECK (end_reason IN ('completed','budget','unreachable','stopped','error'))
 );
 
--- Registro in sola aggiunta: è la fonte per ripresa e ripetizione.
-CREATE TABLE events (
+-- Livelli approvati, ognuno una volta sola. Gli altri si ricostruiscono applicando i delta.
+CREATE TABLE IF NOT EXISTS levels (
+  state_hash TEXT PRIMARY KEY,
+  level_json TEXT NOT NULL
+);
+
+-- Registro in sola aggiunta: è l'unica fonte. active_ms è il tempo di lavoro, pause escluse.
+CREATE TABLE IF NOT EXISTS events (
   seq INTEGER PRIMARY KEY AUTOINCREMENT,
   run_id TEXT NOT NULL REFERENCES runs(run_id),
   type TEXT NOT NULL,
   payload_json TEXT NOT NULL,
+  active_ms INTEGER NOT NULL,
   created_at TEXT NOT NULL
 );
 
-CREATE TRIGGER events_no_update BEFORE UPDATE ON events
+CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events
 BEGIN SELECT RAISE(ABORT, 'events è in sola aggiunta'); END;
 
-CREATE TRIGGER events_no_delete BEFORE DELETE ON events
+CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events
 BEGIN SELECT RAISE(ABORT, 'events è in sola aggiunta'); END;
 
+-- Tutto il resto è una vista sul registro, quindi non può divergere.
+CREATE VIEW IF NOT EXISTS decisions AS
+SELECT seq, run_id,
+       payload_json ->> '$.decision.decision_id' AS decision_id,
+       payload_json ->> '$.decision.task_id' AS task_id,
+       payload_json ->> '$.decision.class' AS class,
+       payload_json ->> '$.decision.subject' AS subject,
+       payload_json ->> '$.decision.outcome' AS outcome,
+       payload_json ->> '$.decision.decided_by' AS decided_by,
+       payload_json ->> '$.decision.rule_id' AS rule_id,
+       payload_json ->> '$.decision.rationale' AS rationale
+FROM events WHERE type = 'decision';
+
+CREATE VIEW IF NOT EXISTS tasks AS
+SELECT q.run_id,
+       q.payload_json ->> '$.task.task_id' AS task_id,
+       q.payload_json ->> '$.task.goal' AS goal,
+       COALESCE(c.payload_json ->> '$.status', CASE WHEN o.seq IS NULL THEN 'queued' ELSE 'open' END) AS status,
+       c.payload_json ->> '$.attempt_id' AS accepted_attempt_id
+FROM events q
+LEFT JOIN events o ON o.run_id = q.run_id AND o.type = 'task_opened'
+  AND o.payload_json ->> '$.task_id' = q.payload_json ->> '$.task.task_id'
+LEFT JOIN events c ON c.run_id = q.run_id AND c.type = 'task_closed'
+  AND c.payload_json ->> '$.task_id' = q.payload_json ->> '$.task.task_id'
+WHERE q.type = 'task_queued';
+
+CREATE VIEW IF NOT EXISTS attempts AS
+SELECT p.run_id,
+       p.payload_json ->> '$.attempt_id' AS attempt_id,
+       p.payload_json ->> '$.task_id' AS task_id,
+       p.payload_json ->> '$.delta.author.model_profile_id' AS model_profile_id,
+       p.payload_json ->> '$.delta.author.prompt_version_id' AS prompt_version_id,
+       p.payload_json -> '$.delta' AS delta_json,
+       k.payload_json ->> '$.checked.state_hash' AS result_state_hash,
+       k.payload_json ->> '$.checked.evaluation.total' AS total,
+       COALESCE(c.payload_json ->> '$.outcome', 'pending') AS outcome,
+       c.payload_json ->> '$.rule' AS rule_id
+FROM events p
+LEFT JOIN events k ON k.run_id = p.run_id AND k.type = 'attempt_checked'
+  AND k.payload_json ->> '$.attempt_id' = p.payload_json ->> '$.attempt_id'
+LEFT JOIN events c ON c.run_id = p.run_id AND c.type = 'attempt_closed'
+  AND c.payload_json ->> '$.attempt_id' = p.payload_json ->> '$.attempt_id'
+WHERE p.type = 'attempt_proposed';
+
+-- Solo le transizioni accettate senza riserva entrano nel materiale di studio.
+CREATE VIEW IF NOT EXISTS approved_transitions AS
+SELECT a.run_id, a.attempt_id, a.task_id, a.delta_json, a.result_state_hash
+FROM attempts a
+JOIN tasks t ON t.run_id = a.run_id AND t.accepted_attempt_id = a.attempt_id
+JOIN runs r ON r.run_id = a.run_id
+WHERE r.kind = 'mission' AND t.status = 'accepted';
+```
+
+Ogni passo del kernel aggiunge un gruppo di eventi, tutto intero o per niente:
+
+| Evento | Quando |
+|---|---|
+| `run_started`, `run_resumed`, `run_ended` | inizio, ripresa, fine |
+| `decision` | ogni scelta, con il record del §7 |
+| `task_queued`, `task_opened`, `task_closed` | vita di un compito |
+| `attempt_proposed` | l'Architect ha risposto: si salva subito, prima di misurare |
+| `attempt_checked` | delta applicato e misurato |
+| `attempt_reviewed` | parere del Critic, `null` se non ha risposto |
+| `attempt_closed` | esito del tentativo e motivo |
+| `level_updated` | nuova versione approvata |
+| `strategy_changed`, `director_answered`, `profile_changed` | cambi di approccio e di modello |
+
+**Ripetizione.** Rileggendo gli eventi si riapplica ogni delta, si rifà ogni scelta e si confronta con ciò che è scritto. Con `--measure` si rifanno anche le misure.
+
+Restano fuori dal materiale di studio le transizioni accettate con riserva e quelle prodotte durante valutazioni e cicli dream, altrimenti `holdout` finirebbe nel training.
+
+### 8.1 Tabelle previste
+
+Si aggiungono quando servono: profili, prompt e misure in M2, conoscenza e valutazioni in M4. Bozza:
+
+```sql
 CREATE TABLE model_profiles (
   model_profile_id TEXT PRIMARY KEY,
   model_name TEXT NOT NULL,
@@ -418,82 +549,10 @@ CREATE TABLE prompt_versions (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE scene_states (
-  state_hash TEXT PRIMARY KEY,
-  state_json TEXT NOT NULL,
-  created_at TEXT NOT NULL
-);
-
-CREATE TABLE scenes (
-  scene_id TEXT PRIMARY KEY,
-  run_id TEXT NOT NULL REFERENCES runs(run_id),
-  approved_state_hash TEXT NOT NULL REFERENCES scene_states(state_hash)
-);
-
-CREATE TABLE tasks (
-  task_id TEXT PRIMARY KEY,
-  run_id TEXT NOT NULL REFERENCES runs(run_id),
-  parent_task_id TEXT REFERENCES tasks(task_id),
-  scene_id TEXT NOT NULL REFERENCES scenes(scene_id),
-  goal TEXT NOT NULL,
-  acceptance_json TEXT NOT NULL,
-  status TEXT NOT NULL CHECK (status IN
-    ('queued','proposing','verifying','reviewing','accepted','accepted_with_reservations','parked','aborted')),
-  created_at TEXT NOT NULL,
-  closed_at TEXT
-);
-
-CREATE TABLE attempts (
-  attempt_id TEXT PRIMARY KEY,
-  task_id TEXT NOT NULL REFERENCES tasks(task_id),
-  attempt_index INTEGER NOT NULL,
-  base_state_hash TEXT NOT NULL REFERENCES scene_states(state_hash),
-  extends_attempt_id TEXT REFERENCES attempts(attempt_id),
-  model_profile_id TEXT REFERENCES model_profiles(model_profile_id),
-  prompt_version_id TEXT REFERENCES prompt_versions(prompt_version_id),
-  delta_json TEXT NOT NULL,
-  expanded_operations_json TEXT,
-  result_state_hash TEXT REFERENCES scene_states(state_hash),
-  snapshot_path TEXT,
-  outcome TEXT NOT NULL DEFAULT 'pending' CHECK (outcome IN
-    ('pending','rejected','accepted','accepted_with_reservations')),
-  created_at TEXT NOT NULL,
-  UNIQUE (task_id, attempt_index)
-);
-
-CREATE TABLE verification_reports (
-  report_id TEXT PRIMARY KEY,
-  attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),
-  verifier_version TEXT NOT NULL,
-  result TEXT NOT NULL CHECK (result IN ('pass','pass_with_unknowns','fail')),
-  report_json TEXT NOT NULL
-);
-
-CREATE TABLE critique_reports (
-  critique_id TEXT PRIMARY KEY,
-  attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),
-  model_profile_id TEXT NOT NULL REFERENCES model_profiles(model_profile_id),
-  prompt_version_id TEXT NOT NULL REFERENCES prompt_versions(prompt_version_id),
-  verdict TEXT NOT NULL CHECK (verdict IN ('approve','reject')),
-  report_json TEXT NOT NULL
-);
-
-CREATE TABLE decisions (
-  decision_id TEXT PRIMARY KEY,
-  run_id TEXT NOT NULL REFERENCES runs(run_id),
-  task_id TEXT REFERENCES tasks(task_id),
-  class TEXT NOT NULL CHECK (class IN ('operational','strategic','evolutionary')),
-  outcome TEXT NOT NULL,
-  decided_by TEXT NOT NULL,
-  rule_id TEXT,
-  decision_json TEXT NOT NULL,
-  created_at TEXT NOT NULL
-);
-
 CREATE TABLE measurements (
   measurement_id INTEGER PRIMARY KEY,
   run_id TEXT NOT NULL REFERENCES runs(run_id),
-  attempt_id TEXT REFERENCES attempts(attempt_id),
+  attempt_id TEXT,
   phase TEXT NOT NULL,
   duration_ms REAL,
   tokens_in INTEGER,
@@ -513,16 +572,15 @@ CREATE TABLE knowledge_items (
   created_at TEXT NOT NULL
 );
 
--- Quali elementi sono stati usati in un tentativo: serve a misurarne l'utilità.
 CREATE TABLE attempt_knowledge (
-  attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),
+  attempt_id TEXT NOT NULL,
   item_id TEXT NOT NULL REFERENCES knowledge_items(item_id),
   PRIMARY KEY (attempt_id, item_id)
 );
 
 CREATE TABLE human_reviews (
   review_id TEXT PRIMARY KEY,
-  attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),
+  attempt_id TEXT NOT NULL,
   correct INTEGER NOT NULL CHECK (correct IN (0, 1)),
   note TEXT,
   reviewed_at TEXT NOT NULL
@@ -542,18 +600,7 @@ CREATE TABLE evaluations (
   passed INTEGER NOT NULL CHECK (passed IN (0, 1)),
   created_at TEXT NOT NULL
 );
-
-CREATE VIEW approved_transitions AS
-SELECT a.attempt_id, t.task_id, a.base_state_hash, a.result_state_hash,
-       a.delta_json, a.expanded_operations_json
-FROM attempts a
-JOIN tasks t ON t.task_id = a.task_id
-JOIN runs r ON r.run_id = t.run_id
-JOIN verification_reports v ON v.attempt_id = a.attempt_id
-WHERE r.kind = 'mission' AND t.status = 'accepted' AND a.outcome = 'accepted' AND v.result = 'pass';
 ```
-
-Le transizioni approvate sono una vista, non una tabella: così non possono divergere dai tentativi. Restano fuori dal dataset quelle accettate con riserva e quelle prodotte durante valutazioni e cicli dream, altrimenti `holdout` finirebbe nel training.
 
 ---
 
@@ -579,7 +626,7 @@ Le transizioni approvate sono una vista, non una tabella: così non possono dive
 }
 ```
 
-`targets` è facoltativo. Se manca, la missione è aperta e finisce con il budget o quando il Director la dichiara conclusa.
+`targets` è facoltativo e ammette `accepted_scenes` oppure `level_score`, il voto da raggiungere per un livello. Se manca, la missione è aperta e finisce con il budget o quando il Director la dichiara conclusa.
 
 ---
 
@@ -637,6 +684,20 @@ Il documento completo contiene anche `schema_version`, `level_id`, `concept_id` 
 - Dopo una caduta si riparte dall'ultima piattaforma fissa raggiunta, in un punto fuori dalla corsa di quelle mobili.
 - Da ogni superficie fissa raggiungibile si deve poter arrivare al traguardo: altrimenti è un vicolo cieco e il livello è bloccato (specifica, §5.4).
 - In v0.1 il giocatore simulato cammina solo su blocchi non ruotati.
+
+---
+
+### 10.1 Partita registrata
+
+Una partita di una persona è l'elenco dei comandi, non dei risultati. Rigiocandola si ritrova tutto il resto, e un file modificato si riconosce.
+
+```json
+{"schema_version": "0.1", "record_id": "play_0001", "level_id": "level_three_platforms", "level_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000", "rules_version": "0.2.0", "inputs": [[0, 0, 0, 30], [1, 0, 0, 45], [1, 0, 1, 12]], "outcome": {"status": "abandoned", "ticks": 87, "deaths": 0, "collected": []}}
+```
+
+- `inputs`: direzione `x` e `z`, salto, numero di passi. I comandi sono arrotondati al centesimo **prima** di essere eseguiti.
+- `rules_version`: cambia quando una modifica alle regole può far finire diversamente una partita. Le partite con altre regole sono rifiutate.
+- Nessun dato di chi gioca. Il file resta sul suo dispositivo finché non lo consegna.
 
 ---
 

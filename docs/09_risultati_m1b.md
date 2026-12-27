@@ -1,0 +1,68 @@
+# Risultati della milestone M1b: ciclo completo
+
+**Data:** 2026-12-27
+**Stato:** in corso, otto attività su dieci. Mancano gli snapshot, il controllo `visibility` e la skill `resolve_penetration`.
+
+I ruoli sono ancora simulati: **nessuna AI ha progettato nulla**. Qui si prova il sistema che le starà attorno.
+
+## 1. Criteri di uscita
+
+| Criterio | Esito | Prova |
+|---|---|---|
+| Tutte le regole esercitate almeno una volta | **raggiunto** | ogni regola `R`, `K` e `Q` ha almeno un test |
+| 200 proposte consecutive senza crash | **raggiunto** | 686 tentativi con misure vere, in due partenze |
+| Ripetizione del registro con stato finale identico | **raggiunto** | 3.312 eventi ripetuti e 686 misure rifatte in un processo nuovo: nessuna differenza |
+| Interruzione forzata e ripresa senza perdite | **raggiunto** | processo ucciso davvero a metà; in più, interruzione simulata dopo ogni salvataggio possibile |
+| Nessun vicolo cieco mancato, nessun falso allarme | **raggiunto** | 600 livelli casuali, §2 |
+| Renderer entro 0,8 GB di VRAM | **non eseguito** | serve la workstation, e mancano gli snapshot |
+
+Per controllare i test stessi sono stati inseriti 24 difetti di proposito nel kernel e nelle regole di gioco. La prima volta ne sono stati scoperti 19. Aggiunte le prove mancanti, 24 su 24.
+
+## 2. Vicoli ciechi
+
+Il giocatore simulato ora controlla che da ogni superficie fissa raggiungibile si arrivi al traguardo. La prova usa livelli casuali a cui si aggiunge una struttura di cui si conosce la risposta: una fossa senza uscita, una fossa con scale o ascensore, una terrazza da cui si torna.
+
+| Semi | Livelli | Fosse | Mancate | Falsi allarmi | Superfici impreviste |
+|---|---:|---:|---:|---:|---:|
+| 1, 2, 3 | 600 | 150 | 0 | 0 | 0 |
+
+"Superfici impreviste" sono quelle raggiunte da un vagabondo che preme comandi a caso e non previste dal controllo. I tre semi sono stati eseguiti dopo tutte le correzioni; il 3 non era mai stato usato per trovare difetti.
+
+**Le prime esecuzioni non erano così pulite.** Hanno trovato tre difetti che i test scritti a mano non vedevano:
+
+1. il giocatore simulato saltava solo sui bordi, quindi non saliva su un blocco appoggiato in mezzo a una superficie: 10 falsi allarmi su 40 livelli;
+2. non scendeva su ciò che aveva sotto i piedi, e avrebbe potuto non vedere una fossa;
+3. **nel gioco**, una piattaforma in discesa attraversava chi stava sotto. Ora lo schiaccia, e costa una vita.
+
+Il terzo non era un errore del controllo ma del gioco: senza prove casuali sarebbe arrivato a chi gioca. I tre livelli pubblicati in M1a non hanno vicoli ciechi e conservano registrazioni e voti.
+
+## 3. Il kernel al lavoro
+
+Concept "Tetti al tramonto", 60 compiti da 8 tentativi al massimo, Critic simulato che approva sempre:
+
+| Partenza | Tentativi | Versioni nuove | Voto del ciclo | Voto rimisurato | Fine |
+|---|---:|---:|---:|---:|---|
+| seme 1 | 310 | 23 | 0,880 | 0,841 | nessun altro miglioramento (`K4`) |
+| seme 2 | 376 | 18 | 0,888 | **0,863** | compiti esauriti (`K5`) |
+
+**Non è meglio di M1a.** Il ciclo semplice, con 320 tentativi e il seme 1, era arrivato a 0,887. Una spiegazione probabile, non verificata: il Director simulato resta sullo stesso aspetto per un intero compito. Più di metà dei tentativi è andata sul ritmo, 390 su 686, con 17 accettati. Quasi ogni modifica al ritmo peggiora la difficoltà, e la regola `Q3` la respinge.
+
+Non è stato corretto: il Director simulato è un segnaposto. È però un'indicazione per quello vero, che dovrà saper cambiare aspetto prima.
+
+**Esito dei 686 tentativi:** 407 peggioravano un aspetto, 126 erano bloccati (quasi sempre perché il traguardo non si raggiungeva), 79 non davano guadagno, 20 riproponevano un livello già visto, 13 erano delta vuoti, 41 accettati.
+
+## 4. Partite di persone
+
+- La pagina registra i comandi e, a fine partita, permette di salvarli in un file. Non invia nulla.
+- `npm run plays` rigioca il file e dice dove si cade e dove si smette, accanto alle previsioni del giocatore simulato. Provato con un browser vero: la partita si ripete identica, una copia modificata è respinta.
+- Il protocollo della prova è in `08_protocollo_prove.md`. **Le soglie sono una proposta da confermare.** I semi 901, 902 e 903 sono riservati.
+
+Durante lo sviluppo un test ha avviato per qualche minuto un progetto con il seme 901, prima che il blocco esistesse. È stato fermato e nessun risultato è stato salvato o letto, quindi il seme resta valido.
+
+## 5. Limiti noti
+
+- Il Critic simulato non guarda niente: finché mancano gli snapshot, luce, colori e composizione non li giudica nessuno.
+- `K6_memory` è provata con un segnale finto. Il collegamento con la misura vera della memoria si fa in M2.
+- Una sola esecuzione alla volta per registro. Due processi sullo stesso file non sono previsti.
+- Il controllo dei vicoli ciechi eredita i limiti del giocatore simulato: cammina solo su blocchi non ruotati.
+- Il tempo di reazione non è misurato, perché oggi i pericoli sono fermi (specifica, §5.4).

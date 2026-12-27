@@ -30,6 +30,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 018 | Un vicolo cieco blocca il livello | Accettata |
 | 019 | Un solo processo per il modello, E4B Q6_K come ripiego | Accettata |
 | 020 | Prove con persone a regole fissate prima | Accettata |
+| 021 | Il registro degli eventi è l'unica fonte | Proposta |
 
 ---
 
@@ -323,3 +324,18 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 **Decisione.** Livelli riservati, domande e soglie si scrivono prima, in `08_protocollo_prove.md`. I semi dei livelli riservati sono rifiutati dagli strumenti finché la prova non è aperta.
 
 **Conseguenze.** Un livello visto durante la messa a punto non vale più come prova. Una prova fallita si ripete su livelli nuovi, non sugli stessi.
+
+---
+
+## ADR-021: il registro degli eventi è l'unica fonte
+
+**Stato:** Proposta. Scelta tecnica fatta in M1b, da confermare.
+
+**Contesto.** I contratti 2.1 prevedevano un registro e una decina di tabelle da tenere allineate. Dopo un'interruzione a metà, registro e tabelle potevano raccontare storie diverse.
+
+**Decisione.** Il kernel scrive solo eventi, a gruppi indivisibili. Lo stato in memoria si ricava rileggendoli; compiti, tentativi e decisioni sono viste SQL.
+
+**Alternative.** Tabelle aggiornate insieme al registro: interrogazioni più rapide, ma due verità da mantenere uguali. Solo file di testo: più semplice, senza garanzie se il processo muore durante la scrittura.
+
+**Conseguenze.** Riprendere e ripetere usano lo stesso codice del funzionamento normale. Cambiare il formato di un evento richiede di saper leggere anche quello vecchio. `node:sqlite` è ancora indicato come sperimentale da Node 22: se cambiasse, l'accesso è tutto in `store.ts`.
+

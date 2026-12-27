@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1",
+  "decision_id": "dec_0002",
+  "run_id": "run_0001",
+  "task_id": "task_0001",
+  "class": "operational",
+  "subject": "level_draft",
+  "outcome": "rejected",
+  "decided_by": "kernel",
+  "rule_id": "Q3_regression",
+  "evidence": [
+    "att_0004"
+  ],
+  "alternatives": [],
+  "rationale": "Varietà da 0,62 a 0,50, tolleranza 0,02"
+}

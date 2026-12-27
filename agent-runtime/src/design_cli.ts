@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import { validateContract, type GameConcept } from '@dreamforge/engine-web';
 import { compile } from './blueprint.ts';
 import { designLevel } from './design_level.ts';
+import { seedProblem } from './reserved.ts';
 
 const { values } = parseArgs({
   options: {
@@ -17,6 +18,11 @@ const { values } = parseArgs({
 });
 if (!values.concept || !values.out) {
   console.error('indica --concept e --out');
+  process.exit(2);
+}
+const reserved = seedProblem(Number(values.seed));
+if (reserved) {
+  console.error(reserved);
   process.exit(2);
 }
 const concept: GameConcept = JSON.parse(readFileSync(values.concept, 'utf8'));

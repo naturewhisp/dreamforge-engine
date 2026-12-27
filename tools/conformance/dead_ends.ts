@@ -7,7 +7,7 @@
  * Uso: `npm run conformance:dead-ends -- <seme> <livelli>`.
  */
 import { pathToFileURL } from 'node:url';
-import { checkLevel, GameSimulation, playtest, TICK_RATE, type Entity, type GameConcept, type Level, type Scorecard, type Vec3 } from '@dreamforge/engine-web';
+import { checkLevel, GameSimulation, playtest, TICK_RATE, type Entity, type GameConcept, type Level, type Vec3 } from '@dreamforge/engine-web';
 import { compile } from '../../agent-runtime/src/blueprint.ts';
 import { MockDesigner } from '../../agent-runtime/src/mock_designer.ts';
 
@@ -20,7 +20,6 @@ const CONCEPT: GameConcept = {
   schema_version: '0.1', concept_id: 'concept_random', title: 'Prova', pitch: 'Livelli casuali per provare i controlli.', pillars: ['Casuale'], mood: 'Neutro',
   difficulty: { start: 0.1, end: 0.4 }, target_time_s: 40, optional_collectibles: 3,
 };
-const BLANK: Scorecard = { blocked_by: [], aspects: { difficulty: 0, variety: 0, pacing: 0, exploration: 0, readability: 0 }, total: 0, playtest: null };
 /** Più di così non si sale con un salto, che arriva a 1,69 m. */
 const UNCLIMBABLE = 2.2;
 
@@ -56,7 +55,7 @@ function randomLevel(random: () => number, kind: Plant): Level | null {
   const between = (low: number, high: number) => low + (high - low) * random();
   const designer = new MockDesigner(CONCEPT, Math.floor(random() * 2 ** 32));
   let blueprint = MockDesigner.naive(1);
-  for (let change = 0; change < 14; change++) blueprint = designer.propose(blueprint, change % 4 === 0 ? 'exploration' : 'variety', BLANK);
+  for (let change = 0; change < 14; change++) blueprint = designer.propose(blueprint, change % 4 === 0 ? 'exploration' : 'variety', { playtest: null });
   const level = compile(blueprint, CONCEPT, 'level_random');
   const { scene, rules } = level;
   const solid = scene.entities.filter(({ semantic_class }) => semantic_class === 'platform');

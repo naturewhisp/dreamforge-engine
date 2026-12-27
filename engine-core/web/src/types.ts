@@ -103,3 +103,47 @@ export interface ClassRule {
 }
 
 export type ClassCatalog = Record<string, ClassRule>;
+
+export interface CritiqueFinding {
+  aspect: 'lighting' | 'occlusion' | 'composition' | 'intent_match';
+  severity: 'low' | 'medium' | 'high';
+  entity_ids: string[];
+  view: string;
+  observation: string;
+  suggestion: string;
+}
+
+export interface CritiqueReport {
+  schema_version: '0.1';
+  critique_id: string;
+  snapshot_id: string;
+  author: SceneDelta['author'];
+  verdict: 'approve' | 'reject';
+  findings: CritiqueFinding[];
+}
+
+export interface Decision {
+  schema_version: '0.1';
+  decision_id: string;
+  run_id: string;
+  task_id: string | null;
+  class: 'operational' | 'strategic' | 'evolutionary';
+  subject: string;
+  outcome: string;
+  decided_by: 'kernel' | 'director' | 'architect' | 'critic' | 'dreamer' | 'challenger';
+  rule_id: string | null;
+  evidence: string[];
+  alternatives: string[];
+  rationale: string;
+}
+
+export interface Mandate {
+  schema_version: '0.1';
+  mandate_id: string;
+  mission: string;
+  targets?: { accepted_scenes?: number; level_score?: number };
+  limits: { max_entities_per_scene: number; primitives_only: true };
+  budget: { wall_clock_minutes: number; max_tasks: number; max_attempts_per_task: number; disk_mb: number };
+  dream_budget: { wall_clock_minutes: number; max_holdout_runs: number };
+  seed: number;
+}

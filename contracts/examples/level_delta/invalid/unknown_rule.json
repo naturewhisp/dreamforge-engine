@@ -1,0 +1,31 @@
+{
+  "why": "Le regole di gioco sono un insieme chiuso",
+  "expected_path": "/rule_operations/0",
+  "instance": {
+    "schema_version": "0.1",
+    "delta_id": "delta_0002",
+    "level_id": "level_three_platforms",
+    "base_state_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "extends_attempt_id": null,
+    "author": {
+      "role": "architect",
+      "model_profile_id": "mock",
+      "prompt_version_id": "architect_001"
+    },
+    "intent": "Allarga il secondo salto e trasforma la piattaforma in un ascensore",
+    "scene_operations": [
+      {
+        "op": "translate",
+        "entity_id": "platform_01",
+        "axis": "x",
+        "value": 0.5
+      }
+    ],
+    "rule_operations": [
+      {
+        "op": "run_script",
+        "code": "win()"
+      }
+    ]
+  }
+}

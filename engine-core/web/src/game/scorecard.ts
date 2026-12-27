@@ -1,13 +1,13 @@
 /**
  * Scheda di valutazione di un livello.
  *
- * Prima i requisiti: scena corretta, livello che si può finire, nessun vicolo cieco. Poi un voto da 0 a 1 per ogni
- * aspetto misurabile. I voti sono indicatori: dicono se il livello rispetta il concept, non se
+ * Prima i requisiti: scena corretta, livello che si può finire, nessun vicolo cieco. Poi un voto
+ * da 0 a 1 per ogni aspetto misurabile. I voti sono indicatori: dicono se il livello rispetta il concept, non se
  * diverte. Il divertimento resta al critic e, soprattutto, a chi gioca.
  */
 import { boundingBox, separation } from '../geometry.ts';
-import type { Vec3 } from '../types.ts';
-import { DISTANCE_TOLERANCE, verify } from '../verifier.ts';
+import type { Scene, Vec3, VerificationReport } from '../types.ts';
+import { DISTANCE_TOLERANCE, verify, type Target } from '../verifier.ts';
 import { checkLevel } from './level.ts';
 import { playtest, type EdgeReport, type PlaytestReport } from './playtest.ts';
 import { moverPosition } from './simulation.ts';
@@ -31,16 +31,27 @@ export interface Scorecard {
   aspects: Record<Aspect, number>;
   total: number;
   playtest: PlaytestReport | null;
+  verification: VerificationReport | null;
 }
 
-export function evaluateLevel(level: Level, concept: GameConcept, options: { seed?: number; trials?: number } = {}): Scorecard {
+export interface EvaluateOptions {
+  seed?: number;
+  trials?: number;
+  /** Scena approvata di partenza: i difetti che c'erano già non bloccano. */
+  base?: Scene;
+  targets?: Target[];
+  maxEntities?: number;
+}
+
+export function evaluateLevel(level: Level, concept: GameConcept, { base, targets, maxEntities, ...options }: EvaluateOptions = {}): Scorecard {
+  let verification: VerificationReport | null = null;
   const blocked = (reasons: string[], report: PlaytestReport | null = null): Scorecard => ({
-    blocked_by: reasons, aspects: { difficulty: 0, variety: 0, pacing: 0, exploration: 0, readability: 0 }, total: 0, playtest: report,
+    blocked_by: reasons, aspects: { difficulty: 0, variety: 0, pacing: 0, exploration: 0, readability: 0 }, total: 0, playtest: report, verification,
   });
   const errors = checkLevel(level);
   if (errors.length > 0) return blocked(errors.map(({ path, message }) => `${path}: ${message}`));
-  const verification = verify(level.scene, { reportId: `ver_${level.level_id}` });
-  const defects = verification.checks.filter(({ status }) => status === 'fail').map(({ check, quantity, entity_ids }) => `${check}.${quantity}: ${entity_ids.join(', ')}`);
+  verification = verify(level.scene, { reportId: `ver_${level.level_id}`, ...(base ? { base } : {}), ...(targets ? { targets } : {}), ...(maxEntities ? { maxEntities } : {}) });
+  const defects = verification.checks.filter(({ status, origin }) => status === 'fail' && origin !== 'inherited').map(({ check, quantity, entity_ids }) => `${check}.${quantity}: ${entity_ids.join(', ')}`);
   defects.push(...moverCollisions(level));
   if (defects.length > 0) return blocked(defects);
   const report = playtest(level, options);
@@ -56,7 +67,7 @@ export function evaluateLevel(level: Level, concept: GameConcept, options: { see
   };
   for (const aspect of ASPECTS) aspects[aspect] = Math.round(aspects[aspect] * 1000) / 1000;
   const total = ASPECTS.reduce((sum, aspect) => sum + aspects[aspect] * WEIGHTS[aspect], 0);
-  return { blocked_by: [], aspects, total: Math.round(total * 1000) / 1000, playtest: report };
+  return { blocked_by: [], aspects, total: Math.round(total * 1000) / 1000, playtest: report, verification };
 }
 
 const clamp = (value: number): number => Math.max(0, Math.min(1, value));

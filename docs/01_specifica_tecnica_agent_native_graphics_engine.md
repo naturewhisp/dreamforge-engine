@@ -213,12 +213,13 @@ Il kernel applica la prima regola che corrisponde:
 | `R1_invalid` | delta non valido, base superata o permesso mancante | respinto, torna all'Architect con l'errore |
 | `R2_cycle` | lo stato ottenuto coincide con la base o con uno già visto in questo compito | respinto, con l'indicazione di cambiare approccio |
 | `R3_hard_fail` | il verificatore dà `fail` | respinto, senza chiamare il Critic |
-| `R4_accept` | verificatore `pass`, Critic `approve` | accettato |
+| `Q3_regression`, `Q4_no_gain` | la versione non è migliore di quella corrente (§4.8) | respinto, senza chiamare il Critic |
+| `R4_accept` | verificatore `pass`, Critic `approve` | accettato, insieme a `Q1_improved` |
 | `R5_revise` | nessuna delle precedenti e restano tentativi | nuovo tentativo con i rilievi |
 
-`R1`, `R2`, `R3` e `R5` consumano un tentativo. Il compito si chiude prima di `R5` in due casi, applicando `R6`: il verificatore dà `pass_with_unknowns` e il Critic approva, perché un altro tentativo non toglierebbe il dubbio; oppure il Critic non risponde (§4.6).
+`R1`, `R2`, `R3`, `Q3`, `Q4` e `R5` consumano un tentativo. Il compito si chiude prima di `R5` in due casi, applicando `R6`: il verificatore dà `pass_with_unknowns` e il Critic approva, perché un altro tentativo non toglierebbe il dubbio; oppure il Critic non risponde (§4.6).
 
-Quando i tentativi sono finiti, anche dopo `R1`, `R2` o `R3`, si applica:
+Quando i tentativi sono finiti, qualunque sia l'ultimo esito, si applica:
 
 | Regola | Condizione | Esito |
 |---|---|---|
@@ -231,7 +232,8 @@ Conseguenze volute:
 
 - il verificatore ha diritto di veto su ogni difetto nuovo, peggiorato o che il compito doveva risolvere. I difetti ereditati non bloccano: diventano compiti (`04`, §5.1);
 - il Critic può impedire l'accettazione solo con un rilievo `high`. Gli altri diventano riserve;
-- gli errori geometrici non consumano una chiamata al modello visivo;
+- l'ordine va dal controllo più economico al più caro: il Critic vede solo versioni che tutte le altre regole terrebbero;
+- un compito nato da un difetto (`K1`) non deve alzare il voto: basta che lo corregga senza perdere terreno;
 - ciò che è accettato con riserva entra nella scena ma non nel dataset.
 
 **Critic consultivo.** Se in M2 il Critic risulta poco affidabile, il suo verdetto smette di contare: un `pass` del verificatore basta per `R4_accept`, un `pass_with_unknowns` porta a `R6` e i rilievi si registrano soltanto. È un'impostazione della configurazione, non una scelta degli agenti.
@@ -256,11 +258,13 @@ I sistemi multi-agente falliscono spesso per errori di progettazione, disallinea
 | `K1_inherited_defect` | difetto già presente in una scena | nuovo compito |
 | `K2_change_strategy` | 5 compiti parcheggiati di fila | il Director deve cambiare approccio |
 | `K3_completed` | obiettivi numerici raggiunti oppure, se non ce ne sono, conclusione dichiarata dal Director | fine, `completed` |
-| `K4_unreachable` | 3 cambi di approccio senza compiti accettati, oppure 3 richieste al Director senza nuovi compiti a coda vuota | fine, `unreachable` |
+| `K4_unreachable` | altri 5 compiti parcheggiati dopo 3 cambi di approccio inutili, oppure 3 richieste al Director senza nuovi compiti a coda vuota | fine, `unreachable` |
 | `K5_budget` | tempo, compiti o disco esauriti | arresto ordinato, `budget` |
 | `K6_memory` | memoria GPU condivisa in crescita | contesto ridotto, poi profilo leggero |
 | `K7_stop` | comando della persona | arresto ordinato, `stopped` |
 | `K8_resume` | processo interrotto | ripresa dall'ultimo evento registrato |
+
+**Precedenza.** `K7`, poi `K3`, `K5`, `K4`, `K2`: un obiettivo raggiunto vale anche se il budget è appena finito. Si valutano tra un tentativo e l'altro; `K7` e `K5` interrompono anche il compito aperto. Il tempo del budget è quello di lavoro, pause escluse.
 
 Dopo ogni fine il sistema scrive il report e passa al mandato successivo, se c'è. Fa eccezione `K7_stop`, che ferma tutto.
 
@@ -356,7 +360,7 @@ Gli errori simulati sono una stima: vanno confrontati con le partite di persone 
 | Linguaggio | TypeScript su Node.js | uno solo per engine e kernel |
 | Rendering | Three.js in Chromium headless, con Playwright | sviluppo rapido, si ispeziona facilmente |
 | Collisioni e simulazione | Rapier, build WASM deterministica | stesso risultato su macchine diverse, e in Rust esiste la stessa libreria [F16] |
-| Persistenza | SQLite | locale, transazionale |
+| Persistenza | SQLite, dal modulo incluso in Node | locale, transazionale, nessuna dipendenza in più |
 
 Usare Rapier fin dall'inizio riduce ciò che andrebbe riscritto in un eventuale motore nativo. Attenzione: il determinismo tra piattaforme richiede il pacchetto `-deterministic`, non quello standard [F16].
 
@@ -524,7 +528,7 @@ Le falle trovate diventano casi di test e, se si può, controlli dichiarativi. L
 
 | Tratto | Tecnologia | Note |
 |---|---|---|
-| Kernel e engine | chiamate dirette o stdio JSON-RPC, immagini su disco | niente HTTP, niente MCP |
+| Kernel e engine | chiamate dirette, immagini su disco | niente HTTP, niente MCP |
 | Kernel e modello | HTTP su loopback | ammesso: una chiamata dura secondi, il trasporto è irrilevante |
 | Strumenti esterni | MCP, dalla milestone M7 | facoltativo, si può spegnere |
 | Agenti esterni | A2A, dalla milestone M7 | facoltativo, si può spegnere |

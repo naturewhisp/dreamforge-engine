@@ -14,16 +14,19 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 2. Leggi `docs/04_contratti_dati.md` se tocchi dati scambiati tra moduli.
 3. Controlla `docs/03_adr_decisioni_architetturali.md` prima di cambiare una scelta.
 
-**Milestone corrente: M1b.** M0 e M1a sono concluse, tranne la misura della VRAM a riposo sulla workstation (`docs/06_risultati_m0.md`).
+**Milestone corrente: M1b**, in corso: mancano snapshot, controllo `visibility` e skill `resolve_penetration` (`docs/09_risultati_m1b.md`). M0 e M1a sono concluse, tranne la misura della VRAM a riposo sulla workstation (`docs/06_risultati_m0.md`).
 
 ## Comandi
 
 - `npm test`: tutti i test. `npm run typecheck`: controllo dei tipi.
 - `npm run dreamforge -- verify <scena>`: esamina una scena.
 - `npm run conformance:random -- <seme> <stanze>`: prova il verificatore su stanze casuali.
+- `npm run conformance:dead-ends -- <seme> <livelli>`: prova il controllo dei vicoli ciechi su livelli casuali.
 - `npm run conformance:generate`: rigenera il set sintetico.
 - `npm run vram -- --label <nome>`: misura la VRAM su Windows.
 - `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.
+- `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro.
+- `npm run plays -- <livello> <partita>...`: rigioca le partite di persone e dice dove cadono.
 - `npm run build:game`: costruisce la pagina giocabile in `dist/rooftops/`.
 
 Il codice TypeScript gira direttamente con Node, senza compilazione. Identificatori in inglese, commenti e messaggi in italiano.
@@ -35,7 +38,8 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - Nessuno stato del sistema attende una persona. Ciò che non si risolve viene parcheggiato.
 - Gli agenti interni non hanno accesso a kernel, verificatore, suite `holdout`, mandato, budget, rete, shell o file fuori dall'area di lavoro.
 - Il verificatore geometrico ha diritto di veto sui difetti nuovi, peggiorati o da risolvere. Il critic visivo non giudica la geometria.
-- Un livello è valido solo se esiste una registrazione che lo completa.
+- Un livello è valido solo se esiste una registrazione che lo completa e nessun vicolo cieco.
+- I semi in `benchmarks/human_trial.json` sono riservati: non si usano e non si guardano finché la prova è chiusa.
 - Una versione nuova sostituisce la precedente solo secondo le regole `Q1`-`Q4` (specifica, §4.8).
 - Non assumere GPU cloud, cluster, più di 12 GB di VRAM o servizi remoti obbligatori.
 - Non introdurre dipendenze pesanti senza motivazione scritta.
@@ -64,6 +68,7 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - Ogni funzione grafica ha almeno un test o un esempio minimo.
 - Un controllo non applicabile restituisce `not_applicable`, mai `pass`.
 - La simulazione di gioco usa lo stesso codice nel browser, nei test e nel giocatore simulato. Niente moduli di Node né funzioni trigonometriche in `src/game/simulation.ts`.
+- Una modifica alle regole di gioco che cambia l'esito di una partita aumenta `RULES_VERSION`.
 - `app/` disegna ciò che la simulazione decide e non contiene regole di gioco.
 
 ## Regole per agent-runtime
@@ -72,6 +77,8 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - Ogni correzione usa ID di entità stabili.
 - Ogni decisione lascia un record con prove e motivo.
 - I permessi si applicano nel kernel, non nel prompt.
+- Lo stato si ricava solo dagli eventi. Le scelte stanno in funzioni pure (`kernel/rules.ts`, `kernel/policy.ts`), così la ripetizione può rifarle.
+- I ruoli non ricordano nulla tra una chiamata e l'altra: tutto ciò che serve sta nella richiesta.
 - Ogni ruolo ha una versione `mock`, così i test girano senza GPU.
 - Un ruolo nuovo va giustificato con un confronto contro la variante a un solo agente.
 
@@ -79,6 +86,7 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 
 - test unitari del modulo, scritti prima del codice;
 - stanze casuali senza errori, se tocca geometria o verificatore;
+- livelli casuali senza errori, se tocca simulazione o giocatore simulato;
 - suite di conformità, se tocca l'engine;
 - scena di esempio riproducibile, se tocca il rendering;
 - misura di VRAM e RAM, se tocca rendering, inferenza o snapshot;

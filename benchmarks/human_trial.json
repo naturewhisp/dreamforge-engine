@@ -1,0 +1,6 @@
+{
+  "trial_id": "trial_m2",
+  "open": false,
+  "warm_up_seed": 1,
+  "reserved_seeds": [901, 902, 903]
+}

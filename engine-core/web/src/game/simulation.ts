@@ -12,6 +12,8 @@ import type { Level, Mover } from './types.ts';
 await RAPIER.init();
 
 export const TICK_RATE = 60;
+/** Cambia quando una modifica alle regole può far finire diversamente una partita registrata. */
+export const RULES_VERSION = '0.2.0';
 const DT = 1 / TICK_RATE;
 
 const GRAVITY = 24;

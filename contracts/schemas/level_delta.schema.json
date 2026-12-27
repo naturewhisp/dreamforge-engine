@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/level_delta.schema.json",
+  "title": "LevelDelta",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "delta_id",
+    "level_id",
+    "base_state_hash",
+    "extends_attempt_id",
+    "author",
+    "intent",
+    "scene_operations",
+    "rule_operations"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "delta_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "level_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "base_state_hash": {
+      "$ref": "common.schema.json#/$defs/state_hash"
+    },
+    "extends_attempt_id": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "author": {
+      "$ref": "common.schema.json#/$defs/author"
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280
+    },
+    "scene_operations": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/operation"
+      },
+      "maxItems": 300
+    },
+    "rule_operations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "discriminator": {
+          "propertyName": "op"
+        },
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_spawn"
+              },
+              "value": {
+                "$ref": "common.schema.json#/$defs/vec3"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "entity_id"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_goal"
+              },
+              "entity_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "entity_id",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_hazard"
+              },
+              "entity_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "entity_id",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_collectible"
+              },
+              "entity_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "mover"
+            ],
+            "properties": {
+              "op": {
+                "const": "set_mover"
+              },
+              "mover": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "entity_id",
+                  "offset",
+                  "period_s",
+                  "phase"
+                ],
+                "properties": {
+                  "entity_id": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "offset": {
+                    "$ref": "common.schema.json#/$defs/vec3"
+                  },
+                  "period_s": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "phase": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "entity_id"
+            ],
+            "properties": {
+              "op": {
+                "const": "remove_mover"
+              },
+              "entity_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "properties": {
+        "scene_operations": {
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "rule_operations": {
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    }
+  ]
+}

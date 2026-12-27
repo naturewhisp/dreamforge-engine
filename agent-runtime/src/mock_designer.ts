@@ -4,8 +4,11 @@
  * Occupa il posto dell'agente Level Designer finché non c'è un modello, e resta poi come termine
  * di paragone: un agente vero deve fare meglio di così a parità di tentativi.
  */
-import { targetDifficulty, type Aspect, type GameConcept, type Scorecard } from '@dreamforge/engine-web';
+import { targetDifficulty, type Aspect, type GameConcept } from '@dreamforge/engine-web';
 import type { Blueprint, Step } from './blueprint.ts';
+
+/** Ciò che il progettista guarda di una prova di gioco. */
+export interface Measured { playtest: { edges: { to: string; success_rate: number }[]; duration_s: number } | null }
 
 const MAX_STEPS = 22;
 const MIN_STEPS = 4;
@@ -25,7 +28,7 @@ export class MockDesigner {
     return { seed, steps: Array.from({ length: 6 }, () => ({ ...step })) };
   }
 
-  propose(current: Blueprint, focus: Aspect, card: Scorecard): Blueprint {
+  propose(current: Blueprint, focus: Aspect, card: Measured): Blueprint {
     const steps = structuredClone(current.steps);
     // Ogni tanto si cambia qualcosa a caso, per non restare bloccati.
     const change = this.random() < 0.25 ? this.pick(['difficulty', 'variety', 'pacing', 'exploration', 'readability'] as const) : focus;
@@ -35,7 +38,7 @@ export class MockDesigner {
   }
 
   /** Avvicina alla curva voluta il passaggio che se ne discosta di più, o uno dei peggiori. */
-  private difficulty(steps: Step[], card: Scorecard): void {
+  private difficulty(steps: Step[], card: Measured): void {
     const edges = card.playtest?.edges ?? [];
     const errors = edges
       .map(({ to, success_rate }, index) => {
@@ -67,7 +70,7 @@ export class MockDesigner {
     }
   }
 
-  private pacing(steps: Step[], card: Scorecard): void {
+  private pacing(steps: Step[], card: Measured): void {
     const short = (card.playtest?.duration_s ?? 0) < this.concept.target_time_s;
     const index = Math.floor(this.random() * steps.length);
     if (short && steps.length < MAX_STEPS) steps.splice(index, 0, { ...steps[index]!, direction: (steps[index]!.direction + this.pick([0, 0, 1, 7])) % 8, detour: null });

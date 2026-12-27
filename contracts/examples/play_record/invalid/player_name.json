@@ -1,0 +1,38 @@
+{
+  "why": "La registrazione non contiene dati di chi gioca",
+  "expected_path": "",
+  "instance": {
+    "schema_version": "0.1",
+    "record_id": "play_0001",
+    "level_id": "level_three_platforms",
+    "level_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "rules_version": "0.2.0",
+    "inputs": [
+      [
+        0,
+        0,
+        0,
+        30
+      ],
+      [
+        1,
+        0,
+        0,
+        45
+      ],
+      [
+        1,
+        0,
+        1,
+        12
+      ]
+    ],
+    "outcome": {
+      "status": "abandoned",
+      "ticks": 87,
+      "deaths": 0,
+      "collected": []
+    },
+    "player": "Anna"
+  }
+}

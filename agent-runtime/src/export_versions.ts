@@ -4,7 +4,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evaluateLevel, type GameConcept, type Input } from '@dreamforge/engine-web';
+import { evaluateLevel, levelHash, type GameConcept, type Input } from '@dreamforge/engine-web';
 import { compile, type Blueprint } from './blueprint.ts';
 
 const [run, conceptFile, out] = process.argv.slice(2);
@@ -37,7 +37,7 @@ const exported = [['Prima', first], ['A metà', middle], ['Ultima', last]].map((
   const card = evaluateLevel(level, concept, { seed: 99, trials: 60 });
   if (!card.playtest?.completable) throw new Error(`la versione ${iteration} non si può finire`);
   const { tape, duration_s } = card.playtest;
-  return { label, iteration, total: card.total, aspects: card.aspects, duration_s, level, tape: compress(tape) };
+  return { label, iteration, total: card.total, aspects: card.aspects, duration_s, level_hash: levelHash(level), level, tape: compress(tape) };
 });
 writeFileSync(out, `${JSON.stringify(exported)}\n`);
 console.log(exported.map(({ label, iteration, total }) => `${label}: tentativo ${iteration}, voto ${total}`).join('\n'));

@@ -1,5 +1,5 @@
 /** Progetto compatto di un livello: una sequenza di passaggi, da cui si ricava il livello completo. */
-import type { Entity, GameConcept, Level, Mover, Vec3 } from '@dreamforge/engine-web';
+import type { Entity, GameConcept, Level, Mover, Scene, Vec3 } from '@dreamforge/engine-web';
 
 export interface Detour { side: 1 | -1; gap: number; rise: number }
 
@@ -23,6 +23,8 @@ const DIRECTIONS: [number, number][] = [[1, 0], [DIAGONAL, DIAGONAL], [0, 1], [-
 const THICKNESS = 3;
 const MOVER_THICKNESS = 0.5;
 const MOVER_PERIOD = 5;
+/** Spazio fisso in cui si costruisce un livello a colpi di delta: nessuna operazione può cambiarlo. */
+export const LEVEL_AREA: Scene['bounds'] = { min: [-250, -20, -250], max: [250, 40, 250] };
 const START: Pick<Step, 'width' | 'depth'> = { width: 5, depth: 5 };
 const round = (value: number): number => Math.round(value * 1000) / 1000 + 0;
 
@@ -35,7 +37,7 @@ function next(from: Vec3, a: Pick<Step, 'width' | 'depth'>, b: Pick<Step, 'width
 }
 
 /** Compone il livello. Le quote si riferiscono alla faccia superiore delle piattaforme. */
-export function compile({ seed, steps }: Blueprint, concept: GameConcept, levelId: string): Level {
+export function compile({ seed, steps }: Blueprint, concept: GameConcept, levelId: string, area?: Scene['bounds']): Level {
   const entities: Entity[] = [];
   const movers: Mover[] = [];
   const [hazards, collectibles]: [string[], string[]] = [[], []];
@@ -87,7 +89,7 @@ export function compile({ seed, steps }: Blueprint, concept: GameConcept, levelI
     schema_version: '0.1', level_id: levelId, concept_id: concept.concept_id,
     scene: {
       schema_version: '0.1', scene_id: levelId, seed,
-      bounds: { min: [round(low(0) - 20), round(low(1) - 8), round(low(2) - 20)], max: [round(high(0) + 20), round(high(1) + 12), round(high(2) + 20)] },
+      bounds: area ? structuredClone(area) : { min: [round(low(0) - 20), round(low(1) - 8), round(low(2) - 20)], max: [round(high(0) + 20), round(high(1) + 12), round(high(2) + 20)] },
       environment: { ambient_color: [1, 0.93, 0.86], ambient_intensity: 0.7 },
       materials: [
         { id: 'mat_roof', base_color: [0.79, 0.42, 0.29], roughness: 0.85, metallic: 0 },
@@ -103,4 +105,33 @@ export function compile({ seed, steps }: Blueprint, concept: GameConcept, levelI
     },
     rules: { player_spawn: [0, 0, 0], goal_id: 'goal_01', hazard_ids: hazards, collectible_ids: collectibles, movers },
   };
+}
+
+/** Il percorso inverso: ricava il progetto da un livello costruito con `compile`. */
+export function decompile({ scene, rules }: Level): Blueprint {
+  const find = (id: string) => scene.entities.find((entity) => entity.id === id);
+  const cents = (value: number): number => Math.round(value * 100) / 100 + 0;
+  /** Direzione, vuoto e dislivello tra due blocchi. */
+  const between = (from: Entity, to: Entity): Pick<Step, 'direction' | 'gap' | 'rise'> => {
+    const [a, b] = [from.transform, to.transform];
+    const [x, z] = [b.position[0] - a.position[0], b.position[2] - a.position[2]];
+    const direction = DIRECTIONS.findIndex(([dx, dz]) => Math.sign(dx) === Math.sign(cents(x)) && Math.sign(dz) === Math.sign(cents(z)));
+    const [dx, dz] = DIRECTIONS[direction]!;
+    const gap = dx !== 0 ? (Math.abs(x) - (a.scale[0] + b.scale[0]) / 2) / Math.abs(dx) : (Math.abs(z) - (a.scale[2] + b.scale[2]) / 2) / Math.abs(dz);
+    return { direction, gap: cents(gap), rise: cents(b.position[1] + b.scale[1] / 2 - a.position[1] - a.scale[1] / 2) };
+  };
+  const steps: Step[] = [];
+  for (let index = 1; ; index++) {
+    const name = (kind: string, number = index) => `${kind}_${String(number).padStart(2, '0')}`;
+    const [from, to, ledge] = [find(name('platform', index - 1))!, find(name('platform')), find(name('ledge'))];
+    if (!to) return { seed: scene.seed, steps };
+    const mover = rules.movers.find(({ entity_id }) => entity_id === to.id);
+    const step = between(from, to);
+    const aside = ledge && between(to, ledge);
+    steps.push({
+      ...step, width: to.transform.scale[0], depth: to.transform.scale[2], hazard: rules.hazard_ids.includes(name('hazard')),
+      travel: mover ? cents(Math.hypot(mover.offset[0], mover.offset[2])) : 0,
+      detour: aside ? { side: (aside.direction - step.direction + 8) % 8 === 2 ? 1 : -1, gap: aside.gap, rise: aside.rise } : null,
+    });
+  }
 }

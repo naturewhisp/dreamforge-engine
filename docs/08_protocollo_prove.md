@@ -1,0 +1,71 @@
+# Protocollo delle prove con persone
+
+**Versione:** 0.1, 2026-12-27
+**Stato:** proposta. Domande e soglie si possono cambiare solo **prima** di aprire la prova.
+
+Metodo ripreso da Cymatica [F24]. Motivi nell'ADR-020 e nella specifica, §5.8.
+
+---
+
+## 1. A che cosa serve
+
+Rispondere a tre domande che nessun voto automatico può chiudere:
+
+1. il livello si gioca senza sentirsi presi in giro;
+2. ciò che il giocatore simulato trova difficile lo è anche per le persone;
+3. chi gioca si diverte.
+
+La terza per ora si misura soltanto: senza un termine di paragone una soglia sarebbe inventata.
+
+## 2. Livelli
+
+| Livello | Seme | Uso |
+|---|---|---|
+| Riscaldamento | 1 | già visto da chi sviluppa: non conta |
+| A, B, C | 901, 902, 903 | **riservati** |
+
+I semi stanno in `benchmarks/human_trial.json`. Finché `open` vale `false`, i comandi `design` e `studio` li rifiutano. Un livello riservato che qualcuno ha guardato per mettere a punto il sistema non vale più: si sostituisce il seme.
+
+## 3. Svolgimento
+
+1. Il responsabile conferma questo documento e mette `open` a `true` con un commit.
+2. Si generano i tre livelli con la configurazione da valutare e si annota il commit.
+3. Ogni persona gioca due minuti di riscaldamento, poi A, B e C in ordine diverso dalle altre. Può smettere quando vuole.
+4. A fine partita preme **Salva l'ultima partita**. Il file contiene solo comandi e risultati, nessun dato personale, e resta sul suo dispositivo finché non lo consegna.
+5. Risponde alle domande del §4 dopo ogni livello, prima di vedere i voti automatici.
+6. `npm run plays -- <livelli> <partite>` rigioca ogni file. Una partita che non si ripete identica è esclusa, e si dice perché.
+
+Servono almeno cinque persone. Chi ha sviluppato il livello può giocare, ma non conta.
+
+## 4. Domande dopo ogni livello
+
+«Non so» è ammesso, ma non conta come risposta favorevole.
+
+| | Domanda | Risposte |
+|---|---|---|
+| 1 | Quando sei caduto, avevi capito perché? | sempre, quasi sempre, a volte, mai, nessuna caduta |
+| 2 | Ti sei mai trovato bloccato, senza poter più andare avanti? | no; sì, dove |
+| 3 | I comandi hanno fatto quello che volevi? | sì, in parte, no |
+| 4 | Sapevi sempre dove andare? | sì, quasi sempre, no |
+| 5 | È diventato più difficile andando avanti? | sì, no |
+| 6 | Quanto ti sei divertito? | da 1 a 5 |
+
+## 5. Soglie
+
+*Valori iniziali*, da confermare prima di aprire la prova. La prova è superata se valgono tutte:
+
+- almeno quattro persone su cinque finiscono ogni livello;
+- domanda 1: almeno «quasi sempre» per quattro persone su cinque, in ogni livello;
+- domanda 2: nessun blocco confermato rigiocando la partita. Un solo caso confermato è un errore del controllo dei vicoli ciechi e va corretto;
+- domanda 3: nessun «no»;
+- domanda 4: almeno «quasi sempre» per quattro persone su cinque, in ogni livello.
+
+Sono solo informative: la domanda 5, la domanda 6 e il confronto tra le cadute vere e quelle previste per ogni passaggio.
+
+Con cinque persone un risultato buono non dimostra che vada bene per tutti: esclude i difetti più evidenti.
+
+## 6. Dopo
+
+- I risultati si pubblicano comunque, anche se la prova non è superata.
+- Le soglie non si toccano. Se risultano sbagliate si cambiano per la prova successiva, con il motivo.
+- Una prova si ripete su semi nuovi.

@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1",
+  "mandate_id": "mandate_rooftops",
+  "mission": "Una città sospesa da attraversare saltando da un tetto all'altro",
+  "targets": {
+    "level_score": 0.92
+  },
+  "limits": {
+    "max_entities_per_scene": 40,
+    "primitives_only": true
+  },
+  "budget": {
+    "wall_clock_minutes": 20,
+    "max_tasks": 60,
+    "max_attempts_per_task": 8,
+    "disk_mb": 500
+  },
+  "dream_budget": {
+    "wall_clock_minutes": 120,
+    "max_holdout_runs": 2
+  },
+  "seed": 1
+}

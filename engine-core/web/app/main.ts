@@ -1,11 +1,12 @@
 import versions from '../../../examples/games/rooftops/versions.json' with { type: 'json' };
+import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
 import { GameSimulation, TICK_RATE, type GameState, type Input } from '../src/game/simulation.ts';
 import type { Level } from '../src/game/types.ts';
 import { createControls } from './controls.ts';
 import { Sound } from './sound.ts';
 import { View } from './view.ts';
 
-interface Version { label: string; iteration: number; total: number; aspects: Record<string, number>; duration_s: number; level: Level; tape: [x: number, z: number, jump: number, ticks: number][] }
+interface Version { label: string; iteration: number; total: number; aspects: Record<string, number>; duration_s: number; level_hash: string; level: Level; tape: [x: number, z: number, jump: number, ticks: number][] }
 const VERSIONS = versions as unknown as Version[];
 const ASPECTS: [string, string][] = [['difficulty', 'Difficoltà'], ['variety', 'Varietà'], ['pacing', 'Ritmo'], ['exploration', 'Deviazioni'], ['readability', 'Leggibilità']];
 
@@ -29,6 +30,9 @@ function start(saved: { version?: number }): void {
   let before: GameState;
   /** Comandi del giocatore simulato, quando gioca lui. */
   let tape: Input[] | null = null;
+  /** Registra la partita di una persona. Resta in memoria finché non decide di salvarla. */
+  let recorder: PlayRecorder | null = null;
+  let lastPlay: PlayRecord | null = null;
   let mode: 'menu' | 'playing' = 'menu';
   let lastDrag = -10;
 
@@ -68,6 +72,9 @@ function start(saved: { version?: number }): void {
   };
 
   const openMenu = (title: string, lead: string) => {
+    if (recorder) lastPlay = recorder.finish(`play_${Date.now().toString(36)}`, sim.state);
+    $('save').hidden = !lastPlay;
+    recorder = null;
     mode = 'menu';
     tape = null;
     $('title').textContent = title;
@@ -79,6 +86,7 @@ function start(saved: { version?: number }): void {
   const begin = (simulated: boolean) => {
     load();
     tape = simulated ? VERSIONS[selected]!.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
+    recorder = simulated ? null : new PlayRecorder(VERSIONS[selected]!.level.level_id, VERSIONS[selected]!.level_hash);
     $('ghost').hidden = !simulated;
     $('panel').hidden = true;
     $('hud').hidden = false;
@@ -103,7 +111,14 @@ function start(saved: { version?: number }): void {
 
   $('play').addEventListener('click', () => begin(false));
   $('watch').addEventListener('click', () => begin(true));
-  $('menu').addEventListener('click', () => { load(); openMenu('Tetti al tramonto', 'Scegli la versione e riparti.'); });
+  $('menu').addEventListener('click', () => { openMenu('Tetti al tramonto', 'Scegli la versione e riparti.'); load(); });
+  $('save').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(lastPlay)], { type: 'application/json' }));
+    link.download = `${lastPlay!.record_id}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
   $('sound').addEventListener('click', () => { $('sound').setAttribute('aria-pressed', String(sound.toggle())); });
 
   load();
@@ -120,7 +135,7 @@ function start(saved: { version?: number }): void {
       while (pending >= 1 / TICK_RATE && mode === 'playing') {
         pending -= 1 / TICK_RATE;
         before = sim.save();
-        sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : readInput());
+        sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : recorder!.push(readInput()));
         for (const event of sim.events) {
           sound.play(event);
           if (event === 'land' || event === 'collect' || event === 'death') view.burst(event);

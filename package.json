@@ -12,13 +12,15 @@
     "agent-runtime"
   ],
   "scripts": {
-    "test": "node --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "test": "node --disable-warning=ExperimentalWarning --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p engine-core/web/app",
     "dreamforge": "node engine-core/web/src/cli.ts",
     "conformance:generate": "node tools/conformance/generate.ts",
     "conformance:random": "node tools/conformance/random.ts",
     "conformance:dead-ends": "node tools/conformance/dead_ends.ts",
     "vram": "node tools/vram/measure.ts",
+    "studio": "node --disable-warning=ExperimentalWarning agent-runtime/src/studio.ts",
+    "plays": "node tools/plays.ts",
     "design": "node agent-runtime/src/design_cli.ts",
     "build:game": "node tools/build_game.ts"
   },

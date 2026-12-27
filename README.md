@@ -4,7 +4,7 @@ Uno studio di agenti AI che progetta livelli 3D giocabili. Scrivi una frase; gli
 
 > Gli agenti decidono tutto ciò che è decidibile. Il motore stabilisce ciò che è vero.
 
-**Stato:** il primo livello è giocabile. Per ora lo progetta un programma senza AI, che farà da termine di paragone; il primo agente vero arriva con M2 ([a che punto siamo](docs/07_risultati_m1a.md)).
+**Stato:** il primo livello è giocabile. Per ora lo progetta un programma senza AI, che farà da termine di paragone; il primo agente vero arriva con M2 ([a che punto siamo](docs/09_risultati_m1b.md)).
 
 ## Provarlo
 
@@ -27,6 +27,21 @@ Per far progettare un livello nuovo (circa 6 minuti):
 
 ```text
 npm run design -- --concept examples/games/rooftops/concept.json --out runs/prova --seed 7
+```
+
+Per far lavorare lo studio completo su un mandato, con registro e ripresa (da 5 a 12 minuti per partenza, ruoli ancora simulati):
+
+```text
+npm run studio -- --concept examples/games/rooftops/concept.json --mandate examples/games/rooftops/mandate.json --out runs/studio
+npm run studio -- --replay --out runs/studio
+```
+
+Si può interrompere con Ctrl+C, o spegnere il computer: lo stesso comando riprende da dove era. Il secondo ripete il registro e controlla che ogni scelta torni.
+
+Per rivedere le partite salvate dalla pagina del gioco:
+
+```text
+npm run plays -- examples/games/rooftops/versions.json partita.json
 ```
 
 Il comando `verify` esamina una sedia sospesa a 35 cm da terra e la respinge. Per correggerla e controllare di nuovo:

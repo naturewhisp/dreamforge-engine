@@ -29,5 +29,10 @@ export function stateHash(scene: Scene): StateHash {
     lights: byId(scene.lights),
     cameras: byId(scene.cameras),
   });
-  return `sha256:${createHash('sha256').update(state).digest('hex')}`;
+  return sha256(state);
 }
+
+export const sha256 = (text: string): StateHash => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+
+/** Vero se due valori hanno la stessa forma canonica: differenze sotto il milionesimo non contano. */
+export const canonicalEqual = (a: unknown, b: unknown): boolean => canonicalJson(a) === canonicalJson(b);

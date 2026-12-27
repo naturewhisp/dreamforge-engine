@@ -1,0 +1,55 @@
+{
+  "schema_version": "0.1",
+  "delta_id": "delta_0002",
+  "level_id": "level_three_platforms",
+  "base_state_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "extends_attempt_id": null,
+  "author": {
+    "role": "architect",
+    "model_profile_id": "mock",
+    "prompt_version_id": "architect_001"
+  },
+  "intent": "Una operazione per tipo",
+  "scene_operations": [],
+  "rule_operations": [
+    {
+      "op": "set_spawn",
+      "value": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "set_goal",
+      "entity_id": "goal_01"
+    },
+    {
+      "op": "set_hazard",
+      "entity_id": "spikes_01",
+      "value": false
+    },
+    {
+      "op": "set_collectible",
+      "entity_id": "coin_01",
+      "value": true
+    },
+    {
+      "op": "set_mover",
+      "mover": {
+        "entity_id": "platform_01",
+        "offset": [
+          0,
+          0,
+          2
+        ],
+        "period_s": 5,
+        "phase": 0
+      }
+    },
+    {
+      "op": "remove_mover",
+      "entity_id": "platform_01"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+/**
+ * Il kernel: decide i turni, applica le regole e scrive il registro. Non contiene modelli AI.
+ *
+ * Ogni passo produce un gruppo di eventi salvato per intero. Se il processo muore, si riprende
+ * dall'ultimo gruppo: ciò che un ruolo aveva già risposto non va perso né richiesto di nuovo.
+ */
+import { applyLevelOperations, levelHash, validateContract, type GameConcept, type Level, type Mandate, type SchemaName } from '@dreamforge/engine-web';
+import { callRole, DEFAULT_LIMITS, type Answer, type CallLimits } from '../roles/call.ts';
+import type { DirectorView, Roles } from '../roles/types.ts';
+import { engineEvaluate, type Evaluate } from './evaluate.ts';
+import { acceptedOperations, attemptId, Batch, changeStrategy, checkAttempt, concludeAttempt, endRun, runFacts, saveMemory } from './policy.ts';
+import { decideRun } from './rules.ts';
+import { reduce, type KernelEvent, type RunState, type Settings } from './state.ts';
+import type { Store } from './store.ts';
+
+export interface KernelOptions {
+  store: Store;
+  roles: Roles;
+  evaluate?: Evaluate;
+  limits?: CallLimits;
+  clock?: () => number;
+  /** Vero se la memoria GPU condivisa sta crescendo. */
+  memoryGrowing?: () => boolean;
+  /** Vero se la persona ha chiesto di fermarsi. */
+  stopRequested?: () => boolean;
+  onEvents?: (events: KernelEvent[], state: RunState) => void;
+}
+
+export interface NewRun { run_id: string; mandate: Mandate; concept: GameConcept; level: Level; settings?: Settings }
+
+export class Kernel {
+  readonly runId: string;
+  private readonly options: Required<KernelOptions>;
+  private current: RunState | null = null;
+  private level: Level;
+  /** Tempo di lavoro delle sessioni precedenti e inizio di questa. */
+  private activeBefore = 0;
+  private startedAt: number;
+
+  private constructor(options: KernelOptions, runId: string, level: Level) {
+    this.options = {
+      evaluate: engineEvaluate(), limits: DEFAULT_LIMITS, clock: Date.now, memoryGrowing: () => false, stopRequested: () => false, onEvents: () => {}, ...options,
+    };
+    this.runId = runId;
+    this.level = level;
+    this.startedAt = this.options.clock();
+  }
+
+  get state(): RunState {
+    return this.current!;
+  }
+
+  static start(options: KernelOptions, { run_id, mandate, concept, level, settings = { critic: 'binding' } }: NewRun): Kernel {
+    for (const [name, value] of [['mandate', mandate], ['game_concept', concept], ['level', level]] as [SchemaName, unknown][]) {
+      const errors = validateContract(name, value);
+      if (errors.length > 0) throw new Error(`${name} non valido: ${errors.map(({ path, message }) => `${path} ${message}`).join('; ')}`);
+    }
+    const kernel = new Kernel(options, run_id, level);
+    // La base di confronto è il livello stesso: i suoi difetti sono ereditati, non bloccanti.
+    const evaluation = kernel.options.evaluate({ level, base: level, concept, max_entities: mandate.limits.max_entities_per_scene, defect: null });
+    if (evaluation.blocked_by.length > 0) throw new Error(`il livello di partenza non è giocabile: ${evaluation.blocked_by.join('; ')}`);
+    const hash = levelHash(level);
+    const first: KernelEvent = { type: 'run_started', mandate, concept, settings, level_hash: hash, evaluation };
+    options.store.createRun(run_id);
+    kernel.record([first, ...new Batch(reduce(null, first), run_id).inheritedDefects(evaluation).events], [[hash, level]]);
+    return kernel;
+  }
+
+  /** `K8`: riprende un'esecuzione interrotta dall'ultimo gruppo di eventi salvato. */
+  static resume(options: KernelOptions, runId: string): Kernel {
+    const stored = options.store.events(runId);
+    if (stored.length === 0) throw new Error(`esecuzione inesistente: ${runId}`);
+    const state = stored.reduce<RunState | null>((before, { event }) => reduce(before, event), null)!;
+    const kernel = new Kernel(options, runId, options.store.level(state.level_hash));
+    kernel.current = state;
+    kernel.activeBefore = stored.at(-1)!.active_ms;
+    if (state.ended) return kernel;
+    kernel.record(new Batch(state, runId).decide({ subject: runId, outcome: 'resumed', rule_id: 'K8_resume', rationale: `Ripresa dopo l'evento ${stored.at(-1)!.seq}`, task_id: null }).add({ type: 'run_resumed' }).events);
+    return kernel;
+  }
+
+  async run(): Promise<RunState> {
+    while (!this.state.ended) await this.step();
+    return this.state;
+  }
+
+  /** Un passo: al massimo una chiamata a un ruolo o una misura. */
+  async step(): Promise<void> {
+    const { state } = this;
+    if (state.attempt) return state.attempt.checked ? this.conclude() : this.check();
+    if (this.options.memoryGrowing() && state.profile !== 'light') return this.record(saveMemory(state, this.runId));
+    const rule = decideRun(runFacts(state, { stop: this.options.stopRequested(), over_budget: this.overBudget() }));
+    if (rule === 'K2_change_strategy') return this.askStrategy();
+    if (rule) return this.record(endRun(state, this.runId, rule, this.explain(rule)));
+    if (state.task) return this.propose();
+    if (state.queue.length > 0) return this.record([{ type: 'task_opened', task_id: state.queue[0]!.task_id }]);
+    return this.askTask();
+  }
+
+  private overBudget(): string | null {
+    const { mandate: { budget }, counts, task, queue } = this.state;
+    if (this.activeMs() >= budget.wall_clock_minutes * 60_000) return 'tempo';
+    if (counts.tasks >= budget.max_tasks && !task && queue.length === 0) return 'compiti';
+    return this.options.store.sizeMb() >= budget.disk_mb ? 'disco' : null;
+  }
+
+  private explain(rule: string): string {
+    const { evaluation, mandate, empty_requests } = this.state;
+    switch (rule) {
+      case 'K3_completed': return this.state.director_done ? 'Il Director considera conclusa la missione' : `Voto ${evaluation.total}, obiettivo ${mandate.targets?.level_score}`;
+      case 'K4_unreachable': return empty_requests > 0 ? 'Il Director non trova altri compiti' : 'Nessun compito accettato dopo tre cambi di approccio';
+      case 'K5_budget': return `Budget esaurito: ${this.overBudget()}`;
+      default: return 'Arresto richiesto dalla persona';
+    }
+  }
+
+  private activeMs(): number {
+    return this.activeBefore + (this.options.clock() - this.startedAt);
+  }
+
+  private view(): DirectorView {
+    const { concept, evaluation, strategy, counts, parked_in_row } = this.state;
+    return { concept, current: evaluation, strategy, tasks_opened: counts.tasks, parked_in_row };
+  }
+
+  private async askTask(): Promise<void> {
+    const { roles, limits } = this.options;
+    const answer = await callRole((signal) => roles.director.nextTask(this.view(), signal), () => null, limits);
+    if (!answer.ok || answer.value === null) return this.record([{ type: 'director_answered', answer: 'none' }]);
+    if (answer.value === 'done') return this.record([{ type: 'director_answered', answer: 'done' }]);
+    this.record(new Batch(this.state, this.runId).queue({ ...answer.value, defect: null }).events);
+  }
+
+  private async askStrategy(): Promise<void> {
+    const { roles, limits } = this.options;
+    const answer = await callRole((signal) => roles.director.changeStrategy(this.view(), signal), ({ discarded }) => (discarded.length > 0 ? null : 'mancano le alternative scartate'), limits);
+    this.record(changeStrategy(this.state, this.runId, answer.ok ? answer.value : null));
+  }
+
+  private async propose(): Promise<void> {
+    const { roles, limits } = this.options;
+    const { state } = this;
+    const task = state.task!;
+    const serial = state.counts.attempts + 1;
+    const answer = await callRole((signal) => roles.architect({
+      level: structuredClone(this.level), concept: state.concept, focus: task.focus, defect: task.defect, boldness: task.boldness, playtest: state.evaluation.playtest,
+      findings: [...task.findings], seed: state.mandate.seed, serial,
+    }, signal), contractProblem('level_delta'), limits);
+    this.record([{ type: 'attempt_proposed', attempt_id: attemptId(state), task_id: task.task_id, delta: answer.ok ? answer.value : null, problem: errorOf(answer) }]);
+  }
+
+  private check(): void {
+    const attempt = this.state.attempt!;
+    this.record([{ type: 'attempt_checked', attempt_id: attempt.attempt_id, checked: checkAttempt(this.state, this.level, attempt, this.options.evaluate) }]);
+  }
+
+  private async conclude(): Promise<void> {
+    const { state } = this;
+    const events = concludeAttempt(state, this.runId);
+    if (events !== 'review') {
+      const updated = events.find((event) => event.type === 'level_updated');
+      if (!updated) return this.record(events);
+      const next = this.rebuild(updated.attempt_id);
+      this.record(events, [[updated.level_hash, next]]);
+      this.level = next;
+      return;
+    }
+    const { roles, limits } = this.options;
+    const { attempt_id } = state.attempt!;
+    const answer = await callRole((signal) => roles.critic({ attempt_id, level: this.rebuild(attempt_id), concept: state.concept, goal: state.task!.goal }, signal), contractProblem('critique_report'), limits);
+    this.record([{ type: 'attempt_reviewed', attempt_id, critique: answer.ok ? answer.value : null }]);
+  }
+
+  private rebuild(attemptId: string): Level {
+    const result = applyLevelOperations(this.level, acceptedOperations(this.state, attemptId));
+    if (!result.ok) throw new Error(`il tentativo ${attemptId} non si riapplica: ${result.error.message}`);
+    return result.level;
+  }
+
+  /** Salva, poi aggiorna lo stato: se il salvataggio fallisce lo stato resta quello di prima. */
+  private record(events: KernelEvent[], levels: [string, Level][] = []): void {
+    this.options.store.append(this.runId, events, this.activeMs(), levels);
+    for (const event of events) this.current = reduce(this.current, structuredClone(event));
+    this.options.onEvents(events, this.state);
+  }
+}
+
+const errorOf = (answer: Answer<unknown>): string | null => (answer.ok ? null : answer.error);
+const contractProblem = (name: SchemaName) => (value: unknown): string | null => {
+  const errors = validateContract(name, value);
+  return errors.length === 0 ? null : errors.slice(0, 3).map(({ path, message }) => `${path || '/'} ${message}`).join('; ');
+};
