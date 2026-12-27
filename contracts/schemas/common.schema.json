@@ -655,32 +655,80 @@
             },
             "skill_id": {
               "enum": [
-                "place_on_surface"
+                "place_on_surface",
+                "resolve_penetration"
               ]
             },
             "args": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "entity_id",
-                "surface_id"
-              ],
-              "properties": {
-                "entity_id": {
-                  "$ref": "common.schema.json#/$defs/id"
-                },
-                "surface_id": {
-                  "$ref": "common.schema.json#/$defs/id"
-                },
-                "x": {
-                  "$ref": "common.schema.json#/$defs/coordinate"
-                },
-                "z": {
-                  "$ref": "common.schema.json#/$defs/coordinate"
+              "type": "object"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "skill_id": {
+                    "const": "place_on_surface"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "args": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "entity_id",
+                      "surface_id"
+                    ],
+                    "properties": {
+                      "entity_id": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "surface_id": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "x": {
+                        "$ref": "common.schema.json#/$defs/coordinate"
+                      },
+                      "z": {
+                        "$ref": "common.schema.json#/$defs/coordinate"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "skill_id": {
+                    "const": "resolve_penetration"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "args": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "entity_id",
+                      "other_id"
+                    ],
+                    "properties": {
+                      "entity_id": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "other_id": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      }
+                    }
+                  }
                 }
               }
             }
-          }
+          ]
         }
       ]
     }

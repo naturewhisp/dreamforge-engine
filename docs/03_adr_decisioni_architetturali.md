@@ -6,7 +6,7 @@
 
 Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27. Quelli da 009 in poi sono nuovi.
 
-**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato le decisioni da 001 a 020.
+**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato le decisioni da 001 a 021.
 
 | ADR | Titolo | Stato |
 |---|---|---|
@@ -30,7 +30,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 018 | Un vicolo cieco blocca il livello | Accettata |
 | 019 | Un solo processo per il modello, E4B Q6_K come ripiego | Accettata |
 | 020 | Prove con persone a regole fissate prima | Accettata |
-| 021 | Il registro degli eventi è l'unica fonte | Proposta |
+| 021 | Il registro degli eventi è l'unica fonte | Accettata |
 
 ---
 
@@ -329,7 +329,7 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 ## ADR-021: il registro degli eventi è l'unica fonte
 
-**Stato:** Proposta. Scelta tecnica fatta in M1b, da confermare.
+**Stato:** Accettata il 2026-12-27.
 
 **Contesto.** I contratti 2.1 prevedevano un registro e una decina di tabelle da tenere allineate. Dopo un'interruzione a metà, registro e tabelle potevano raccontare storie diverse.
 

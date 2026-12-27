@@ -6,7 +6,7 @@ import {
 } from './index.ts';
 
 const USAGE = `Uso:
-  dreamforge verify <scena> [--base <scena>] [--target <controllo>:<oggetto>] [--max-entities <n>] [--json]
+  dreamforge verify <scena> [--base <scena>] [--target <controllo>:<oggetto>] [--visible <oggetto>] [--max-entities <n>] [--json]
   dreamforge apply <scena> <delta> [--out <file>]
   dreamforge hash <scena>
   dreamforge validate <schema> <file>
@@ -14,7 +14,7 @@ const USAGE = `Uso:
 Schemi: ${SCHEMA_NAMES.join(', ')}
 Uscita: 0 riuscito, 1 scena o file respinto, 2 errore d'uso.`;
 
-const CHECKS: CheckName[] = ['schema', 'bounds', 'class', 'support', 'penetration', 'scale'];
+const CHECKS: CheckName[] = ['schema', 'bounds', 'class', 'support', 'penetration', 'scale', 'visibility'];
 
 class UsageError extends Error {}
 
@@ -64,14 +64,14 @@ function print(report: VerificationReport): void {
 function main(args: string[]): number {
   const { positionals: [command, first, second], values } = parseArgs({
     args, allowPositionals: true,
-    options: { base: { type: 'string' }, target: { type: 'string', multiple: true, default: [] }, 'max-entities': { type: 'string' }, out: { type: 'string' }, json: { type: 'boolean', default: false } },
+    options: { base: { type: 'string' }, target: { type: 'string', multiple: true, default: [] }, visible: { type: 'string', multiple: true, default: [] }, 'max-entities': { type: 'string' }, out: { type: 'string' }, json: { type: 'boolean', default: false } },
   });
   switch (command) {
     case 'verify': {
       const limit = values['max-entities'];
       if (limit !== undefined && !/^[1-9]\d*$/.test(limit)) throw new UsageError('--max-entities richiede un numero intero positivo');
       const report = verify(readJson(first) as Scene, {
-        reportId: 'ver_cli', targets: values.target.map(readTarget),
+        reportId: 'ver_cli', targets: values.target.map(readTarget), visible: values.visible.map((entity_id) => ({ entity_id })),
         ...(values.base ? { base: readScene(values.base) } : {}),
         ...(limit ? { maxEntities: Number(limit) } : {}),
       });

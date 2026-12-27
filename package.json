@@ -17,6 +17,7 @@
     "dreamforge": "node engine-core/web/src/cli.ts",
     "conformance:generate": "node tools/conformance/generate.ts",
     "conformance:random": "node tools/conformance/random.ts",
+    "conformance:separate": "node tools/conformance/separate.ts",
     "conformance:dead-ends": "node tools/conformance/dead_ends.ts",
     "vram": "node tools/vram/measure.ts",
     "studio": "node --disable-warning=ExperimentalWarning agent-runtime/src/studio.ts",

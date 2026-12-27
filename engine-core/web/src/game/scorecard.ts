@@ -1,13 +1,15 @@
 /**
  * Scheda di valutazione di un livello.
  *
- * Prima i requisiti: scena corretta, livello che si può finire, nessun vicolo cieco. Poi un voto
- * da 0 a 1 per ogni aspetto misurabile. I voti sono indicatori: dicono se il livello rispetta il concept, non se
- * diverte. Il divertimento resta al critic e, soprattutto, a chi gioca.
+ * Prima i requisiti: scena corretta, livello che si può finire, nessun vicolo cieco, traguardo in
+ * vista. Poi un voto da 0 a 1 per ogni aspetto misurabile. I voti sono indicatori: dicono se il
+ * livello rispetta il concept, non se diverte. Quello resta al critic e, soprattutto, a chi gioca.
  */
 import { boundingBox, separation } from '../geometry.ts';
 import type { Scene, Vec3, VerificationReport } from '../types.ts';
-import { DISTANCE_TOLERANCE, verify, type Target } from '../verifier.ts';
+import { DISTANCE_TOLERANCE, MIN_VISIBLE, verify, type Target } from '../verifier.ts';
+import { visibleFraction } from '../visibility.ts';
+import { CAMERA, gameCamera } from './camera.ts';
 import { checkLevel } from './level.ts';
 import { playtest, type EdgeReport, type PlaytestReport } from './playtest.ts';
 import { moverPosition } from './simulation.ts';
@@ -21,8 +23,6 @@ const WEIGHTS: Record<Aspect, number> = { difficulty: 0.3, variety: 0.25, pacing
 const MIN_EDGES = 5;
 const DIFFICULTY_SCALE = 0.5;
 const VARIETY_TARGET = 8;
-/** La stessa posizione della telecamera di gioco, dietro e sopra il giocatore. */
-export const CAMERA = { distance: 7, height: 3.6 } as const;
 const VISIBLE_CONE = 0.35;
 
 export interface Scorecard {
@@ -57,6 +57,8 @@ export function evaluateLevel(level: Level, concept: GameConcept, { base, target
   const report = playtest(level, options);
   if (!report.completable) return blocked([report.reason!], report);
   if (report.dead_ends.length > 0) return blocked(report.dead_ends.map((id) => `vicolo cieco: da ${id} non si arriva più al traguardo`), report);
+  const hidden = hiddenGoal(report.edges, level);
+  if (hidden) return blocked([hidden], report);
 
   const aspects: Record<Aspect, number> = {
     difficulty: difficulty(report.edges, concept),
@@ -117,6 +119,14 @@ function exploration({ collectibles }: PlaytestReport, { optional_collectibles }
   const optional = collectibles.filter(({ reachable, on_path }) => reachable && !on_path).length;
   const lost = collectibles.filter(({ reachable }) => !reachable).length;
   return clamp((optional - lost) / optional_collectibles);
+}
+
+/** Dall'ultimo passaggio il traguardo deve vedersi: altrimenti chi gioca non sa di essere arrivato. */
+function hiddenGoal(edges: EdgeReport[], { scene, rules }: Level): string | null {
+  const last = edges.at(-1);
+  if (!last) return null;
+  const seen = visibleFraction(scene.entities, rules.goal_id, gameCamera('cam_last', last.start, last.heading));
+  return seen >= MIN_VISIBLE ? null : `traguardo nascosto: dall’ultimo passaggio se ne vede il ${Math.round(seen * 100)}%`;
 }
 
 /** Quota di passaggi in cui, arrivando, la meta successiva è inquadrata e non è coperta. */

@@ -3,7 +3,7 @@ import { canonicalQuaternion, quantize } from './numbers.ts';
 import { rotateWorld } from './rotation.ts';
 import { checkScene } from './scene.ts';
 import { validateContract, type ContractError } from './schema.ts';
-import { placeOnSurface, SkillError } from './skills.ts';
+import { runSkill, SkillError } from './skills.ts';
 import type { Entity, Operation, Scene, SceneDelta, SimpleOperation, StateHash, Vec3 } from './types.ts';
 
 export type DeltaErrorCode =
@@ -90,7 +90,7 @@ function failed(code: DeltaErrorCode, message: string, extra: Partial<DeltaError
 function expand(scene: Scene, operation: Operation): SimpleOperation[] {
   if (operation.op !== 'call_skill') return [operation];
   try {
-    return placeOnSurface(scene, operation.args);
+    return runSkill(scene, operation);
   } catch (error) {
     if (error instanceof SkillError) throw new OperationError('skill_failed', error.message);
     throw error;

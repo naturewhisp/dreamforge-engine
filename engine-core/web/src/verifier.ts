@@ -2,14 +2,17 @@ import { canonicalJson, stateHash } from './canonical.ts';
 import { CLASS_CATALOG } from './catalog.ts';
 import { boundingBox, closestContact, mayTouch, separation, verticalGap } from './geometry.ts';
 import { checkScene } from './scene.ts';
+import { DISTANCE_TOLERANCE } from './tolerance.ts';
+import { visibleFraction } from './visibility.ts';
 import type {
   Axis, CheckName, CheckOrigin, CheckResult, ClassCatalog, Entity, Operation, Scene, VerificationReport,
 } from './types.ts';
 
 export const VERIFIER_VERSION = '0.1.0';
 
-/** Tolleranza sulle distanze, in metri. Valore calibrato sul set sintetico. */
-export const DISTANCE_TOLERANCE = 0.005;
+export { DISTANCE_TOLERANCE };
+/** Quota minima di un oggetto che deve vedersi, se il compito lo chiede. Valore iniziale. */
+export const MIN_VISIBLE = 0.25;
 /** Peggioramenti più piccoli di così sono rumore di calcolo. */
 const WORSENING_THRESHOLD = 1e-4;
 const MAX_DETAIL_LENGTH = 500;
@@ -22,6 +25,9 @@ export interface Target {
   removal_allowed?: boolean;
 }
 
+/** Oggetto che deve vedersi da una camera. Senza indicazioni vale la prima della scena. */
+export interface VisibleRequest { entity_id: string; camera_id?: string; min?: number }
+
 export interface VerifyOptions {
   reportId: string;
   /** Stato approvato di partenza. Se manca si esamina l'intera scena. */
@@ -30,6 +36,8 @@ export interface VerifyOptions {
   /** Limite del mandato. */
   maxEntities?: number;
   catalog?: ClassCatalog;
+  /** La visibilità si controlla solo su richiesta: di solito è normale che qualcosa sia nascosto. */
+  visible?: VisibleRequest[];
 }
 
 /** Controllo ancora senza origine. `excess` dice di quanto si è fuori, per riconoscere i peggioramenti. */
@@ -109,7 +117,7 @@ function touchedEntities(scene: Scene, base: Scene | undefined): Set<string> {
 
 // Misure
 
-function measure(scene: Scene, { maxEntities, catalog = CLASS_CATALOG }: VerifyOptions): Finding[] {
+function measure(scene: Scene, { maxEntities, catalog = CLASS_CATALOG, visible = [] }: VerifyOptions): Finding[] {
   const entities = [...scene.entities].sort((a, b) => (a.id < b.id ? -1 : 1));
   const byId = new Map(entities.map((entity) => [entity.id, entity]));
   return [
@@ -119,7 +127,17 @@ function measure(scene: Scene, { maxEntities, catalog = CLASS_CATALOG }: VerifyO
     ...entities.map((entity) => checkSupport(entity, byId)),
     ...checkPenetrations(entities),
     ...entities.flatMap((entity) => checkScale(entity, catalog)),
+    ...visible.map((request) => checkVisibility(request, scene)),
   ];
+}
+
+function checkVisibility({ entity_id, camera_id, min = MIN_VISIBLE }: VisibleRequest, { entities, cameras }: Scene): Finding {
+  const finding = { check: 'visibility', quantity: 'fraction', entity_ids: [entity_id], allowed: [min, 1], unit: 'ratio' } as const;
+  const camera = camera_id === undefined ? cameras[0] : cameras.find(({ id }) => id === camera_id);
+  const problem = !camera ? `la camera ${camera_id ?? 'principale'} non c’è` : entities.some(({ id }) => id === entity_id) ? null : `${entity_id} non c’è`;
+  if (problem || !camera) return { ...finding, entity_ids: [entity_id], allowed: [min, 1], measured: null, status: 'fail', excess: 1, detail: problem! };
+  const measured = Math.round(visibleFraction(entities, entity_id, camera) * 1000) / 1000;
+  return { ...finding, entity_ids: [entity_id], allowed: [min, 1], measured, status: measured >= min ? 'pass' : 'fail', excess: Math.max(0, min - measured) };
 }
 
 /** Arrotonda a 0,01 mm: sotto quella soglia le misure contengono solo rumore. */

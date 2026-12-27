@@ -170,6 +170,8 @@ sha256:206065beaf3fcd676fc977e91db99fe861d1c1428bc2846b77f399e8ed127f6e
 
 `call_skill` è la via preferita per posizionare oggetti. `place_on_surface(chair_01, floor_01)` evita al modello di calcolare `-0.35`. L'engine espande la skill in operazioni semplici e registra il risultato, così la transizione resta riproducibile anche se la skill cambia. La skill fa scendere l'oggetto dall'alto fino al contatto e ne aggiorna l'appoggio dichiarato. Con `x` e `z` si sceglie il punto, altrimenti si usa la posizione attuale.
 
+`resolve_penetration(chair_01, table_01)` separa due oggetti che si compenetrano, con lo spostamento più breve che non crea altri difetti. Si muove il primo, insieme a ciò che ci poggia sopra. Se è affondato nel proprio appoggio risale; altrimenti si sposta di lato, senza perdere l'appoggio, urtare altro o uscire dai limiti. Se non c'è posto la skill fallisce e lo dice.
+
 Nessuna operazione può cambiare `semantic_class`, `bounds` o `seed`: servirebbe solo ad aggirare i controlli.
 
 ### 3.2 Regole di applicazione
@@ -319,7 +321,7 @@ L'esempio è l'esame completo della scena del §2, limitato a due controlli:
 | `support` | `gap` | distanza dall'appoggio dichiarato | M0 |
 | `penetration` | `depth` | profondità di compenetrazione tra due oggetti | M0 |
 | `scale` | `height`, `footprint` | dimensioni rispetto al catalogo | M0 |
-| `visibility` | da definire | percentuale di oggetto visibile, con raggi calcolati sulla CPU | M1 |
+| `visibility` | `fraction` | quota della sagoma di un oggetto che si vede da una camera, con raggi calcolati sulla CPU | M1 |
 | `stability` | da definire | spostamento e rotazione dopo una breve simulazione | M3 |
 
 - `status` vale `pass`, `fail` o `not_applicable`.
@@ -328,7 +330,8 @@ L'esempio è l'esame completo della scena del §2, limitato a due controlli:
 - Per `surface` la distanza si misura in verticale e il contatto deve avvenire dall'alto: toccare il tavolo di lato non è un appoggio. Per `attached` conta la distanza minima in qualsiasi direzione.
 - Le coppie di oggetti lontani non compaiono tra le compenetrazioni, per non gonfiare il rapporto.
 - Se la scena non è valida il rapporto contiene solo `schema` e `state_hash` è `null`.
-- `visibility` non usa i pixel renderizzati, perché possono cambiare da una GPU all'altra.
+- `visibility` si controlla solo sugli oggetti indicati dal compito: di solito è normale che qualcosa sia nascosto. La camera è la prima della scena, salvo indicazione diversa; la quota minima è 0,25 (*valore iniziale*). Ciò che è coperto, fuori dall'inquadratura o oltre `far` conta come non visto.
+- `visibility` non usa i pixel renderizzati, perché possono cambiare da una GPU all'altra. Un `plane` si vede solo dal lato della normale: così una stanza si può guardare da fuori.
 
 **Che cosa non vede ancora.** Un oggetto appoggiato sul bordo del tavolo, che cadrebbe, risulta appoggiato: lo intercetterà `stability` in M3.
 
@@ -682,6 +685,7 @@ Il documento completo contiene anche `schema_version`, `level_id`, `concept_id` 
 - Una piattaforma mobile (`movers`) va e torna lungo `offset` in `period_s` secondi. Nulla può poggiarci sopra, tranne il giocatore.
 - Una piattaforma mobile spinge chi incontra. Chi resta schiacciato perde una vita, come dopo una caduta.
 - Dopo una caduta si riparte dall'ultima piattaforma fissa raggiunta, in un punto fuori dalla corsa di quelle mobili.
+- Dall'ultimo passaggio, con la telecamera di gioco, il traguardo deve vedersi per almeno un quarto.
 - Da ogni superficie fissa raggiungibile si deve poter arrivare al traguardo: altrimenti è un vicolo cieco e il livello è bloccato (specifica, §5.4).
 - In v0.1 il giocatore simulato cammina solo su blocchi non ruotati.
 

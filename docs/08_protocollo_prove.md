@@ -1,7 +1,7 @@
 # Protocollo delle prove con persone
 
-**Versione:** 0.1, 2026-12-27
-**Stato:** proposta. Domande e soglie si possono cambiare solo **prima** di aprire la prova.
+**Versione:** 1.0, 2026-12-27
+**Stato:** confermato dal responsabile il 2026-12-27. La prova è ancora **chiusa**: si apre in M2, quando c'è un livello progettato da un agente. Fino ad allora domande e soglie si possono ancora correggere, dopo no.
 
 Metodo ripreso da Cymatica [F24]. Motivi nell'ADR-020 e nella specifica, §5.8.
 
@@ -28,7 +28,7 @@ I semi stanno in `benchmarks/human_trial.json`. Finché `open` vale `false`, i c
 
 ## 3. Svolgimento
 
-1. Il responsabile conferma questo documento e mette `open` a `true` con un commit.
+1. Il responsabile mette `open` a `true` con un commit.
 2. Si generano i tre livelli con la configurazione da valutare e si annota il commit.
 3. Ogni persona gioca due minuti di riscaldamento, poi A, B e C in ordine diverso dalle altre. Può smettere quando vuole.
 4. A fine partita preme **Salva l'ultima partita**. Il file contiene solo comandi e risultati, nessun dato personale, e resta sul suo dispositivo finché non lo consegna.
@@ -52,7 +52,7 @@ Servono almeno cinque persone. Chi ha sviluppato il livello può giocare, ma non
 
 ## 5. Soglie
 
-*Valori iniziali*, da confermare prima di aprire la prova. La prova è superata se valgono tutte:
+Confermate prima di vedere qualsiasi partita. La prova è superata se valgono tutte:
 
 - almeno quattro persone su cinque finiscono ogni livello;
 - domanda 1: almeno «quasi sempre» per quattro persone su cinque, in ogni livello;

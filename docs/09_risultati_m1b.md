@@ -55,7 +55,7 @@ Non è stato corretto: il Director simulato è un segnaposto. È però un'indica
 
 - La pagina registra i comandi e, a fine partita, permette di salvarli in un file. Non invia nulla.
 - `npm run plays` rigioca il file e dice dove si cade e dove si smette, accanto alle previsioni del giocatore simulato. Provato con un browser vero: la partita si ripete identica, una copia modificata è respinta.
-- Il protocollo della prova è in `08_protocollo_prove.md`. **Le soglie sono una proposta da confermare.** I semi 901, 902 e 903 sono riservati.
+- Il protocollo della prova è in `08_protocollo_prove.md`. Soglie confermate il 2026-12-27, prova ancora chiusa. I semi 901, 902 e 903 sono riservati.
 
 Durante lo sviluppo un test ha avviato per qualche minuto un progetto con il seme 901, prima che il blocco esistesse. È stato fermato e nessun risultato è stato salvato o letto, quindi il seme resta valido.
 

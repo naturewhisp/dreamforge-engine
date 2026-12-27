@@ -22,6 +22,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run dreamforge -- verify <scena>`: esamina una scena.
 - `npm run conformance:random -- <seme> <stanze>`: prova il verificatore su stanze casuali.
 - `npm run conformance:dead-ends -- <seme> <livelli>`: prova il controllo dei vicoli ciechi su livelli casuali.
+- `npm run conformance:separate -- <seme> <scene>`: prova `resolve_penetration` contro una ricerca a forza bruta.
 - `npm run conformance:generate`: rigenera il set sintetico.
 - `npm run vram -- --label <nome>`: misura la VRAM su Windows.
 - `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.

@@ -42,6 +42,9 @@ export interface Scene {
 
 export interface PlaceOnSurfaceArgs { entity_id: string; surface_id: string; x?: number; z?: number }
 
+/** Sposta `entity_id` finché non compenetra più `other_id`. */
+export interface ResolvePenetrationArgs { entity_id: string; other_id: string }
+
 export type SimpleOperation =
   | { op: 'add_entity'; entity: Entity }
   | { op: 'remove_entity'; entity_id: string }
@@ -55,7 +58,11 @@ export type SimpleOperation =
   | { op: 'add_light' | 'set_light'; light: Light }
   | { op: 'add_camera' | 'set_camera'; camera: Camera };
 
-export type Operation = SimpleOperation | { op: 'call_skill'; skill_id: 'place_on_surface'; args: PlaceOnSurfaceArgs };
+export type SkillCall =
+  | { op: 'call_skill'; skill_id: 'place_on_surface'; args: PlaceOnSurfaceArgs }
+  | { op: 'call_skill'; skill_id: 'resolve_penetration'; args: ResolvePenetrationArgs };
+
+export type Operation = SimpleOperation | SkillCall;
 
 export interface SceneDelta {
   schema_version: '0.1';
@@ -68,7 +75,7 @@ export interface SceneDelta {
   operations: Operation[];
 }
 
-export type CheckName = 'schema' | 'bounds' | 'class' | 'support' | 'penetration' | 'scale';
+export type CheckName = 'schema' | 'bounds' | 'class' | 'support' | 'penetration' | 'scale' | 'visibility';
 export type CheckStatus = 'pass' | 'fail' | 'not_applicable';
 export type CheckOrigin = 'new' | 'worsened' | 'targeted' | 'inherited';
 
@@ -81,7 +88,7 @@ export interface CheckResult {
   measured: number | null;
   tolerance?: number;
   allowed?: [number, number];
-  unit: 'm' | 'count' | null;
+  unit: 'm' | 'count' | 'ratio' | null;
   detail?: string;
   suggested_operation?: Operation;
 }

@@ -182,6 +182,14 @@
     {
       "op": "remove_entity",
       "entity_id": "chair_01"
+    },
+    {
+      "op": "call_skill",
+      "skill_id": "resolve_penetration",
+      "args": {
+        "entity_id": "chair_01",
+        "other_id": "table_01"
+      }
     }
   ]
 }

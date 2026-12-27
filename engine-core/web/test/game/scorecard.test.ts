@@ -76,3 +76,14 @@ test('un vicolo cieco blocca il livello anche se il traguardo si può raggiunger
   assert.deepEqual(card.blocked_by, ['vicolo cieco: da pit_01 non si arriva più al traguardo']);
   assert.equal(card.total, 0);
 });
+
+test('un traguardo che dall’ultimo passaggio non si vede blocca il livello', () => {
+  const platforms = [block('platform_00', [0, -0.5, 0], [4, 1, 4]), block('platform_01', [6, -0.5, 0], [4, 1, 4]), block('platform_02', [12.5, -0.5, 0], [5, 1, 5])];
+  const open = levelWith(platforms, { goalAt: [13.5, 0] });
+  // Una tenda sospesa dietro la partenza: non ostacola nessuno, ma copre la telecamera.
+  const hidden = levelWith(platforms, { goalAt: [13.5, 0], extra: [block('curtain_01', [-1, 3.4, 0], [0.2, 1.2, 8])] });
+  assert.deepEqual(evaluateLevel(open, concept).blocked_by, []);
+  const { blocked_by, playtest } = evaluateLevel(hidden, concept);
+  assert.ok(playtest?.completable);
+  assert.match(blocked_by.join(), /traguardo nascosto/);
+});

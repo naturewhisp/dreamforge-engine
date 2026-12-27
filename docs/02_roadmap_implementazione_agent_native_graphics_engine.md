@@ -99,7 +99,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 6. **Da fare:** controllo `visibility` e skill `resolve_penetration`.
 7. ✔ Partenze multiple: più cicli da semi diversi, si tiene il migliore.
 8. ✔ Controllo dei vicoli ciechi, bloccante, provato anche su livelli casuali con risposta nota.
-9. ✔ Protocollo delle prove con persone: livelli riservati, domande e soglie fissate prima (`08_protocollo_prove.md`). Le soglie sono da confermare.
+9. ✔ Protocollo delle prove con persone: livelli riservati, domande e soglie fissate prima (`08_protocollo_prove.md`), confermato.
 10. ✔ Raccolta delle partite di persone, solo in locale: tempo, cadute, punto di abbandono. Ogni partita si rigioca identica.
 
 **Criteri di uscita**
