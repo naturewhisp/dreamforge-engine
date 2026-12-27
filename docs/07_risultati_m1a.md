@@ -32,7 +32,7 @@ Nell'ultima versione la quota di tentativi riusciti scende da 1 nel primo salto 
 
 1. **Una sola lezione vale più di centinaia di tentativi.** Il primo progettista allargava i salti a piccoli passi. Sotto i 3,4 m la difficoltà non cambia, quindi il ciclo non vedeva mai un guadagno: nel giro con seme 1 la difficoltà restava a 0,53. Aggiunta la relazione misurata tra larghezza e difficoltà, è salita a oltre 0,8. È il tipo di conoscenza che il ciclo dream dovrà ricavare da solo.
 2. **Il voto del ciclo è ottimistico.** Il ciclo ha chiuso a 0,913; rimisurato con altri errori simulati e più prove, il livello vale 0,887. I voti pubblicati sono sempre quelli rimisurati.
-3. **Il ciclo si blocca su massimi locali.** Con regole identiche, quattro semi diversi hanno dato risultati diversi. Le partenze multiple entrano in M1b.
+3. **Il ciclo si blocca su massimi locali.** Con regole identiche, i tre semi portati a termine hanno chiuso a 0,877, 0,880 e 0,913. Le partenze multiple entrano in M1b.
 4. **I voti sono indicatori.** Nessuno misura se il livello diverte, se l'atmosfera funziona o se la telecamera aiuta. Servono partite vere.
 
 ## 4. Fin dove si arriva senza la workstation
