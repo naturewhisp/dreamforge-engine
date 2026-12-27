@@ -60,6 +60,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 
 **Revisione 2026-12.** Scelto Three.js, prima in alternativa a Babylon.js: serve una sola libreria e per primitive e passate diagnostiche entrambe basterebbero. Aggiunto Rapier.
 
+**Revisione M1b.** Gli snapshot usano il Chrome o l'Edge già installato, o l'eseguibile indicato in `DREAMFORGE_BROWSER`. Due dipendenze in più, solo per chi disegna: `playwright-core`, che comanda il browser senza scaricarne uno, ed `esbuild`, che prepara il codice della pagina. Il resto dell'engine continua a funzionare senza browser.
+
 ---
 
 ## ADR-003: engine nativo solo se le misure lo giustificano

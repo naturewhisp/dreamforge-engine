@@ -111,6 +111,22 @@ export interface ClassRule {
 
 export type ClassCatalog = Record<string, ClassRule>;
 
+export interface SnapshotView {
+  camera_id: string;
+  /** La camera usata, anche se l'ha generata l'engine: così l'immagine si può rifare. */
+  camera: Camera;
+  files: { rgb: string; depth: string; entity_id: string };
+  entity_colors: Record<string, number>;
+}
+
+export interface Snapshot {
+  schema_version: '0.1';
+  snapshot_id: string;
+  state_hash: StateHash;
+  renderer: { name: string; version: string; backend: string; adapter: string };
+  views: SnapshotView[];
+}
+
 export interface CritiqueFinding {
   aspect: 'lighting' | 'occlusion' | 'composition' | 'intent_match';
   severity: 'low' | 'medium' | 'high';

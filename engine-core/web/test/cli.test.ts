@@ -51,3 +51,13 @@ test('errori d’uso ed errori di lettura escono con 2 e una spiegazione', () =>
     assert.ok(run.stderr.length > 0 && !run.stderr.includes('    at '), run.stderr);
   }
 });
+
+test('snapshot scrive tre viste di una scena e anche quelle di gioco di un livello', () => {
+  const out = mkdtempSync(join(tmpdir(), 'dreamforge-'));
+  for (const [file, views] of [[scene, 3], [join(root, 'contracts/examples/level/valid/three_platforms.json'), 5]] as const) {
+    const run = cli('snapshot', file, '--out', out);
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(JSON.parse(readFileSync(join(out, 'snapshot.json'), 'utf8')).views.length, views);
+  }
+  assert.equal(cli('snapshot', scene).status, 2);
+});

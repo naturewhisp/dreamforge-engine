@@ -1,14 +1,15 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import {
-  applyDelta, checkScene, SCHEMA_NAMES, stateHash, validateContract, verify,
-  type CheckName, type CheckResult, type Scene, type SchemaName, type Target, type VerificationReport,
+  applyDelta, checkLevel, checkScene, playtest, SCHEMA_NAMES, stateHash, validateContract, verify,
+  type CheckName, type CheckResult, type Level, type Scene, type SchemaName, type Target, type VerificationReport,
 } from './index.ts';
 
 const USAGE = `Uso:
   dreamforge verify <scena> [--base <scena>] [--target <controllo>:<oggetto>] [--visible <oggetto>] [--max-entities <n>] [--json]
   dreamforge apply <scena> <delta> [--out <file>]
   dreamforge hash <scena>
+  dreamforge snapshot <scena o livello> --out <cartella>
   dreamforge validate <schema> <file>
 
 Schemi: ${SCHEMA_NAMES.join(', ')}
@@ -60,8 +61,26 @@ function print(report: VerificationReport): void {
   for (const check of report.checks) if (check.status === 'fail') console.log(describe(check));
 }
 
+/** Disegna le viste di una scena o di un livello. Il renderer si carica solo qui: serve un browser. */
+async function snapshot(value: unknown, out: string): Promise<number> {
+  const isLevel = typeof value === 'object' && value !== null && 'rules' in value;
+  const errors = isLevel ? checkLevel(value) : checkScene(value);
+  if (errors.length > 0) throw new UsageError(errors.map(({ path, message }) => `${path || '/'}: ${message}`).join('\n'));
+  const { levelViews, SnapshotRenderer, standardViews } = await import('./render/index.ts');
+  const scene = isLevel ? (value as Level).scene : (value as Scene);
+  const cameras = isLevel ? levelViews(scene, playtest(value as Level, { trials: 0 }).edges) : standardViews(scene);
+  const renderer = new SnapshotRenderer();
+  try {
+    const { views, renderer: { adapter } } = await renderer.snapshot({ scene, cameras, directory: out, snapshotId: 'snap_cli' });
+    console.log(`${views.length} viste in ${out}: ${views.map(({ camera_id }) => camera_id).join(', ')}\nDisegnate con ${adapter}`);
+  } finally {
+    await renderer.close();
+  }
+  return 0;
+}
+
 /** Restituisce il codice di uscita. */
-function main(args: string[]): number {
+async function main(args: string[]): Promise<number> {
   const { positionals: [command, first, second], values } = parseArgs({
     args, allowPositionals: true,
     options: { base: { type: 'string' }, target: { type: 'string', multiple: true, default: [] }, visible: { type: 'string', multiple: true, default: [] }, 'max-entities': { type: 'string' }, out: { type: 'string' }, json: { type: 'boolean', default: false } },
@@ -92,6 +111,9 @@ function main(args: string[]): number {
       } else process.stdout.write(text);
       return 0;
     }
+    case 'snapshot':
+      if (!values.out) throw new UsageError('indica --out');
+      return snapshot(readJson(first), values.out);
     case 'hash':
       console.log(stateHash(readScene(first)));
       return 0;
@@ -108,7 +130,7 @@ function main(args: string[]): number {
 }
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (error) {
   const known = error instanceof UsageError || (error as { code?: string }).code?.startsWith('ERR_PARSE_ARGS');
   if (!known) throw error;

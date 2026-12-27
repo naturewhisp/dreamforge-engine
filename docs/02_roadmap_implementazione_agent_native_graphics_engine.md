@@ -89,14 +89,14 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 ### M1b: ciclo completo
 
-**Stato al 2026-12-27:** in corso, otto attività su dieci. Dettagli in `09_risultati_m1b.md`.
+**Stato al 2026-12-27:** attività concluse. Resta un criterio di uscita, la misura della VRAM sulla workstation. Dettagli in `09_risultati_m1b.md`.
 
 1. ✔ Kernel con regole `R`, `K` e `Q`, ognuna coperta da un test.
 2. ✔ Database SQLite, registro degli eventi, ripresa e ripetizione.
-3. **Da fare:** snapshot con le passate `rgb`, `depth`, `entity_id` e tre viste.
+3. ✔ Snapshot con le passate `rgb`, `depth`, `entity_id`: tre viste per una scena, fino a sette per un livello. Il Critic li riceve dal kernel.
 4. ✔ Critic simulato, che approva o rifiuta a comando.
 5. ✔ Il progettista consegna delta, e non livelli interi, come farà l'agente vero.
-6. **Da fare:** controllo `visibility` e skill `resolve_penetration`.
+6. ✔ Controllo `visibility` e skill `resolve_penetration`.
 7. ✔ Partenze multiple: più cicli da semi diversi, si tiene il migliore.
 8. ✔ Controllo dei vicoli ciechi, bloccante, provato anche su livelli casuali con risposta nota.
 9. ✔ Protocollo delle prove con persone: livelli riservati, domande e soglie fissate prima (`08_protocollo_prove.md`), confermato.
@@ -109,7 +109,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 - ripetizione del registro con stato finale identico;
 - interruzione forzata a metà e ripresa senza perdita di dati;
 - nessun vicolo cieco mancato e nessun falso allarme sui livelli casuali;
-- renderer entro 0,8 GB di VRAM sulla workstation.
+- renderer entro 0,8 GB di VRAM sulla workstation (**da misurare**).
 
 ---
 

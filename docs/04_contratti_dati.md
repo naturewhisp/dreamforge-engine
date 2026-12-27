@@ -241,12 +241,16 @@ Lo snapshot è una cartella con immagini separate più un file di metadati.
 
 | Passata | Formato | Uso |
 |---|---|---|
-| `rgb` | PNG 8 bit, 512 x 512 | critic visivo |
-| `depth` | PNG 16 bit in scala di grigi, lineare tra `near` e `far` | verifiche e dataset |
-| `entity_id` | PNG 8 bit indicizzato, un colore per entità | collega ciò che si vede all'ID |
+| `rgb` | PNG 8 bit per canale, 512 x 512 | critic visivo |
+| `depth` | PNG 16 bit in scala di grigi, lineare tra `near` e `far`; 65535 dove non c'è nulla | verifiche e dataset |
+| `entity_id` | PNG 8 bit indicizzato, un numero per entità in ordine di ID; 0 è lo sfondo | collega ciò che si vede all'ID |
 | `wireframe` | PNG 8 bit, opzionale | debug |
 
-- **Viste:** almeno tre. La principale è la prima camera della scena; `std_top` e `std_corner` le genera l'engine a partire da `bounds`, sempre allo stesso modo. Il giudizio dei modelli visivi cambia con il punto di vista [F6].
+- **Viste:** almeno tre. La principale è la prima camera della scena; `std_top` e `std_corner` le genera l'engine, sempre allo stesso modo. Inquadrano ciò che la scena contiene e non `bounds`, che in un livello può essere molto più grande. Il giudizio dei modelli visivi cambia con il punto di vista [F6].
+- **Viste di gioco:** in un livello si aggiungono fino a quattro viste, da `std_play_1` in poi, con la telecamera del gioco dietro a chi sta per saltare. La prima è alla partenza, l'ultima davanti al traguardo.
+- **Camera:** ogni vista riporta la camera completa, così l'immagine si può rifare. I nomi `std_` sono riservati all'engine.
+- **Oggetti:** al massimo 255, perché gli ID stanno in 8 bit. Oltre, lo snapshot fallisce con un errore invece di confondere due oggetti.
+- **Aspetto:** le immagini mostrano le primitive con i loro materiali, luci e ombre. Non le decorazioni aggiunte a mano nella pagina del gioco.
 - **Depth a 16 bit:** con `near` 0,1 m e `far` 20 m un livello vale circa 0,3 mm. A 8 bit varrebbe circa 7,8 cm, troppo per vedere un piccolo distacco.
 - **Composito:** il pannello unico 768 x 256 si può generare per una persona che guarda il report. Non è il formato di lavoro.
 
@@ -259,14 +263,17 @@ Lo snapshot è una cartella con immagini separate più un file di metadati.
   "views": [
     {
       "camera_id": "cam_main",
+      "camera": { "id": "cam_main", "position": [3, 2, 3], "target": [0, 0.8, 0], "fov_y_deg": 50, "near": 0.1, "far": 20 },
       "files": { "rgb": "cam_main_rgb.png", "depth": "cam_main_depth.png", "entity_id": "cam_main_id.png" },
-      "entity_colors": { "floor_01": 1, "chair_01": 2 }
+      "entity_colors": { "chair_01": 1, "floor_01": 2 }
     }
   ]
 }
 ```
 
-**Riproducibilità.** L'hash dello stato è esatto ovunque. Le immagini devono essere identiche solo a parità di GPU, driver e versione del renderer; altrove si confrontano con una tolleranza da fissare in M1.
+**Riproducibilità.** L'hash dello stato è esatto ovunque. Le immagini devono essere identiche solo a parità di GPU, driver e versione del renderer. Altrove `entity_id` e `depth` si confrontano con i raggi calcolati sulla CPU, gli stessi del controllo `visibility`: al massimo 0,5% di pixel diversi e 3 cm di errore sulla profondità. Il colore non si confronta tra macchine diverse.
+
+**Che cosa riceve il Critic.** Lo snapshot, il compito e il concept. Non la geometria né l'intento dell'Architect. Il suo rapporto vale solo se cita lo `snapshot_id` che gli è stato dato.
 
 ---
 
@@ -519,6 +526,7 @@ Ogni passo del kernel aggiunge un gruppo di eventi, tutto intero o per niente:
 | `task_queued`, `task_opened`, `task_closed` | vita di un compito |
 | `attempt_proposed` | l'Architect ha risposto: si salva subito, prima di misurare |
 | `attempt_checked` | delta applicato e misurato |
+| `snapshot_taken` | immagini per il Critic, `null` se il renderer non le ha consegnate. I file stanno in `snapshots/<run_id>/<attempt_id>/` |
 | `attempt_reviewed` | parere del Critic, `null` se non ha risposto |
 | `attempt_closed` | esito del tentativo e motivo |
 | `level_updated` | nuova versione approvata |

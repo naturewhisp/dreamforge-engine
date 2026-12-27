@@ -5,6 +5,7 @@
  * dall'ultimo gruppo: ciò che un ruolo aveva già risposto non va perso né richiesto di nuovo.
  */
 import { applyLevelOperations, levelHash, validateContract, type GameConcept, type Level, type Mandate, type SchemaName } from '@dreamforge/engine-web';
+import type { Photographer } from '../photographer.ts';
 import { callRole, DEFAULT_LIMITS, type Answer, type CallLimits } from '../roles/call.ts';
 import type { DirectorView, Roles } from '../roles/types.ts';
 import { engineEvaluate, type Evaluate } from './evaluate.ts';
@@ -17,6 +18,8 @@ export interface KernelOptions {
   store: Store;
   roles: Roles;
   evaluate?: Evaluate;
+  /** Prepara le immagini per il Critic. Senza, il Critic giudica alla cieca: serve solo alle prove. */
+  photographer?: Photographer;
   limits?: CallLimits;
   clock?: () => number;
   /** Vero se la memoria GPU condivisa sta crescendo. */
@@ -30,7 +33,7 @@ export interface NewRun { run_id: string; mandate: Mandate; concept: GameConcept
 
 export class Kernel {
   readonly runId: string;
-  private readonly options: Required<KernelOptions>;
+  private readonly options: Required<Omit<KernelOptions, 'photographer'>> & Pick<KernelOptions, 'photographer'>;
   private current: RunState | null = null;
   private level: Level;
   /** Tempo di lavoro delle sessioni precedenti e inizio di questa. */
@@ -101,7 +104,7 @@ export class Kernel {
     const { mandate: { budget }, counts, task, queue } = this.state;
     if (this.activeMs() >= budget.wall_clock_minutes * 60_000) return 'tempo';
     if (counts.tasks >= budget.max_tasks && !task && queue.length === 0) return 'compiti';
-    return this.options.store.sizeMb() >= budget.disk_mb ? 'disco' : null;
+    return this.options.store.sizeMb() + (this.options.photographer?.sizeMb() ?? 0) >= budget.disk_mb ? 'disco' : null;
   }
 
   private explain(rule: string): string {
@@ -165,10 +168,23 @@ export class Kernel {
       this.level = next;
       return;
     }
-    const { roles, limits } = this.options;
-    const { attempt_id } = state.attempt!;
-    const answer = await callRole((signal) => roles.critic({ attempt_id, level: this.rebuild(attempt_id), concept: state.concept, goal: state.task!.goal }, signal), contractProblem('critique_report'), limits);
+    const { roles, limits, photographer } = this.options;
+    const { attempt_id, snapshot } = state.attempt!;
+    if (photographer && snapshot === undefined) return this.takePictures(photographer, attempt_id);
+    const directory = snapshot && photographer ? photographer.folder(this.runId, attempt_id) : null;
+    const answer = await callRole(
+      (signal) => roles.critic({ attempt_id, concept: state.concept, goal: state.task!.goal, snapshot: snapshot ?? null, directory }, signal),
+      (critique) => contractProblem('critique_report')(critique) ?? (snapshot && critique.snapshot_id !== snapshot.snapshot_id ? `riguarda ${critique.snapshot_id}, non ${snapshot.snapshot_id}` : null), limits,
+    );
     this.record([{ type: 'attempt_reviewed', attempt_id, critique: answer.ok ? answer.value : null }]);
+  }
+
+  /** Le immagini si fanno solo per le versioni che arrivano al Critic, e si salvano prima di interpellarlo. */
+  private async takePictures(photographer: Photographer, attempt_id: string): Promise<void> {
+    const checked = this.state.attempt!.checked!;
+    const passages = checked.ok ? (checked.evaluation.playtest?.edges ?? []) : [];
+    const answer = await callRole(() => photographer.take({ run_id: this.runId, attempt_id, level: this.rebuild(attempt_id), passages }), contractProblem('snapshot'), { ...this.options.limits, retries: 0 });
+    this.record([{ type: 'snapshot_taken', attempt_id, snapshot: answer.ok ? answer.value : null, problem: errorOf(answer) }]);
   }
 
   private rebuild(attemptId: string): Level {

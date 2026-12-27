@@ -12,7 +12,7 @@ after(() => rmSync(folder, { recursive: true, force: true }));
 const studio = fileURLToPath(new URL('../src/studio.ts', import.meta.url));
 writeFileSync(join(folder, 'concept.json'), JSON.stringify(concept));
 writeFileSync(join(folder, 'mandate.json'), JSON.stringify(mandate({ max_tasks: 3, max_attempts_per_task: 3 })));
-const command = (out: string, ...more: string[]) => ['--disable-warning=ExperimentalWarning', studio, '--concept', join(folder, 'concept.json'), '--mandate', join(folder, 'mandate.json'), '--trials', '4', '--out', join(folder, out), ...more];
+const command = (out: string, ...more: string[]) => ['--disable-warning=ExperimentalWarning', studio, '--concept', join(folder, 'concept.json'), '--mandate', join(folder, 'mandate.json'), '--trials', '4', '--no-images', '--out', join(folder, out), ...more];
 
 test('ucciso a metà e rilanciato, lo studio consegna lo stesso livello', async () => {
   const whole = spawnSync(process.execPath, command('whole'), { encoding: 'utf8' });

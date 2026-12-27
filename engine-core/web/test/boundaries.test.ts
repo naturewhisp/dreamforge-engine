@@ -7,7 +7,7 @@ test('engine-core non dipende da agent-runtime (ADR-001)', () => {
   const directory = new URL('../src/', import.meta.url);
   for (const name of readdirSync(directory, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts'))) {
     const imports = [...readFileSync(new URL(name, directory), 'utf8').matchAll(/from '([^']+)'/g)].map((match) => match[1]!);
-    for (const path of imports) assert.ok(/^(\.\.?\/[\w./]*|node:.*|ajv.*|@dimforge\/.*)$/.test(path) && !path.includes('agent-runtime'), `${name} importa ${path}`);
+    for (const path of imports) assert.ok(/^(\.\.?\/[\w./]*|node:.*|ajv.*|@dimforge\/.*|esbuild|playwright-core)$/.test(path) && !path.includes('agent-runtime'), `${name} importa ${path}`);
   }
 });
 

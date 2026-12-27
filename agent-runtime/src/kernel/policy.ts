@@ -102,7 +102,7 @@ export function concludeAttempt(state: RunState, runId: string): KernelEvent[] |
   const evidence = [attempt_id, ...(critique ? [critique.critique_id] : [])];
 
   if (checked?.ok && (rule === 'R4_accept' || rule === 'R6_reservations')) {
-    const reason = critique === null ? 'il Critic non ha risposto' : rule === 'R6_reservations' ? 'il verificatore ha un dubbio su un oggetto' : 'verificatore e Critic d’accordo';
+    const reason = attempt.snapshot === null ? 'mancano le immagini per il Critic' : critique === null ? 'il Critic non ha risposto' : rule === 'R6_reservations' ? 'il verificatore ha un dubbio su un oggetto' : 'verificatore e Critic d’accordo';
     batch.add({ type: 'attempt_closed', attempt_id, outcome: rule === 'R4_accept' ? 'accepted' : 'accepted_with_reservations', rule, finding: '' });
     return accept(batch, state, { attempt_id, state_hash: checked.state_hash, evaluation: checked.evaluation }, rule, reason, evidence).events;
   }

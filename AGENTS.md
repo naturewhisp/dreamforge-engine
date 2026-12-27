@@ -14,19 +14,21 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 2. Leggi `docs/04_contratti_dati.md` se tocchi dati scambiati tra moduli.
 3. Controlla `docs/03_adr_decisioni_architetturali.md` prima di cambiare una scelta.
 
-**Milestone corrente: M1b**, in corso: mancano snapshot, controllo `visibility` e skill `resolve_penetration` (`docs/09_risultati_m1b.md`). M0 e M1a sono concluse, tranne la misura della VRAM a riposo sulla workstation (`docs/06_risultati_m0.md`).
+**Milestone corrente: M2.** M0, M1a e M1b sono concluse, tranne due misure di VRAM da fare sulla workstation: a riposo (`docs/06_risultati_m0.md`) e con il renderer (`docs/09_risultati_m1b.md`).
 
 ## Comandi
 
 - `npm test`: tutti i test. `npm run typecheck`: controllo dei tipi.
 - `npm run dreamforge -- verify <scena>`: esamina una scena.
+- `npm run dreamforge -- snapshot <scena o livello> --out <cartella>`: disegna le viste. Serve Chrome o Edge, o un eseguibile in `DREAMFORGE_BROWSER`.
+- `npm run snapshot:endurance -- <quanti>`: disegna molti snapshot di fila, per misurare tempi e memoria.
 - `npm run conformance:random -- <seme> <stanze>`: prova il verificatore su stanze casuali.
 - `npm run conformance:dead-ends -- <seme> <livelli>`: prova il controllo dei vicoli ciechi su livelli casuali.
 - `npm run conformance:separate -- <seme> <scene>`: prova `resolve_penetration` contro una ricerca a forza bruta.
 - `npm run conformance:generate`: rigenera il set sintetico.
 - `npm run vram -- --label <nome>`: misura la VRAM su Windows.
 - `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.
-- `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro.
+- `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro, con `--no-images` lavora senza browser.
 - `npm run plays -- <livello> <partita>...`: rigioca le partite di persone e dice dove cadono.
 - `npm run build:game`: costruisce la pagina giocabile in `dist/rooftops/`.
 
@@ -65,6 +67,7 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 
 - API deterministiche e testabili.
 - Ogni snapshot è riproducibile da stato della scena, seed e camera.
+- Browser e compilatore si caricano solo da `@dreamforge/engine-web/render`: il resto dell'engine non ne ha bisogno.
 - Stessa scena, stesso hash, su Windows e Linux.
 - Ogni funzione grafica ha almeno un test o un esempio minimo.
 - Un controllo non applicabile restituisce `not_applicable`, mai `pass`.

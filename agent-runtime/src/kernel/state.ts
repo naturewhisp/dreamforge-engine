@@ -1,5 +1,5 @@
 /** Gli eventi del kernel e lo stato che se ne ricava. Rileggere gli eventi ridà sempre lo stesso stato. */
-import type { Aspect, CritiqueReport, Decision, ExpandedOperations, GameConcept, LevelDelta, Mandate, StateHash } from '@dreamforge/engine-web';
+import type { Aspect, CritiqueReport, Decision, ExpandedOperations, GameConcept, LevelDelta, Mandate, Snapshot, StateHash } from '@dreamforge/engine-web';
 import type { Defect, Summary } from './evaluate.ts';
 import type { Severity } from './rules.ts';
 
@@ -25,6 +25,7 @@ export type KernelEvent =
   | { type: 'task_closed'; task_id: string; status: 'accepted' | 'accepted_with_reservations' | 'parked' | 'aborted'; attempt_id: string | null }
   | { type: 'attempt_proposed'; attempt_id: string; task_id: string; delta: LevelDelta | null; problem: string | null }
   | { type: 'attempt_checked'; attempt_id: string; checked: Checked }
+  | { type: 'snapshot_taken'; attempt_id: string; snapshot: Snapshot | null; problem: string | null }
   | { type: 'attempt_reviewed'; attempt_id: string; critique: CritiqueReport | null }
   | { type: 'attempt_closed'; attempt_id: string; outcome: 'accepted' | 'accepted_with_reservations' | 'candidate' | 'rejected'; rule: string; finding: string }
   | { type: 'level_updated'; level_hash: StateHash; evaluation: Summary; attempt_id: string };
@@ -34,6 +35,8 @@ export interface Attempt {
   delta: LevelDelta | null;
   problem: string | null;
   checked: Checked | null;
+  /** `undefined` finché non si è fotografato, `null` se il renderer non ha consegnato le immagini. */
+  snapshot: Snapshot | null | undefined;
   /** `undefined` finché il Critic non è stato interpellato, `null` se non ha risposto. */
   critique: CritiqueReport | null | undefined;
 }
@@ -111,7 +114,7 @@ export function reduce(state: RunState | null, event: KernelEvent): RunState {
       state.task = { ...state.queue.shift()!, attempts: 0, seen: [state.level_hash], findings: [], candidates: [], operations: {} };
       break;
     case 'attempt_proposed':
-      state.attempt = { attempt_id: event.attempt_id, delta: event.delta, problem: event.problem, checked: null, critique: undefined };
+      state.attempt = { attempt_id: event.attempt_id, delta: event.delta, problem: event.problem, checked: null, snapshot: undefined, critique: undefined };
       state.counts.attempts++;
       break;
     case 'attempt_checked':
@@ -120,6 +123,11 @@ export function reduce(state: RunState | null, event: KernelEvent): RunState {
         task!.seen.push(event.checked.state_hash);
         task!.operations[event.attempt_id] = event.checked.expanded;
       }
+      break;
+    case 'snapshot_taken':
+      attempt!.snapshot = event.snapshot;
+      // Senza immagini il Critic non può giudicare: vale come una mancata risposta.
+      if (!event.snapshot) attempt!.critique = null;
       break;
     case 'attempt_reviewed': attempt!.critique = event.critique; break;
     case 'attempt_closed': {

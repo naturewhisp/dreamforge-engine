@@ -14,6 +14,7 @@ Serve [Node.js](https://nodejs.org) 22.18 o successivo.
 npm install
 npm test
 npm run dreamforge -- verify examples/floating_chair.scene.json
+npm run dreamforge -- snapshot examples/floating_chair.scene.json --out runs/immagini
 ```
 
 Per giocare, costruisci la pagina e aprila con un piccolo server locale:
@@ -36,7 +37,7 @@ npm run studio -- --concept examples/games/rooftops/concept.json --mandate examp
 npm run studio -- --replay --out runs/studio
 ```
 
-Si può interrompere con Ctrl+C, o spegnere il computer: lo stesso comando riprende da dove era. Il secondo ripete il registro e controlla che ogni scelta torni.
+Lo studio disegna le immagini per il Critic con Chrome o Edge, che devono essere installati; senza, aggiungi `--no-images`. Si può interrompere con Ctrl+C, o spegnere il computer: lo stesso comando riprende da dove era. Il secondo ripete il registro e controlla che ogni scelta torni.
 
 Per rivedere le partite salvate dalla pagina del gioco:
 

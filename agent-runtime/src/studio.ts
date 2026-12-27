@@ -1,28 +1,31 @@
 /**
  * Avvia lo studio su un mandato, o riprende un'esecuzione interrotta. I ruoli sono ancora simulati.
  *
- * Uso: `npm run studio -- --concept <file> --mandate <file> --out <cartella> [--starts 1] [--trials 16]`
+ * Uso: `npm run studio -- --concept <file> --mandate <file> --out <cartella> [--starts 1] [--trials 16] [--no-images]`
  *      `npm run studio -- --replay --out <cartella> [--measure]`
+ * Le immagini per il Critic richiedono Chrome o Edge; con `--no-images` se ne fa a meno.
  * Ctrl+C ferma in modo ordinato. Lanciare di nuovo lo stesso comando riprende da dove si era.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { GameConcept, Mandate } from '@dreamforge/engine-web';
+import { SnapshotRenderer } from '@dreamforge/engine-web/render';
 import { compile, LEVEL_AREA } from './blueprint.ts';
 import { engineEvaluate } from './kernel/evaluate.ts';
 import { Kernel, type KernelOptions } from './kernel/kernel.ts';
 import { replay } from './kernel/replay.ts';
 import { Store } from './kernel/store.ts';
 import { MockDesigner } from './mock_designer.ts';
+import { photographer } from './photographer.ts';
 import { remeasure, report } from './report.ts';
 import { seedProblem } from './reserved.ts';
-import { mockArchitect, mockCritic, mockDirector } from './roles/mock.ts';
+import { mockArchitect, mockCritic, mockDirector, openedImages } from './roles/mock.ts';
 
 const { values } = parseArgs({
   options: {
     concept: { type: 'string' }, mandate: { type: 'string' }, out: { type: 'string' }, starts: { type: 'string', default: '1' }, trials: { type: 'string', default: '16' },
-    replay: { type: 'boolean', default: false }, measure: { type: 'boolean', default: false },
+    'no-images': { type: 'boolean', default: false }, replay: { type: 'boolean', default: false }, measure: { type: 'boolean', default: false },
   },
 });
 const fail = (message: string): never => {
@@ -55,10 +58,17 @@ for (let start = 0; start < Number(values.starts); start++) {
 let stopping = false;
 process.on('SIGINT', () => { stopping = true; });
 
+const renderer = new SnapshotRenderer();
+if (!values['no-images']) await renderer.open().catch((error: Error) => fail(`${error.message}\nPer lavorare senza immagini aggiungi --no-images.`));
+
 const options: KernelOptions = {
-  store, evaluate, roles: { architect: mockArchitect, critic: mockCritic(), director: mockDirector }, stopRequested: () => stopping,
+  store, evaluate, ...(values['no-images'] ? {} : { photographer: photographer(renderer, join(out, 'snapshots')) }),
+  // Il Critic simulato non sa giudicare, ma apre le immagini: se mancano o sono vuote se ne accorge.
+  roles: { architect: mockArchitect, critic: async (request, signal) => { openedImages(request); return mockCritic()(request, signal); }, director: mockDirector },
+  stopRequested: () => stopping,
   onEvents: (events, state) => {
     for (const event of events) {
+      if (event.type === 'snapshot_taken' && event.problem) console.log(`${event.attempt_id}  immagini non riuscite: ${event.problem}`);
       if (event.type === 'level_updated') console.log(`${event.attempt_id}  ${state.evaluation.total.toFixed(3)}  ${JSON.stringify(state.evaluation.aspects)}`);
       if (event.type === 'decision' && event.decision.rule_id?.startsWith('K')) console.log(`${event.decision.rule_id}: ${event.decision.rationale}`);
     }
@@ -85,3 +95,5 @@ writeFileSync(join(out, 'tape.json'), `${JSON.stringify(best.final.playtest?.tap
 writeFileSync(join(out, 'report.md'), report(store, best.run_id, best.state, best.final));
 console.log(`Resoconto: ${join(out, 'report.md')}`);
 store.close();
+if (renderer.starts > 1) console.log(`Il browser delle immagini è stato riavviato ${renderer.starts - 1} volte`);
+await renderer.close();

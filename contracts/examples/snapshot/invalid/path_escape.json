@@ -14,6 +14,22 @@
     "views": [
       {
         "camera_id": "cam_main",
+        "camera": {
+          "id": "cam_main",
+          "position": [
+            3,
+            2,
+            3
+          ],
+          "target": [
+            0,
+            0.8,
+            0
+          ],
+          "fov_y_deg": 50,
+          "near": 0.1,
+          "far": 20
+        },
         "files": {
           "rgb": "../../segreto.png",
           "depth": "cam_main_depth.png",

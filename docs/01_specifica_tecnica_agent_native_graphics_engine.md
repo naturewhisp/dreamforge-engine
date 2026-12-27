@@ -217,7 +217,7 @@ Il kernel applica la prima regola che corrisponde:
 | `R4_accept` | verificatore `pass`, Critic `approve` | accettato, insieme a `Q1_improved` |
 | `R5_revise` | nessuna delle precedenti e restano tentativi | nuovo tentativo con i rilievi |
 
-`R1`, `R2`, `R3`, `Q3`, `Q4` e `R5` consumano un tentativo. Il compito si chiude prima di `R5` in due casi, applicando `R6`: il verificatore dà `pass_with_unknowns` e il Critic approva, perché un altro tentativo non toglierebbe il dubbio; oppure il Critic non risponde (§4.6).
+`R1`, `R2`, `R3`, `Q3`, `Q4` e `R5` consumano un tentativo. Il compito si chiude prima di `R5` in due casi, applicando `R6`: il verificatore dà `pass_with_unknowns` e il Critic approva, perché un altro tentativo non toglierebbe il dubbio; oppure il Critic non risponde o mancano le immagini (§4.6).
 
 Quando i tentativi sono finiti, qualunque sia l'ultimo esito, si applica:
 
@@ -245,7 +245,7 @@ Ogni chiamata a un ruolo ha un limite di tempo e al massimo due ripetizioni (*va
 | Ruolo | Che cosa succede |
 |---|---|
 | Architect | il tentativo è consumato con `R1_invalid` |
-| Critic | il candidato è accettato con riserva (`R6_reservations`) |
+| Critic, o renderer che non consegna le immagini | il candidato è accettato con riserva (`R6_reservations`) |
 | Director | il kernel prosegue con i compiti in coda |
 | Dreamer, Challenger | il ciclo dream si chiude, la configurazione attiva non cambia |
 
@@ -358,11 +358,13 @@ Gli errori simulati sono una stima: vanno confrontati con le partite di persone 
 | Componente | Scelta | Motivo |
 |---|---|---|
 | Linguaggio | TypeScript su Node.js | uno solo per engine e kernel |
-| Rendering | Three.js in Chromium headless, con Playwright | sviluppo rapido, si ispeziona facilmente |
+| Rendering | Three.js nel Chrome o Edge del computer, senza finestra, con Playwright | sviluppo rapido, si ispeziona facilmente, nessun browser da scaricare |
 | Collisioni e simulazione | Rapier, build WASM deterministica | stesso risultato su macchine diverse, e in Rust esiste la stessa libreria [F16] |
 | Persistenza | SQLite, dal modulo incluso in Node | locale, transazionale, nessuna dipendenza in più |
 
 Usare Rapier fin dall'inizio riduce ciò che andrebbe riscritto in un eventuale motore nativo. Attenzione: il determinismo tra piattaforme richiede il pacchetto `-deterministic`, non quello standard [F16].
+
+**Snapshot.** Il kernel fotografa solo le versioni che arrivano al Critic, cioè quelle che tutte le altre regole terrebbero, e salva le immagini prima di interpellarlo. Se il browser cade o non risponde viene riavviato una volta; se fallisce ancora, si applica il §4.6. Si riavvia comunque ogni 500 snapshot (*valore iniziale*). Il formato è in `04`, §4.
 
 ### 5.6 Implementazione nativa
 

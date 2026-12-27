@@ -1,5 +1,5 @@
 /** Ciò che il kernel chiede ai ruoli. Un ruolo riceve una vista e restituisce una proposta: non tocca altro. */
-import type { Aspect, CritiqueReport, GameConcept, Level, LevelDelta } from '@dreamforge/engine-web';
+import type { Aspect, CritiqueReport, GameConcept, Level, LevelDelta, Snapshot } from '@dreamforge/engine-web';
 import type { Defect, Summary } from '../kernel/evaluate.ts';
 
 export interface ArchitectRequest {
@@ -11,7 +11,7 @@ export interface ArchitectRequest {
   defect: Defect | null;
   /** Quanto osare: 1 è una modifica piccola. */
   boldness: number;
-  playtest: { edges: { to: string; success_rate: number }[]; duration_s: number } | null;
+  playtest: Summary['playtest'];
   /** Perché i tentativi precedenti di questo compito sono stati respinti. */
   findings: string[];
   seed: number;
@@ -20,8 +20,16 @@ export interface ArchitectRequest {
 }
 export type Architect = (request: ArchitectRequest, signal: AbortSignal) => LevelDelta | Promise<LevelDelta>;
 
-/** Il Critic non riceve l'intento dichiarato dall'Architect: giudica ciò che vede. */
-export interface CriticRequest { attempt_id: string; level: Level; concept: GameConcept; goal: string }
+/** Il Critic riceve immagini e criteri. Non la geometria, che spetta al verificatore, né l'intento dell'Architect. */
+export interface CriticRequest {
+  attempt_id: string;
+  concept: GameConcept;
+  goal: string;
+  /** `null` solo nelle prove senza renderer. */
+  snapshot: Snapshot | null;
+  /** Cartella che contiene i file dello snapshot. */
+  directory: string | null;
+}
 export type Critic = (request: CriticRequest, signal: AbortSignal) => CritiqueReport | Promise<CritiqueReport>;
 
 export interface DirectorView {

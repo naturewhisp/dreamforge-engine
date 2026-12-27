@@ -60,12 +60,16 @@
         "additionalProperties": false,
         "required": [
           "camera_id",
+          "camera",
           "files",
           "entity_colors"
         ],
         "properties": {
           "camera_id": {
             "$ref": "common.schema.json#/$defs/id"
+          },
+          "camera": {
+            "$ref": "common.schema.json#/$defs/camera"
           },
           "files": {
             "type": "object",

@@ -44,7 +44,7 @@ export function replay(store: Store, runId: string, evaluate?: Evaluate): Replay
   while (index < stored.length) {
     const { seq, event } = stored[index]!;
     const resuming = event.type === 'run_resumed' || (event.type === 'decision' && event.decision.rule_id === 'K8_resume');
-    if (state.attempt?.checked && !resuming && event.type !== 'attempt_reviewed') {
+    if (state.attempt?.checked && !resuming && event.type !== 'attempt_reviewed' && event.type !== 'snapshot_taken') {
       const expected = concludeAttempt(state, runId);
       if (expected !== 'review') {
         index = expect(index, expected);

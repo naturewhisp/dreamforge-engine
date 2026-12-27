@@ -1,4 +1,7 @@
 /** Ruoli simulati: regole e scelte ripetibili al posto del modello. Non ricordano nulla tra una chiamata e l'altra. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { decodePng } from '@dreamforge/engine-web/render';
 import { ASPECTS, levelHash, type Aspect, type CritiqueReport, type LevelDelta } from '@dreamforge/engine-web';
 import { compile, decompile } from '../blueprint.ts';
 import { diffLevels } from '../diff.ts';
@@ -34,7 +37,17 @@ export const critique = (request: CriticRequest, verdict: Verdict): CritiqueRepo
   findings: verdict === 'approve' ? [] : [{ aspect: 'intent_match', severity: verdict, entity_ids: [], view: 'cam_main', observation: 'Rilievo simulato', suggestion: 'Nessuna, è una prova' }],
 });
 
-/** Critic simulato: risponde ciò che gli si dice. Senza istruzioni approva sempre, perché non guarda davvero. */
+/** Apre ogni immagine dello snapshot e si accerta che non sia vuota. Restituisce quante ne ha aperte. */
+export function openedImages({ snapshot, directory }: Pick<CriticRequest, 'snapshot' | 'directory'>): number {
+  const files = snapshot?.views.flatMap(({ files: { rgb, depth, entity_id } }) => [rgb, depth, entity_id]) ?? [];
+  for (const file of files) {
+    const { data } = decodePng(readFileSync(join(directory!, file)));
+    if (data.every((value) => value === data[0])) throw new Error(`immagine vuota: ${file}`);
+  }
+  return files.length;
+}
+
+/** Critic simulato: risponde ciò che gli si dice. Senza istruzioni approva sempre, perché non sa giudicare. */
 export const mockCritic = (decide: (request: CriticRequest) => Verdict = () => 'approve'): Critic => (request) => critique(request, decide(request));
 
 const STRATEGIES: Record<string, { boldness: number; about: string }> = {

@@ -12,7 +12,7 @@
 | [`06` Risultati di M0](06_risultati_m0.md) | verificatore geometrico: misure e scoperte | per sapere quanto è affidabile |
 | [`07` Risultati di M1a](07_risultati_m1a.md) | primo livello giocabile, fin dove si arriva senza workstation | per capire il gioco e i voti |
 | [`08` Protocollo delle prove](08_protocollo_prove.md) | come si prova un livello con persone vere | prima di farlo giocare |
-| [`09` Risultati di M1b](09_risultati_m1b.md) | kernel, vicoli ciechi, partite registrate | per sapere a che punto siamo |
+| [`09` Risultati di M1b](09_risultati_m1b.md) | kernel, vicoli ciechi, partite registrate, immagini per il Critic | per sapere a che punto siamo |
 
 Le regole per chi lavora sul repository, persone o agenti di sviluppo, sono in [`AGENTS.md`](../AGENTS.md).
 
