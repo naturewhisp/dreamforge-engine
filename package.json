@@ -17,6 +17,7 @@
     "dreamforge": "node engine-core/web/src/cli.ts",
     "conformance:generate": "node tools/conformance/generate.ts",
     "conformance:random": "node tools/conformance/random.ts",
+    "conformance:dead-ends": "node tools/conformance/dead_ends.ts",
     "vram": "node tools/vram/measure.ts",
     "design": "node agent-runtime/src/design_cli.ts",
     "build:game": "node tools/build_game.ts"

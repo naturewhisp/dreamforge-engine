@@ -1,7 +1,7 @@
 /**
  * Scheda di valutazione di un livello.
  *
- * Prima i requisiti: scena corretta e livello che si può finire. Poi un voto da 0 a 1 per ogni
+ * Prima i requisiti: scena corretta, livello che si può finire, nessun vicolo cieco. Poi un voto da 0 a 1 per ogni
  * aspetto misurabile. I voti sono indicatori: dicono se il livello rispetta il concept, non se
  * diverte. Il divertimento resta al critic e, soprattutto, a chi gioca.
  */
@@ -45,6 +45,7 @@ export function evaluateLevel(level: Level, concept: GameConcept, options: { see
   if (defects.length > 0) return blocked(defects);
   const report = playtest(level, options);
   if (!report.completable) return blocked([report.reason!], report);
+  if (report.dead_ends.length > 0) return blocked(report.dead_ends.map((id) => `vicolo cieco: da ${id} non si arriva più al traguardo`), report);
 
   const aspects: Record<Aspect, number> = {
     difficulty: difficulty(report.edges, concept),

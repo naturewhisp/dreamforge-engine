@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { checkLevel } from '../../src/game/level.ts';
 import { GameSimulation, IDLE, PLAYER, type Input } from '../../src/game/simulation.ts';
 import type { Level } from '../../src/game/types.ts';
+import type { Entity, Vec3 } from '../../src/types.ts';
 import { block, exampleLevel, levelWith } from './helpers.ts';
 
 const RIGHT: Input = { x: 1, z: 0, jump: false };
@@ -133,4 +134,52 @@ test('gli stessi comandi danno sempre la stessa partita, anche riprendendo da me
   b.restore(middle);
   tape.slice(150).forEach((input) => b.step(input));
   assert.deepEqual(b.state, a.state);
+});
+
+// Piattaforme mobili che investono chi gioca.
+
+const struck = (scale: Vec3, position: Vec3, offset: Vec3, spawn: Vec3, extra: Entity[] = []) => {
+  const level = levelWith([block('platform_00', [0, -0.5, 0], [20, 1, 6]), block('mover_01', position, scale), ...extra], { goalAt: [9, 0], movers: [{ entity_id: 'mover_01', offset, period_s: 4, phase: 0 }] });
+  level.rules.player_spawn = spawn;
+  return level;
+};
+const wait = (sim: GameSimulation, ticks: number) => { for (let tick = 0; tick < ticks; tick++) sim.step(IDLE); };
+
+test('una piattaforma che scende addosso costa una vita, e non attraversa chi gioca', () => {
+  const sim = new GameSimulation(struck([2, 0.5, 2], [3, 3.6, 0], [0, -3, 0], [0, 0, 0]));
+  while (sim.feet[0] < 3) sim.step({ x: 1, z: 0, jump: false });
+  wait(sim, 200);
+  assert.equal(sim.state.deaths, 1);
+  assert.ok(Math.abs(sim.feet[0]) < 0.5 && Math.abs(sim.feet[1]) < 0.05, `si riparte dalla partenza: ${sim.feet}`);
+});
+
+test('una piattaforma che arriva di lato spinge senza togliere vite', () => {
+  const sim = new GameSimulation(struck([2, 1.2, 2], [-5, 0.8, 0], [6, 0, 0], [0, 0, 2.5]));
+  while (sim.feet[2] > 0) sim.step({ x: -0.3, z: -1, jump: false });
+  const before = sim.feet[0];
+  wait(sim, 120);
+  assert.equal(sim.state.deaths, 0);
+  assert.ok(sim.feet[0] > before + 1, `spinto da ${before} a ${sim.feet[0]}`);
+});
+
+test('chi resta schiacciato contro un muro perde una vita', () => {
+  const sim = new GameSimulation(struck([2, 1.2, 2], [-5, 0.8, 0], [4, 0, 0], [0, 0, 2.5], [block('wall_01', [0.5, 1, -0.4], [1, 2, 3])]));
+  while (sim.feet[2] > 0 && sim.state.tick < 60) sim.step({ x: -0.55, z: -1, jump: false });
+  wait(sim, 120);
+  assert.equal(sim.state.deaths, 1);
+});
+
+test('non si riparte mai sulla corsa di una piattaforma mobile', () => {
+  const level = struck([2, 0.5, 2], [6, 3.6, 0], [0, -3, 0], [-9, 0, 0]);
+  level.scene.entities.push(block('platform_01', [6, 0.05, 0], [2, 0.1, 2]));
+  const sim = new GameSimulation(level);
+  while (sim.feet[0] < 6) sim.step({ x: 1, z: 0, jump: false });
+  wait(sim, 15);
+  assert.equal(sim.state.ground, 'platform_01');
+  assert.equal(sim.state.checkpoint.ground, 'platform_00');
+});
+
+test('la partenza sulla corsa di una piattaforma mobile non è ammessa', () => {
+  assert.deepEqual(checkLevel(struck([2, 0.5, 2], [3, 3.6, 0], [0, -3, 0], [0, 0, 0])), []);
+  assert.match(checkLevel(struck([2, 0.5, 2], [3, 3.6, 0], [0, -3, 0], [3, 0, 0])).map(({ message }) => message).join(), /corsa di mover_01/);
 });

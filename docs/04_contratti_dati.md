@@ -630,10 +630,12 @@ Un livello è una scena più le regole di gioco, che si riferiscono agli oggetti
 
 Il documento completo contiene anche `schema_version`, `level_id`, `concept_id` e `scene`; un esempio è in `contracts/examples/level/`.
 
-- `player_spawn` è il punto in cui poggiano i piedi, su una superficie fissa.
+- `player_spawn` è il punto in cui poggiano i piedi, su una superficie fissa e fuori dalla corsa delle piattaforme mobili.
 - Un oggetto ha un solo ruolo. Quelli senza ruolo sono solidi su cui camminare.
 - Una piattaforma mobile (`movers`) va e torna lungo `offset` in `period_s` secondi. Nulla può poggiarci sopra, tranne il giocatore.
-- Dopo una caduta si riparte dall'ultima piattaforma fissa raggiunta.
+- Una piattaforma mobile spinge chi incontra. Chi resta schiacciato perde una vita, come dopo una caduta.
+- Dopo una caduta si riparte dall'ultima piattaforma fissa raggiunta, in un punto fuori dalla corsa di quelle mobili.
+- Da ogni superficie fissa raggiungibile si deve poter arrivare al traguardo: altrimenti è un vicolo cieco e il livello è bloccato (specifica, §5.4).
 - In v0.1 il giocatore simulato cammina solo su blocchi non ruotati.
 
 ---

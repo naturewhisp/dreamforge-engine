@@ -1,6 +1,7 @@
 import { boundingBox } from '../geometry.ts';
 import { checkScene } from '../scene.ts';
 import { validateContract, type ContractError } from '../schema.ts';
+import { inSweep } from './simulation.ts';
 import type { Level } from './types.ts';
 
 const SPAWN_TOLERANCE = 0.05;
@@ -37,5 +38,9 @@ export function checkLevel(value: unknown): ContractError[] {
     return x >= min[0] && x <= max[0] && z >= min[2] && z <= max[2] && Math.abs(max[1] - y) <= SPAWN_TOLERANCE;
   });
   if (!grounded) errors.push({ path: '/rules/player_spawn', message: 'sotto la partenza non c’è una superficie fissa' });
+  for (const mover of rules.movers) {
+    const entity = entities.get(mover.entity_id);
+    if (entity && inSweep(entity, mover, rules.player_spawn)) errors.push({ path: '/rules/player_spawn', message: `la partenza è sulla corsa di ${mover.entity_id}` });
+  }
   return errors;
 }

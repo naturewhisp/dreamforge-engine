@@ -1,9 +1,10 @@
 /**
  * Giocatore simulato.
  *
- * Risponde a due domande. Il livello si può finire? La prova è una registrazione di comandi che,
- * rigiocata, arriva al traguardo. Quanto è difficile ogni passaggio? Lo si ripete con errori di
- * tempo, di mira e di spinta simili a quelli di una persona, e si conta quante volte riesce.
+ * Risponde a tre domande. Il livello si può finire? La prova è una registrazione di comandi che,
+ * rigiocata, arriva al traguardo. Ci si può bloccare? Da ogni superficie fissa raggiungibile deve
+ * esistere una strada per il traguardo. Quanto è difficile ogni passaggio? Lo si ripete con errori
+ * di tempo, di mira e di spinta simili a quelli di una persona, e si conta quante volte riesce.
  */
 import { boundingBox } from '../geometry.ts';
 import type { Entity, Vec3 } from '../types.ts';
@@ -38,6 +39,8 @@ export interface PlaytestReport {
   tape: Input[];
   duration_s: number;
   reachable: string[];
+  /** Superfici fisse raggiungibili da cui non si arriva più al traguardo. */
+  dead_ends: string[];
   collectibles: { id: string; reachable: boolean; on_path: boolean }[];
 }
 
@@ -64,8 +67,12 @@ interface Error { takeoff: number; drift: number; push: number; wait: number }
 const PERFECT: Error = { takeoff: 0, drift: 0, push: 1, wait: 0 };
 
 const EDGE_INSET = 0.45;
+/** Rende un punto coperto l'ultima scelta, senza escluderlo. */
+const COVERED_COST = 1000;
 const HAZARD_CLEARANCE = 0.55;
 const HAZARD_REACTION = 1;
+/** Dislivello che si supera camminando. */
+const STEP_HEIGHT = 0.2;
 const MAX_ATTEMPT_TICKS = 6 * TICK_RATE;
 const MAX_GAP = 7;
 const TAKEOFFS = [0.15, 0.45, 0.9];
@@ -110,7 +117,7 @@ class Playtester {
     const goalSurface = this.goal.support.type === 'none' ? undefined : this.goal.support.target_id;
     const last = goalSurface ? visits.get(goalSurface) : undefined;
     const reachable = [...visits.keys()].sort();
-    const empty = { path: [], edges: [], tape: [], duration_s: 0, reachable };
+    const empty = { path: [], edges: [], tape: [], duration_s: 0, reachable, dead_ends: [] };
     if (!last) return { completable: false, reason: `${goalSurface ?? 'il traguardo'} non è raggiungibile; si arriva a: ${reachable.join(', ')}`, ...empty, collectibles: this.checkCollectibles(visits, new Set()) };
 
     this.sim.restore(last.state);
@@ -125,6 +132,7 @@ class Playtester {
       tape,
       duration_s: tape.length / TICK_RATE,
       reachable,
+      dead_ends: this.findDeadEnds(visits, last.path),
       collectibles: this.checkCollectibles(visits, onPath),
     };
   }
@@ -149,6 +157,35 @@ class Playtester {
       }
     }
     return visits;
+  }
+
+  /**
+   * Parte dalle superfici del percorso, da cui il traguardo è raggiungibile, e aggiunge quelle da cui
+   * si arriva a una di loro. Ciò che resta è senza uscita. Le piattaforme mobili non contano: da lì si
+   * cade, e si riparte dall'ultima superficie fissa.
+   */
+  private findDeadEnds(visits: Map<string, Visit>, path: string[]): string[] {
+    const safe = new Set(path);
+    let pending = [...visits.values()].filter(({ surface }) => !safe.has(surface.id));
+    const failed = new Set<string>();
+    for (let found = true; found;) {
+      found = false;
+      pending = pending.filter((visit) => {
+        const from = visit.surface;
+        const leads = [...safe].some((id) => {
+          const to = this.surfaces.get(id)!;
+          const attempt = `${from.id} ${id}`;
+          if (failed.has(attempt)) return false;
+          if (this.isNear(from, to) && this.findTechnique(visit, to)) return true;
+          failed.add(attempt);
+          return false;
+        });
+        if (leads) safe.add(from.id);
+        found ||= leads;
+        return !leads;
+      });
+    }
+    return pending.filter(({ surface }) => !surface.moving).map(({ surface }) => surface.id).sort();
   }
 
   private findTechnique(visit: Visit, to: Surface): Visit | null {
@@ -203,13 +240,13 @@ class Playtester {
       let input = IDLE;
       if (inputs.length >= wait) {
         if (grounded) beyond = null;
-        let aim = this.landingPoint(to, grounded ? 30 : 10);
         const onStart = grounded && ground === from.id;
+        let aim = this.landingPoint(to, grounded ? 30 : 10, onStart ? from : null);
         let jump = false;
         if (onStart) {
           const hazard = this.hazardAhead(aim);
           if (hazard) beyond = this.pointBeyond(from, aim);
-          jump = hazard || (technique.mode === 'jump' && takeoff >= 0 && this.edgeDistance(from, aim) <= takeoff);
+          jump = hazard || (technique.mode === 'jump' && takeoff >= 0 && Math.min(this.edgeDistance(from, aim), this.wallDistance(to)) <= takeoff);
           if (jump) jumped = true;
         } else if (!jumped && !grounded && technique.mode === 'jump') {
           // In ritardo: si salta dopo il bordo, finché le regole lo permettono.
@@ -252,15 +289,17 @@ class Playtester {
     return { x: round((ux - uz * error.drift) * push), z: round((uz + ux * error.drift) * push), jump };
   }
 
-  /** Il punto sicuro più comodo: vicino, ma non proprio sul bordo. */
-  private landingPoint(to: Surface, lookahead: number): Point {
+  /** Il punto sicuro più comodo: vicino, ma non proprio sul bordo. Se la meta è più in basso, non sotto i piedi. */
+  private landingPoint(to: Surface, lookahead: number, from: Surface | null): Point {
     const center = this.centerOf(to, this.sim.state.tick + (to.moving ? lookahead : 0));
     const [px, , pz] = this.sim.feet;
     let best: Point = [center[0], center[2]];
     let cost = Infinity;
+    const above = from ? this.centerOf(from, this.sim.state.tick) : null;
     for (const [lx, lz] of to.landing) {
       const point: Point = [center[0] + lx, center[2] + lz];
-      const candidate = Math.hypot(point[0] - px, point[1] - pz) + 0.35 * Math.hypot(lx, lz);
+      const covered = above && above[1] > center[1] && rectGap([point[0], 0, point[1]], [0, 0], above, from!.half) < PLAYER.radius;
+      const candidate = Math.hypot(point[0] - px, point[1] - pz) + 0.35 * Math.hypot(lx, lz) + (covered ? COVERED_COST : 0);
       if (candidate < cost) [best, cost] = [point, candidate];
     }
     return best;
@@ -287,6 +326,13 @@ class Playtester {
     const along = (position: number, direction: number, middle: number, half: number) =>
       Math.abs(direction) < 1e-6 ? Infinity : ((direction > 0 ? middle + half : middle - half) - position) / direction;
     return Math.min(along(px, (x - px) / length, center[0], surface.half[0]), along(pz, (z - pz) / length, center[2], surface.half[1]));
+  }
+
+  /** Quanto manca al fianco di una superficie più alta di un gradino. Infinito se non c'è un muro da scavalcare. */
+  private wallDistance(to: Surface): number {
+    const center = this.centerOf(to, this.sim.state.tick);
+    const [px, py, pz] = this.sim.feet;
+    return center[1] - py <= STEP_HEIGHT ? Infinity : Math.max(0, rectGap([px, py, pz], [0, 0], center, to.half) - PLAYER.radius);
   }
 
   /** Vero se conviene saltare subito: c'è un pericolo entro la distanza di reazione. */

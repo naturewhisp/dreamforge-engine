@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { playtest } from '../../src/game/playtest.ts';
 import { GameSimulation } from '../../src/game/simulation.ts';
-import type { Level } from '../../src/game/types.ts';
+import type { Level, Mover } from '../../src/game/types.ts';
 import type { Vec3 } from '../../src/types.ts';
 import { block, exampleLevel, levelWith } from './helpers.ts';
 
@@ -72,4 +72,55 @@ test('distingue le monete sul percorso, quelle di lato e quelle irraggiungibili'
 
 test('la stessa prova dà sempre lo stesso rapporto', () => {
   assert.deepEqual(playtest(exampleLevel()), playtest(exampleLevel()));
+});
+
+// Vicoli ciechi: superfici da cui non si arriva più al traguardo.
+
+const road = () => [block('platform_00', [0, -0.5, 0], [4, 1, 4]), block('platform_01', [6, -0.5, 0], [4, 1, 4]), block('platform_02', [12, -0.5, 0], [4, 1, 4])];
+const deadEnds = (extra: Parameters<typeof levelWith>[0], movers: Mover[] = []) => {
+  const report = playtest(levelWith([...road(), ...extra], { goalAt: [12, 0], movers }));
+  assert.ok(report.completable, report.reason);
+  return report.dead_ends;
+};
+
+test('una fossa da cui non si risale è un vicolo cieco', () => {
+  assert.deepEqual(deadEnds([block('pit_01', [6, -4, 6], [4, 1, 4])]), ['pit_01']);
+});
+
+test('una terrazza da cui si torna indietro non è un vicolo cieco', () => {
+  assert.deepEqual(deadEnds([block('ledge_01', [6, -1, 6], [4, 1, 4])]), []);
+});
+
+test('una fossa con i gradini per risalire non è un vicolo cieco', () => {
+  assert.deepEqual(deadEnds([block('pit_01', [6, -4, 6], [4, 1, 4]), block('stair_01', [11, -2.8, 6], [3, 1, 3]), block('stair_02', [12, -1.6, 4.4], [2, 1, 1])]), []);
+});
+
+test('una fossa con un ascensore non è un vicolo cieco', () => {
+  const lift: Mover = { entity_id: 'lift_01', offset: [0, 3.4, 0], period_s: 6, phase: 0 };
+  assert.deepEqual(deadEnds([block('pit_01', [6, -4, 6], [4, 1, 4]), block('lift_01', [9.5, -3.9, 5], [2.4, 0.5, 2.4])], [lift]), []);
+});
+
+test('se dalla fossa si passa solo ad altre fosse, sono tutte vicoli ciechi', () => {
+  assert.deepEqual(deadEnds([block('pit_01', [6, -4, 6], [4, 1, 4]), block('pit_02', [6, -4.5, 12], [4, 1, 4])]), ['pit_01', 'pit_02']);
+});
+
+test('una superficie che non si può raggiungere non è un vicolo cieco', () => {
+  assert.deepEqual(deadEnds([block('far_01', [6, -4, 40], [4, 1, 4])]), []);
+});
+
+test('da una piattaforma mobile senza uscite si può sempre cadere e ripartire', () => {
+  const raft: Mover = { entity_id: 'raft_01', offset: [0, 0, 3], period_s: 5, phase: 0 };
+  assert.deepEqual(deadEnds([block('raft_01', [6, -4, 6], [3, 0.5, 3])], [raft]), []);
+});
+
+test('sale anche su un blocco appoggiato in mezzo alla superficie di partenza', () => {
+  const level = levelWith([block('platform_00', [0, -0.5, 0], [12, 1, 6]), block('platform_01', [3, 0.6, 0], [2, 1.2, 2]), block('platform_02', [3.5, 1.9, 4.4], [3, 1, 2])], { goalAt: [3.5, 4.4] });
+  const report = playtest(level);
+  assert.ok(report.completable, report.reason);
+  assert.deepEqual(report.path, ['platform_00', 'platform_01', 'platform_02']);
+});
+
+test('vede una fossa anche se il suo punto più vicino sta sotto i piedi', () => {
+  const report = playtest(levelWith([block('platform_00', [0, -0.5, 0], [4, 1, 4]), block('pit_01', [0, -5, 0], [9, 1, 9])], { goalAt: [1, 1] }));
+  assert.deepEqual(report.dead_ends, ['pit_01']);
 });

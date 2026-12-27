@@ -5,6 +5,7 @@
  * dimostra vale anche per chi gioca. Non usa moduli di Node né funzioni trigonometriche.
  */
 import RAPIER, { type Collider, type KinematicCharacterController, type World } from '@dimforge/rapier3d-deterministic-compat';
+import { boundingBox } from '../geometry.ts';
 import type { Entity, Vec3 } from '../types.ts';
 import type { Level, Mover } from './types.ts';
 
@@ -31,6 +32,8 @@ const BUFFER_TICKS = 6;
 /** Distanza che il controllore tiene dalle superfici. */
 const SKIN = 0.02;
 const CHECKPOINT_TICKS = 10;
+/** Quanto un oggetto può entrare nel giocatore prima di schiacciarlo. */
+const CRUSH_DEPTH = 0.12;
 
 export interface Input { x: number; z: number; jump: boolean }
 export const IDLE: Input = { x: 0, z: 0, jump: false };
@@ -54,7 +57,7 @@ export interface GameState {
 
 export type GameEvent = 'jump' | 'land' | 'collect' | 'death' | 'complete';
 
-interface MovingPlatform { mover: Mover; base: Vec3; collider: Collider }
+interface MovingPlatform { mover: Mover; entity: Entity; base: Vec3; collider: Collider }
 
 /** Posizione di una piattaforma mobile: parte, rallenta agli estremi e torna indietro. */
 export function moverPosition(base: Vec3, { offset, period_s, phase }: Mover, tick: number): Vec3 {
@@ -63,6 +66,13 @@ export function moverPosition(base: Vec3, { offset, period_s, phase }: Mover, ti
   const linear = cycle < 0.5 ? cycle * 2 : 2 - cycle * 2;
   const eased = linear * linear * (3 - 2 * linear);
   return [base[0] + offset[0] * eased, base[1] + offset[1] * eased, base[2] + offset[2] * eased];
+}
+
+/** Vero se un giocatore con i piedi in `feet` verrebbe toccato dalla piattaforma lungo la sua corsa. */
+export function inSweep(entity: Entity, { offset }: Mover, feet: Vec3): boolean {
+  const { min, max } = boundingBox(entity);
+  const player: [low: Vec3, high: Vec3] = [[feet[0] - PLAYER.radius, feet[1] + SKIN, feet[2] - PLAYER.radius], [feet[0] + PLAYER.radius, feet[1] + PLAYER.height, feet[2] + PLAYER.radius]];
+  return ([0, 1, 2] as const).every((axis) => player[1][axis] > min[axis] + Math.min(0, offset[axis]) && player[0][axis] < max[axis] + Math.max(0, offset[axis]));
 }
 
 export class GameSimulation {
@@ -80,6 +90,8 @@ export class GameSimulation {
   private readonly goal: Collider;
   private readonly floor: number;
   private readonly probe = new RAPIER.Ball(PLAYER.radius - 0.05);
+  /** La parte interna del giocatore: se un solido arriva fin qui, lo sta schiacciando. */
+  private readonly core = new RAPIER.Capsule(HALF_SEGMENT, PLAYER.radius - CRUSH_DEPTH);
 
   constructor(level: Level) {
     this.level = level;
@@ -99,7 +111,7 @@ export class GameSimulation {
       else if (collectibles.has(entity.id)) this.collectibles.set(entity.id, collider);
       else this.solids.set(collider.handle, entity.id);
       const mover = moving.get(entity.id);
-      if (mover) this.movers.set(entity.id, { mover, base: entity.transform.position, collider });
+      if (mover) this.movers.set(entity.id, { mover, entity, base: entity.transform.position, collider });
     }
     this.goal = goal!;
     this.player = this.world.createCollider(RAPIER.ColliderDesc.capsule(HALF_SEGMENT, PLAYER.radius));
@@ -216,7 +228,14 @@ export class GameSimulation {
         this.events.push('collect');
       }
     }
-    if (this.feet[1] < this.floor || this.hazards.some((hazard) => this.touches(hazard))) this.die();
+    if (this.feet[1] < this.floor || this.hazards.some((hazard) => this.touches(hazard)) || this.isCrushed()) this.die();
+  }
+
+  /** Una piattaforma mobile spinge chi incontra, ma non può attraversarlo. */
+  private isCrushed(): boolean {
+    return this.movers.size > 0 && this.world.intersectionWithShape(
+      toVector(this.state.position), this.player.rotation(), this.core, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player,
+    ) !== null;
   }
 
   private die(): void {
@@ -226,7 +245,10 @@ export class GameSimulation {
     this.events.push('death');
   }
 
-  /** Una piattaforma fissa diventa punto di ripartenza dopo che ci si è rimasti sopra per un attimo. */
+  /**
+   * Una piattaforma fissa diventa punto di ripartenza dopo che ci si è rimasti sopra per un attimo,
+   * fuori dalla corsa delle piattaforme mobili: altrimenti si ripartirebbe schiacciati.
+   */
   private updateCheckpoint(): void {
     const { checkpoint, ground, position } = this.state;
     if (!ground || this.movers.has(ground)) return;
@@ -235,6 +257,7 @@ export class GameSimulation {
       checkpoint.steady = 0;
       return;
     }
+    if ([...this.movers.values()].some(({ entity, mover }) => inSweep(entity, mover, this.feet))) return;
     if (++checkpoint.steady >= CHECKPOINT_TICKS) this.state.checkpoint = { position: [...position], ground, steady: 0 };
   }
 

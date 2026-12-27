@@ -69,3 +69,10 @@ test('una meta coperta da un ostacolo è meno leggibile', () => {
   assert.equal(evaluateLevel(open, concept).aspects.readability, 1);
   assert.ok(evaluateLevel(covered, concept).aspects.readability < 1);
 });
+
+test('un vicolo cieco blocca il livello anche se il traguardo si può raggiungere', () => {
+  const level = levelWith([block('platform_00', [0, -0.5, 0], [4, 1, 4]), block('platform_01', [6, -0.5, 0], [4, 1, 4]), block('pit_01', [6, -4, 6], [4, 1, 4])], { goalAt: [6, 0] });
+  const card = evaluateLevel(level, concept);
+  assert.deepEqual(card.blocked_by, ['vicolo cieco: da pit_01 non si arriva più al traguardo']);
+  assert.equal(card.total, 0);
+});
