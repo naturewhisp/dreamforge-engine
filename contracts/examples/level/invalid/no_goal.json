@@ -1,0 +1,279 @@
+{
+  "why": "Un livello senza traguardo non si può finire",
+  "expected_path": "/rules",
+  "instance": {
+    "schema_version": "0.1",
+    "level_id": "level_001",
+    "concept_id": "concept_rooftops",
+    "scene": {
+      "schema_version": "0.1",
+      "scene_id": "level_001",
+      "seed": 1,
+      "bounds": {
+        "min": [
+          -10,
+          -6,
+          -10
+        ],
+        "max": [
+          30,
+          10,
+          10
+        ]
+      },
+      "environment": {
+        "ambient_color": [
+          1,
+          1,
+          1
+        ],
+        "ambient_intensity": 0.6
+      },
+      "materials": [
+        {
+          "id": "mat_stone",
+          "base_color": [
+            0.7,
+            0.6,
+            0.5
+          ],
+          "roughness": 0.8,
+          "metallic": 0
+        }
+      ],
+      "entities": [
+        {
+          "id": "platform_00",
+          "semantic_class": "platform",
+          "mesh": {
+            "primitive": "cube"
+          },
+          "transform": {
+            "position": [
+              0,
+              -0.5,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              4,
+              1,
+              4
+            ]
+          },
+          "material_id": "mat_stone",
+          "body": "static",
+          "support": {
+            "type": "none"
+          }
+        },
+        {
+          "id": "platform_01",
+          "semantic_class": "platform",
+          "mesh": {
+            "primitive": "cube"
+          },
+          "transform": {
+            "position": [
+              6,
+              -0.5,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              4,
+              1,
+              4
+            ]
+          },
+          "material_id": "mat_stone",
+          "body": "static",
+          "support": {
+            "type": "none"
+          }
+        },
+        {
+          "id": "platform_02",
+          "semantic_class": "platform",
+          "mesh": {
+            "primitive": "cube"
+          },
+          "transform": {
+            "position": [
+              12,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              4,
+              1,
+              4
+            ]
+          },
+          "material_id": "mat_stone",
+          "body": "static",
+          "support": {
+            "type": "none"
+          }
+        },
+        {
+          "id": "spikes_01",
+          "semantic_class": "hazard",
+          "mesh": {
+            "primitive": "cube"
+          },
+          "transform": {
+            "position": [
+              6,
+              0.15,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.4,
+              0.3,
+              4
+            ]
+          },
+          "material_id": "mat_stone",
+          "body": "static",
+          "support": {
+            "type": "surface",
+            "target_id": "platform_01"
+          }
+        },
+        {
+          "id": "coin_01",
+          "semantic_class": "collectible",
+          "mesh": {
+            "primitive": "cube"
+          },
+          "transform": {
+            "position": [
+              9,
+              2,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ]
+          },
+          "material_id": "mat_stone",
+          "body": "static",
+          "support": {
+            "type": "none"
+          }
+        },
+        {
+          "id": "goal_01",
+          "semantic_class": "goal",
+          "mesh": {
+            "primitive": "cube"
+          },
+          "transform": {
+            "position": [
+              13,
+              1.5,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.6,
+              2,
+              0.6
+            ]
+          },
+          "material_id": "mat_stone",
+          "body": "static",
+          "support": {
+            "type": "surface",
+            "target_id": "platform_02"
+          }
+        }
+      ],
+      "lights": [
+        {
+          "id": "sun_01",
+          "type": "directional",
+          "direction": [
+            -0.5,
+            -1,
+            -0.3
+          ],
+          "color": [
+            1,
+            0.95,
+            0.85
+          ],
+          "intensity": 3
+        }
+      ],
+      "cameras": [
+        {
+          "id": "cam_main",
+          "position": [
+            -6,
+            5,
+            8
+          ],
+          "target": [
+            6,
+            0,
+            0
+          ],
+          "fov_y_deg": 55,
+          "near": 0.1,
+          "far": 100
+        }
+      ]
+    },
+    "rules": {
+      "player_spawn": [
+        0,
+        0,
+        0
+      ],
+      "hazard_ids": [
+        "spikes_01"
+      ],
+      "collectible_ids": [
+        "coin_01"
+      ],
+      "movers": []
+    }
+  }
+}

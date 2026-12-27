@@ -1,0 +1,407 @@
+/**
+ * Giocatore simulato.
+ *
+ * Risponde a due domande. Il livello si può finire? La prova è una registrazione di comandi che,
+ * rigiocata, arriva al traguardo. Quanto è difficile ogni passaggio? Lo si ripete con errori di
+ * tempo, di mira e di spinta simili a quelli di una persona, e si conta quante volte riesce.
+ */
+import { boundingBox } from '../geometry.ts';
+import type { Entity, Vec3 } from '../types.ts';
+import { GameSimulation, IDLE, PLAYER, TICK_RATE, type GameState, type Input } from './simulation.ts';
+import type { Level } from './types.ts';
+
+export type Mechanic = 'walk' | 'jump' | 'hazard' | 'mover';
+
+export interface EdgeReport {
+  from: string;
+  to: string;
+  mechanic: Mechanic;
+  /** Vuoto orizzontale e dislivello tra le due superfici, in metri. */
+  gap: number;
+  rise: number;
+  /** Direzione di marcia, sul piano orizzontale. */
+  heading: [number, number];
+  /** Quota di tentativi riusciti con errori umani, da 0 a 1. */
+  success_rate: number;
+  start_tick: number;
+  ticks: number;
+  /** Posizione dei piedi alla partenza. */
+  start: Vec3;
+}
+
+export interface PlaytestReport {
+  completable: boolean;
+  reason?: string;
+  path: string[];
+  edges: EdgeReport[];
+  /** Comandi che completano il livello, uno per passo. */
+  tape: Input[];
+  duration_s: number;
+  reachable: string[];
+  collectibles: { id: string; reachable: boolean; on_path: boolean }[];
+}
+
+export interface PlaytestOptions { seed?: number; trials?: number }
+
+type Point = [x: number, z: number];
+
+/** Oggetto con una faccia superiore su cui si può camminare. */
+interface Surface {
+  id: string;
+  center: Vec3;
+  half: Point;
+  /** Punti sicuri su cui atterrare, relativi al centro. */
+  landing: Point[];
+  moving: boolean;
+}
+
+interface Obstacle { min: Vec3; max: Vec3 }
+
+interface Technique { mode: 'jump' | 'walk'; takeoff: number; wait: number }
+
+/** Imprecisioni di una persona. A zero il giocatore è perfetto. */
+interface Error { takeoff: number; drift: number; push: number; wait: number }
+const PERFECT: Error = { takeoff: 0, drift: 0, push: 1, wait: 0 };
+
+const EDGE_INSET = 0.45;
+const HAZARD_CLEARANCE = 0.55;
+const HAZARD_REACTION = 1;
+const MAX_ATTEMPT_TICKS = 6 * TICK_RATE;
+const MAX_GAP = 7;
+const TAKEOFFS = [0.15, 0.45, 0.9];
+
+export function playtest(level: Level, { seed = 1, trials = 24 }: PlaytestOptions = {}): PlaytestReport {
+  const sim = new GameSimulation(level);
+  try {
+    return new Playtester(level, sim, seed, trials).run();
+  } finally {
+    sim.dispose();
+  }
+}
+
+interface Visit { surface: Surface; state: GameState; tape: Input[]; path: string[]; steps: Step[] }
+interface Step { from: Surface; to: Surface; technique: Technique; before: GameState; ticks: number }
+
+class Playtester {
+  private readonly level: Level;
+  private readonly sim: GameSimulation;
+  private readonly trials: number;
+  private readonly hazards: Obstacle[];
+  private readonly surfaces: Map<string, Surface>;
+  private readonly goal: Entity;
+  private random: number;
+
+  constructor(level: Level, sim: GameSimulation, seed: number, trials: number) {
+    this.level = level;
+    this.sim = sim;
+    this.random = seed >>> 0;
+    this.trials = trials;
+    const { entities } = level.scene;
+    const { goal_id, hazard_ids, collectible_ids, movers } = level.rules;
+    const role = new Set([goal_id, ...hazard_ids, ...collectible_ids]);
+    const moving = new Set(movers.map(({ entity_id }) => entity_id));
+    this.goal = entities.find(({ id }) => id === goal_id)!;
+    this.hazards = entities.filter(({ id }) => hazard_ids.includes(id)).map(boundingBox);
+    this.surfaces = new Map(entities.filter((entity) => !role.has(entity.id) && isWalkable(entity)).map((entity) => [entity.id, this.describe(entity, moving.has(entity.id))]));
+  }
+
+  run(): PlaytestReport {
+    const visits = this.explore();
+    const goalSurface = this.goal.support.type === 'none' ? undefined : this.goal.support.target_id;
+    const last = goalSurface ? visits.get(goalSurface) : undefined;
+    const reachable = [...visits.keys()].sort();
+    const empty = { path: [], edges: [], tape: [], duration_s: 0, reachable };
+    if (!last) return { completable: false, reason: `${goalSurface ?? 'il traguardo'} non è raggiungibile; si arriva a: ${reachable.join(', ')}`, ...empty, collectibles: this.checkCollectibles(visits, new Set()) };
+
+    this.sim.restore(last.state);
+    const finish = this.goToGoal(last.surface);
+    if (!finish) return { completable: false, reason: `si arriva a ${goalSurface}, ma non a toccare il traguardo`, ...empty, collectibles: this.checkCollectibles(visits, new Set()) };
+    const onPath = new Set(this.sim.state.collected);
+    const tape = [...last.tape, ...finish];
+    return {
+      completable: true,
+      path: last.path,
+      edges: last.steps.map((step) => this.measure(step)),
+      tape,
+      duration_s: tape.length / TICK_RATE,
+      reachable,
+      collectibles: this.checkCollectibles(visits, onPath),
+    };
+  }
+
+  // Esplorazione: dalla superficie raggiunta prima si provano tutte le vicine.
+
+  private explore(): Map<string, Visit> {
+    const visits = new Map<string, Visit>();
+    for (let tick = 0; tick < 10; tick++) this.sim.step(IDLE);
+    const first = this.sim.state.ground ? this.surfaces.get(this.sim.state.ground) : undefined;
+    if (!first) return visits;
+    const queue: Visit[] = [{ surface: first, state: this.sim.save(), tape: Array(10).fill(IDLE), path: [first.id], steps: [] }];
+    while (queue.length > 0) {
+      queue.sort((a, b) => a.tape.length - b.tape.length);
+      const visit = queue.shift()!;
+      if (visits.has(visit.surface.id)) continue;
+      visits.set(visit.surface.id, visit);
+      for (const to of this.surfaces.values()) {
+        if (visits.has(to.id) || !this.isNear(visit.surface, to)) continue;
+        const found = this.findTechnique(visit, to);
+        if (found) queue.push(found);
+      }
+    }
+    return visits;
+  }
+
+  private findTechnique(visit: Visit, to: Surface): Visit | null {
+    const { surface: from, state } = visit;
+    for (const technique of this.techniques(from, to)) {
+      this.sim.restore(state);
+      const inputs = this.goTo(from, to, technique, PERFECT);
+      if (!inputs) continue;
+      return {
+        surface: to, state: this.sim.save(), tape: [...visit.tape, ...inputs], path: [...visit.path, to.id],
+        steps: [...visit.steps, { from, to, technique, before: state, ticks: inputs.length }],
+      };
+    }
+    return null;
+  }
+
+  private techniques(from: Surface, to: Surface): Technique[] {
+    const waits = from.moving || to.moving ? Array.from({ length: 24 }, (_, index) => index * 20) : [0];
+    return waits.flatMap((wait): Technique[] => [
+      ...TAKEOFFS.map((takeoff): Technique => ({ mode: 'jump', takeoff, wait })),
+      { mode: 'walk', takeoff: 0, wait },
+    ]);
+  }
+
+  private isNear(from: Surface, to: Surface): boolean {
+    const phases = from.moving || to.moving ? 12 : 1;
+    for (let phase = 0; phase < phases; phase++) {
+      const tick = phase * 40;
+      const [a, b] = [this.centerOf(from, tick), this.centerOf(to, tick)];
+      if (b[1] - a[1] <= PLAYER.jumpHeight + 0.1 && rectGap(a, from.half, b, to.half) <= MAX_GAP) return true;
+    }
+    return false;
+  }
+
+  // Movimento
+
+  /** Prova a passare da una superficie a un'altra. Restituisce i comandi usati, o `null` se fallisce. */
+  private goTo(from: Surface, to: Surface, technique: Technique, error: Error): Input[] | null {
+    const { sim } = this;
+    const { deaths } = sim.state;
+    const inputs: Input[] = [];
+    const wait = Math.max(0, technique.wait + error.wait);
+    const takeoff = technique.takeoff + error.takeoff;
+    let jumped = false;
+    let late = 0;
+    /** Dove atterrare dopo aver scavalcato un pericolo, se c'è posto prima del bordo. */
+    let beyond: Point | null = null;
+    while (inputs.length < wait + MAX_ATTEMPT_TICKS) {
+      const { grounded, ground } = sim.state;
+      if (grounded && ground === to.id) return inputs;
+      if (sim.state.deaths > deaths || sim.state.status === 'completed') return null;
+      let input = IDLE;
+      if (inputs.length >= wait) {
+        if (grounded) beyond = null;
+        let aim = this.landingPoint(to, grounded ? 30 : 10);
+        const onStart = grounded && ground === from.id;
+        let jump = false;
+        if (onStart) {
+          const hazard = this.hazardAhead(aim);
+          if (hazard) beyond = this.pointBeyond(from, aim);
+          jump = hazard || (technique.mode === 'jump' && takeoff >= 0 && this.edgeDistance(from, aim) <= takeoff);
+          if (jump) jumped = true;
+        } else if (!jumped && !grounded && technique.mode === 'jump') {
+          // In ritardo: si salta dopo il bordo, finché le regole lo permettono.
+          jump = ++late > -takeoff * 10;
+          if (jump) jumped = true;
+        }
+        if (grounded) jumped = jump;
+        if (beyond) aim = beyond;
+        input = this.steer(aim, jump, error, grounded);
+      }
+      sim.step(input);
+      inputs.push(input);
+    }
+    return null;
+  }
+
+  private goToGoal(surface: Surface): Input[] | null {
+    const { sim } = this;
+    const { deaths } = sim.state;
+    const [x, , z] = this.goal.transform.position;
+    const inputs: Input[] = [];
+    while (inputs.length < MAX_ATTEMPT_TICKS) {
+      const input = this.steer([x, z], sim.state.grounded && sim.state.ground === surface.id && this.hazardAhead([x, z]), PERFECT, true);
+      sim.step(input);
+      inputs.push(input);
+      if (sim.state.status === 'completed') return inputs;
+      if (sim.state.deaths > deaths) return null;
+    }
+    return null;
+  }
+
+  private steer([x, z]: Point, jump: boolean, error: Error, grounded: boolean): Input {
+    const [px, , pz] = this.sim.feet;
+    const [dx, dz] = [x - px, z - pz];
+    const distance = Math.sqrt(dx * dx + dz * dz);
+    if (distance < 1e-6) return { x: 0, z: 0, jump };
+    // Vicino al punto scelto si rallenta, per non superarlo.
+    const push = Math.min(1, (distance * 5) / PLAYER.speed) * (grounded ? 1 : error.push);
+    const [ux, uz] = [dx / distance, dz / distance];
+    return { x: round((ux - uz * error.drift) * push), z: round((uz + ux * error.drift) * push), jump };
+  }
+
+  /** Il punto sicuro più comodo: vicino, ma non proprio sul bordo. */
+  private landingPoint(to: Surface, lookahead: number): Point {
+    const center = this.centerOf(to, this.sim.state.tick + (to.moving ? lookahead : 0));
+    const [px, , pz] = this.sim.feet;
+    let best: Point = [center[0], center[2]];
+    let cost = Infinity;
+    for (const [lx, lz] of to.landing) {
+      const point: Point = [center[0] + lx, center[2] + lz];
+      const candidate = Math.hypot(point[0] - px, point[1] - pz) + 0.35 * Math.hypot(lx, lz);
+      if (candidate < cost) [best, cost] = [point, candidate];
+    }
+    return best;
+  }
+
+  /** Il primo punto sicuro di `surface` oltre il pericolo che sta tra il giocatore e `aim`. */
+  private pointBeyond(surface: Surface, [x, z]: Point): Point | null {
+    const center = this.centerOf(surface, this.sim.state.tick);
+    const [px, , pz] = this.sim.feet;
+    const length = Math.hypot(x - px, z - pz);
+    const [ux, uz] = [(x - px) / length, (z - pz) / length];
+    const progress = (point: Point) => (point[0] - px) * ux + (point[1] - pz) * uz;
+    return surface.landing
+      .map(([lx, lz]): Point => [center[0] + lx, center[2] + lz])
+      .filter((point) => this.hazards.some(({ min, max }) => progress(point) > 0 && segmentHitsBox([px, pz], point, min, max)))
+      .sort((a, b) => Math.hypot(a[0] - px, a[1] - pz) - Math.hypot(b[0] - px, b[1] - pz))[0] ?? null;
+  }
+
+  /** Quanto manca al bordo della superficie, andando verso `aim`. */
+  private edgeDistance(surface: Surface, [x, z]: Point): number {
+    const center = this.centerOf(surface, this.sim.state.tick);
+    const [px, , pz] = this.sim.feet;
+    const length = Math.hypot(x - px, z - pz) || 1;
+    const along = (position: number, direction: number, middle: number, half: number) =>
+      Math.abs(direction) < 1e-6 ? Infinity : ((direction > 0 ? middle + half : middle - half) - position) / direction;
+    return Math.min(along(px, (x - px) / length, center[0], surface.half[0]), along(pz, (z - pz) / length, center[2], surface.half[1]));
+  }
+
+  /** Vero se conviene saltare subito: c'è un pericolo entro la distanza di reazione. */
+  private hazardAhead([x, z]: Point): boolean {
+    const [px, py, pz] = this.sim.feet;
+    const length = Math.hypot(x - px, z - pz);
+    if (length < 1e-6) return false;
+    const [ux, uz] = [(x - px) / length, (z - pz) / length];
+    return this.hazards.some(({ min, max }) => {
+      if (max[1] < py || min[1] > py + PLAYER.height) return false;
+      for (let ahead = 0; ahead <= Math.min(HAZARD_REACTION, length); ahead += 0.1) {
+        const [hx, hz] = [px + ux * ahead, pz + uz * ahead];
+        if (hx > min[0] - PLAYER.radius && hx < max[0] + PLAYER.radius && hz > min[2] - PLAYER.radius && hz < max[2] + PLAYER.radius) return true;
+      }
+      return false;
+    });
+  }
+
+  // Misure
+
+  private measure({ from, to, technique, before, ticks }: Step): EdgeReport {
+    const { tick } = before;
+    const [a, b] = [this.centerOf(from, tick), this.centerOf(to, tick)];
+    const gap = rectGap(a, from.half, b, to.half);
+    const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
+    const length = Math.hypot(dx, dz) || 1;
+    let successes = 0;
+    for (let trial = 0; trial < this.trials; trial++) {
+      this.sim.restore(before);
+      const error: Error = { takeoff: this.between(-0.5, 0.5), drift: this.between(-0.12, 0.12), push: this.between(0.75, 1), wait: from.moving || to.moving ? Math.round(this.between(-9, 9)) : 0 };
+      if (this.goTo(from, to, technique, error)) successes++;
+    }
+    this.sim.restore(before);
+    const start = this.sim.feet;
+    const crosses = this.hazards.some(({ min, max }) => segmentHitsBox([start[0], start[2]], [b[0], b[2]], min, max));
+    return {
+      from: from.id, to: to.id,
+      mechanic: from.moving || to.moving ? 'mover' : crosses ? 'hazard' : technique.mode,
+      gap: round(gap), rise: round(b[1] - a[1]), heading: [round(dx / length), round(dz / length)],
+      success_rate: successes / this.trials, start_tick: tick, ticks, start,
+    };
+  }
+
+  private checkCollectibles(visits: Map<string, Visit>, onPath: Set<string>): PlaytestReport['collectibles'] {
+    return this.level.rules.collectible_ids.map((id) => {
+      if (onPath.has(id)) return { id, reachable: true, on_path: true };
+      const { position } = this.level.scene.entities.find((entity) => entity.id === id)!.transform;
+      const nearby = [...visits.values()]
+        .map((visit) => ({ visit, distance: rectGap(position, [0, 0], this.centerOf(visit.surface, visit.state.tick), visit.surface.half) }))
+        .filter(({ distance }) => distance <= 4)
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 4);
+      return { id, reachable: nearby.some(({ visit }) => this.canCollect(id, position, visit)), on_path: false };
+    });
+  }
+
+  private canCollect(id: string, [x, , z]: Vec3, { surface, state }: Visit): boolean {
+    for (const jumpAt of [0.3, 0.9, 1.8, 3, -1]) {
+      this.sim.restore(state);
+      for (let tick = 0; tick < MAX_ATTEMPT_TICKS / 2; tick++) {
+        const { sim } = this;
+        const [px, , pz] = sim.feet;
+        const jump = sim.state.grounded && (this.hazardAhead([x, z]) || Math.hypot(x - px, z - pz) <= jumpAt || this.edgeDistance(surface, [x, z]) < 0.2);
+        sim.step(this.steer([x, z], jump, PERFECT, sim.state.grounded));
+        if (sim.state.collected.includes(id)) return true;
+        if (sim.state.deaths > state.deaths || sim.state.status === 'completed') break;
+      }
+    }
+    return false;
+  }
+
+  // Superfici
+
+  private describe(entity: Entity, moving: boolean): Surface {
+    const { position, scale } = entity.transform;
+    const center: Vec3 = [position[0], position[1] + scale[1] / 2, position[2]];
+    const half: Point = [scale[0] / 2, scale[2] / 2];
+    const steps = (size: number) => {
+      const reach = Math.max(0, size - EDGE_INSET);
+      return reach === 0 ? [0] : [-1, -0.5, 0, 0.5, 1].map((part) => part * reach);
+    };
+    const landing = steps(half[0]).flatMap((x) => steps(half[1]).map((z): Point => [x, z])).filter(([x, z]) =>
+      !this.hazards.some(({ min, max }) =>
+        max[1] > center[1] && min[1] < center[1] + PLAYER.height &&
+        center[0] + x > min[0] - HAZARD_CLEARANCE && center[0] + x < max[0] + HAZARD_CLEARANCE &&
+        center[2] + z > min[2] - HAZARD_CLEARANCE && center[2] + z < max[2] + HAZARD_CLEARANCE));
+    return { id: entity.id, center, half, landing, moving };
+  }
+
+  private centerOf({ id, center }: Surface, tick: number): Vec3 {
+    const shift = this.sim.moverOffset(id, tick);
+    return shift ? [center[0] + shift[0], center[1] + shift[1], center[2] + shift[2]] : center;
+  }
+
+  private between(low: number, high: number): number {
+    this.random = (Math.imul(this.random, 1664525) + 1013904223) >>> 0;
+    return low + ((high - low) * this.random) / 2 ** 32;
+  }
+}
+
+const round = (value: number): number => Math.round(value * 1000) / 1000 + 0;
+
+/** Per ora si cammina solo su blocchi non ruotati. */
+const isWalkable = ({ mesh, transform: { rotation: [x, y, z] } }: Entity): boolean => mesh.primitive === 'cube' && x === 0 && y === 0 && z === 0;
+
+function rectGap(a: Vec3, halfA: Point, b: Vec3, halfB: Point): number {
+  const dx = Math.max(0, Math.abs(a[0] - b[0]) - halfA[0] - halfB[0]);
+  const dz = Math.max(0, Math.abs(a[2] - b[2]) - halfA[1] - halfB[1]);
+  return Math.hypot(dx, dz);
+}
+
+function segmentHitsBox(from: Point, to: Point, min: Vec3, max: Vec3): boolean {
+  for (let step = 0; step <= 40; step++) {
+    const [x, z] = [from[0] + ((to[0] - from[0]) * step) / 40, from[1] + ((to[1] - from[1]) * step) / 40];
+    if (x > min[0] && x < max[0] && z > min[2] && z < max[2]) return true;
+  }
+  return false;
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Tetti al tramonto</title>
+<meta name="claude:search" content="Platform game 3D nel browser: si salta da un tetto all'altro di una città al tramonto, si raccolgono monete e si raggiunge la lanterna. Si gioca da telefono o con la tastiera e si confrontano tre versioni dello stesso livello, migliorate in automatico. Un giocatore simulato può mostrare il percorso.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3b1530;--paper:#fff3e2;--sun:#ffb347;--accent:#d9365e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:linear-gradient(#7a4a8c,#f08a6c 55%,#ffd29a);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:800 16px/1 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Il livello di gioco"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+#stats{display:flex;gap:5px;flex-wrap:wrap;margin-right:86px}
+#stats span{background:#3b1530cc;color:#fff;border-radius:999px;padding:7px 10px;font-size:14px;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+#menu{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));pointer-events:auto}
+#stick,#jump{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
+#stick{left:calc(22px + env(safe-area-inset-left));width:132px;height:132px;border-radius:50%;background:#fff3e255;border:3px solid #fff3e2aa}
+#stick i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:var(--paper)}
+#jump{right:calc(24px + env(safe-area-inset-right));width:104px;height:104px;border-radius:50%;background:var(--accent);color:#fff;font-size:19px;padding:0}
+#jump:active{transform:scale(.94)}
+#ghost{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--accent);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){#stick,#jump{display:none}}
+</style>
+<div id="hud" hidden>
+  <div id="stats"><span id="time">0,0 s</span><span id="coins">0/0 monete</span><span id="falls">0 cadute</span></div>
+  <button id="menu">Menu</button>
+  <div id="ghost" hidden>Gioca il giocatore simulato</div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <button id="jump">Salta</button>
+</div>
+
+<style>
+#panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:linear-gradient(#3b153000,#3b153088);touch-action:pan-y}
+#card{width:min(100%,560px);background:var(--paper);border-radius:26px;padding:clamp(20px,5vw,32px)}
+#card h1{font-size:clamp(34px,9vw,50px)}
+#card p{margin:10px 0 0;max-width:46ch}
+#versions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 14px}
+#versions button{border-radius:16px;min-height:76px;padding:8px 4px;background:#f6dcc0;line-height:1.15}
+#versions button[aria-pressed=true]{background:var(--accent)}
+#versions b{display:block;font:800 26px/1 Grandstander,Nunito,sans-serif;margin-top:5px}
+#aspects{display:grid;gap:7px;margin:0 0 20px;padding:0;list-style:none}
+#aspects li{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.6em;gap:10px;align-items:center}
+#aspects .bar{height:12px;border-radius:9px;background:#f6dcc0;overflow:hidden}
+#aspects .bar i{display:block;height:100%;border-radius:9px;background:var(--sun);transition:width .4s}
+#aspects em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#go{display:flex;gap:10px;flex-wrap:wrap}
+#play{background:var(--accent);color:#fff;flex:1 1 150px;min-height:54px;font-size:19px}
+#watch,#sound{background:#f6dcc0;min-height:54px}
+#watch{flex:1 1 180px}
+#sound[aria-pressed=true]{background:var(--sun)}
+#hint{font-size:14px}
+</style>
+<main id="panel">
+  <section id="card">
+    <h1 id="title">Tetti al tramonto</h1>
+    <p id="lead">Salta da un tetto all'altro e raggiungi la lanterna. Stesso concept, tre momenti del miglioramento automatico: provali e senti la differenza.</p>
+    <div id="versions" role="group" aria-label="Versione del livello"></div>
+    <ul id="aspects" aria-label="Voti misurati, da 0 a 100"></ul>
+    <div id="go"><button id="play" disabled>Carico…</button><button id="watch" disabled>Guarda il simulato</button><button id="sound" aria-pressed="false">Suono</button></div>
+    <p id="hint">Telefono: leva a sinistra, salto a destra, trascina per girare la vista. Computer: frecce o WASD, spazio, mouse.</p>
+  </section>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

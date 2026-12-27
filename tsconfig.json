@@ -3,8 +3,12 @@
     "target": "es2023",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "lib": ["es2023"],
-    "types": ["node"],
+    "lib": [
+      "es2023"
+    ],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -15,5 +19,13 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["engine-core/**/*.ts", "tools/**/*.ts", "benchmarks/**/*.ts"]
+  "include": [
+    "engine-core/**/*.ts",
+    "agent-runtime/**/*.ts",
+    "tools/**/*.ts",
+    "benchmarks/**/*.ts"
+  ],
+  "exclude": [
+    "engine-core/web/app"
+  ]
 }

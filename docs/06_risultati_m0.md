@@ -1,14 +1,14 @@
 # Risultati della milestone M0
 
 **Data:** 2026-12-27
-**Stato:** sviluppo completato. Mancano due verifiche che richiedono Windows.
+**Stato:** completata, tranne la misura della VRAM sulla workstation.
 
 ## 1. Criteri di uscita
 
 | Criterio | Esito | Prova |
 |---|---|---|
 | Verificatore corretto sul 100% delle dieci scene di verifica, senza falsi allarmi | **raggiunto**, con la riserva del §3 | 140 casi su 140 |
-| Hash identici su Windows e Linux | **da confermare su Windows** | su Linux coincidono TypeScript e un'implementazione indipendente in Python; su Windows lo dirà il primo push, con `.github/workflows/ci.yml` |
+| Hash identici su Windows e Linux | **raggiunto** | test superati su entrambi i sistemi con GitHub Actions; coincide anche un'implementazione indipendente in Python |
 | Stesso delta sulla stessa base, stesso hash | **raggiunto** | test automatici |
 | Base della VRAM registrata | **da fare sulla workstation** | strumento pronto, comando al §5 |
 

@@ -1,7 +1,7 @@
 # Roadmap di implementazione
 # DreamForge Engine
 
-**Versione:** 2.0 (sostituisce la 1.0 del 2026-06-03)
+**Versione:** 2.1 (orientata a un livello giocabile)
 **Data:** 2026-12-27
 
 Le durate sono stime indicative per una persona, ricavate in parte dalla versione 1.0 e non ancora verificate. Alla fine di ogni milestone vanno corrette con i tempi reali.
@@ -13,17 +13,17 @@ Le durate sono stime indicative per una persona, ricavate in parte dalla version
 | Milestone | Risultato | Durata stimata | Tipo |
 |---|---|---:|---|
 | **M0** | Contratti e verificatore geometrico | 2-3 settimane | necessaria |
-| **M1** | Engine web e ciclo completo con agenti simulati | 2-3 settimane | necessaria |
-| **M2** | Primo agente reale su modello locale | 2-4 settimane | necessaria |
-| **M3** | Squadra autonoma: 8 ore senza interventi | 4-6 settimane | necessaria, **MVP** |
-| **M4** | Ciclo dream: lezioni, skill, controlli, prompt | 4-6 settimane | necessaria |
+| **M1** | Livello giocabile e ciclo completo, con agenti simulati | 3-5 settimane | necessaria |
+| **M2** | Primo agente reale su modello locale, che progetta livelli | 2-4 settimane | necessaria |
+| **M3** | Studio autonomo: da una frase a un livello giocabile, in 8 ore senza interventi | 5-8 settimane | necessaria, **MVP** |
+| **M4** | Ciclo dream: lo studio migliora da un livello all'altro | 4-6 settimane | necessaria |
 | **M5** | Adapter LoRA | da stimare dopo M4 | opzionale |
 | **M6** | Engine nativo in Rust | 6-10 settimane | opzionale |
 | **M7** | MCP e A2A | da stimare dopo M4 | opzionale |
 
-Fino all'MVP servono 10-16 settimane. Con il ciclo dream, 14-22.
+Fino all'MVP servono 12-20 settimane. Con il ciclo dream, 16-26. La versione 2.0 ne stimava 10-16 e 14-22 per arrivare a scene statiche.
 
-**Perché l'MVP è M3.** L'idea del progetto è l'autonomia. Un ciclo che corregge scene sotto gli occhi di una persona dimostra solo la fattibilità tecnica.
+**Perché l'MVP è M3.** L'idea del progetto è uno studio che lavora da solo. Un livello progettato sotto gli occhi di una persona dimostra solo la fattibilità tecnica.
 
 **Che cosa si può fare senza la workstation.** M0 e M1 si sviluppano su qualsiasi computer, perché non serve un modello AI. Le misure di VRAM e tutto ciò che riguarda M2 e successive richiedono la macchina Windows con la GPU.
 
@@ -31,7 +31,7 @@ Fino all'MVP servono 10-16 settimane. Con il ciclo dream, 14-22.
 
 ## 2. M0: contratti e verificatore
 
-**Stato al 2026-12-27:** sviluppo completato, mancano le verifiche su Windows. Dettagli in `06_risultati_m0.md`.
+**Stato al 2026-12-27:** completata, tranne la misura della VRAM a riposo sulla workstation. Dettagli in `06_risultati_m0.md`.
 
 **Obiettivo:** poter dire con certezza, senza AI e senza rendering, se una scena è corretta.
 
@@ -72,24 +72,36 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 ---
 
-## 3. M1: engine web con agenti simulati
+## 3. M1: livello giocabile e ciclo completo, con agenti simulati
 
-**Obiettivo:** far girare l'intero ciclo con risposte programmate al posto del modello, per separare i problemi del sistema da quelli dell'AI.
+**Obiettivo:** avere un gioco vero e un ciclo che lo migliora, usando regole programmate al posto del modello. Così i problemi del sistema restano separati da quelli dell'AI.
 
-**Attività**
+### M1a: livello giocabile
 
-1. Renderer Three.js headless con le passate `rgb`, `depth`, `entity_id`.
-2. Tre viste per snapshot, due generate dall'engine.
-3. Controllo `visibility` e skill `resolve_penetration`.
-4. Database SQLite e registro degli eventi.
-5. Profilo `mock`: un Architect che sbaglia in modo programmato e poi corregge, un Critic che approva o rifiuta a comando.
-6. Regole `R1`-`R7`, gestione dei ruoli che non rispondono e regole `K1`-`K8`, ognuna coperta da un test.
-7. Ripetizione di un'esecuzione a partire dal registro.
+**Stato al 2026-12-27:** completata. Dettagli in `07_risultati_m1a.md`.
+
+1. Contratti `GameConcept` e `Level`.
+2. Simulazione a passo fisso, uguale nel browser e nei test.
+3. Giocatore simulato: prova di completabilità e misura della difficoltà.
+4. Scheda di valutazione e miglioramento a scatto unico.
+5. Progettista senza AI, che farà da termine di paragone.
+6. Pagina giocabile da telefono e computer.
+
+### M1b: ciclo completo
+
+1. Kernel con regole `R`, `K` e `Q`, ognuna coperta da un test.
+2. Database SQLite, registro degli eventi, ripresa e ripetizione.
+3. Snapshot con le passate `rgb`, `depth`, `entity_id` e tre viste.
+4. Critic simulato, che approva o rifiuta a comando.
+5. Il progettista consegna delta, e non livelli interi, come farà l'agente vero.
+6. Controllo `visibility` e skill `resolve_penetration`.
+7. Partenze multiple: più cicli da semi diversi, si tiene il migliore.
+8. Raccolta delle partite di persone, solo in locale: tempo, cadute, punto di abbandono.
 
 **Criteri di uscita**
 
 - tutte le regole esercitate almeno una volta dai test;
-- 200 compiti simulati consecutivi senza crash;
+- 200 proposte consecutive senza crash;
 - ripetizione del registro con stato finale identico;
 - interruzione forzata a metà e ripresa senza perdita di dati;
 - renderer entro 0,8 GB di VRAM sulla workstation.
@@ -98,7 +110,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 ## 4. M2: primo agente reale
 
-**Obiettivo:** un solo agente, con il verificatore, che costruisce e corregge scene. È il termine di paragone per tutto ciò che segue.
+**Obiettivo:** un solo agente, con verificatore e giocatore simulato, che progetta e corregge livelli. È il termine di paragone per la squadra.
 
 **Attività**
 
@@ -113,6 +125,8 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 - picco VRAM entro 10,5 GB;
 - almeno 80% dei delta applicabili al primo tentativo;
+- confronto con il progettista senza AI, a parità di tentativi: l'agente deve ottenere voti migliori, altrimenti si rivedono prompt e modello;
+- voti confrontati con il parere di almeno cinque persone che hanno giocato;
 - prestazioni del singolo agente registrate, con la loro variabilità;
 - decisione documentata sul modello e sulle viste;
 - decisione documentata sul Critic: se il suo accordo con le etichette non supera quello di chi risponde sempre "approvato", diventa consultivo.
@@ -121,22 +135,26 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 ## 5. M3: squadra autonoma (MVP)
 
-**Obiettivo:** dare una missione la sera e trovare al mattino un risultato verificato e spiegato.
+**Obiettivo:** scrivere una frase la sera e trovare al mattino un livello giocabile, verificato e spiegato.
 
 **Attività**
 
 1. Mandato, coda di mandati e report.
-2. Ruoli Director, Architect e Critic con viste e permessi distinti.
-3. Kernel completo: budget, compiti parcheggiati, cambio di strategia, arresto ordinato.
-4. Decisioni strategiche con alternative registrate.
-5. Controllo `stability` con simulazione Rapier.
-6. Processi e account separati.
-7. Prove di guasto: modello che non risponde, disco pieno, uscita non valida, memoria insufficiente.
-8. Confronto tra squadra e singolo agente sulla lista fissa, a parità di budget.
+2. Studio del concept: almeno tre interpretazioni, una scelta motivata, un `GameConcept`.
+3. Ruoli Director, Architect e Critic con viste e permessi distinti. L'Architect lavora per discipline: livello, meccaniche, aspetto, suono.
+4. Aspetto e suono come parti del contratto, con almeno un controllo misurabile ciascuno, per esempio il contrasto tra piattaforme e sfondo.
+5. Kernel completo: budget, compiti parcheggiati, cambio di strategia, arresto ordinato.
+6. Decisioni strategiche con alternative registrate.
+7. Controllo `stability` con simulazione Rapier.
+8. Processi e account separati.
+9. Prove di guasto: modello che non risponde, disco pieno, uscita non valida, memoria insufficiente.
+10. Confronto tra squadra e singolo agente sulla lista fissa, a parità di budget.
 
 **Criteri di uscita: definizione dell'MVP**
 
-- da una missione di una frase il sistema definisce da solo compiti e criteri;
+- da una frase il sistema ricava da solo concept, compiti e criteri;
+- ogni livello consegnato si può finire, con la registrazione che lo dimostra;
+- ogni versione accettata è migliore della precedente, con voto finale rimisurato;
 - 8 ore di esecuzione continua, anche con più mandati in coda, zero interventi, zero crash;
 - almeno 70% dei compiti della lista fissa accettati senza riserva;
 - al massimo 5 accettazioni sbagliate su 100 riviste a campione;
@@ -149,7 +167,7 @@ Se la squadra non batte il singolo agente, si tiene la configurazione più sempl
 
 ## 6. M4: ciclo dream
 
-**Obiettivo:** il sistema migliora da un'esecuzione all'altra, in modo misurabile.
+**Obiettivo:** a parità di tentativi, lo studio progetta livelli migliori rispetto all'esecuzione precedente.
 
 **Attività**
 
@@ -208,18 +226,21 @@ Ognuna parte solo se la sua condizione è soddisfatta.
 | Il sistema impara a ingannare i controlli | `validation` sale, `holdout` no | scarto, nuovi casi dal Challenger |
 | La VRAM non basta | crescita della memoria condivisa | contesto ridotto, profilo leggero |
 | Chromium instabile su esecuzioni lunghe | crash in M1 o M3 | riavvio periodico del renderer, poi M6 |
+| I voti salgono ma il livello annoia | partite di prova in M2 | correggere gli aspetti misurati, dare più peso al Critic |
+| Il ciclo si ferma presto | molti `Q3` e `Q4` di fila | partenze multiple, modifiche più ampie |
 | Il progetto si allarga | lavoro su M5, M6 o M7 prima di M3 | rileggere §9 |
 
 ---
 
 ## 9. Ordine delle priorità
 
-1. Verificatore prima del critic visivo.
-2. Agente simulato prima del modello vero.
-3. Un agente prima della squadra.
-4. Autonomia prima dell'apprendimento.
-5. Lezioni e prompt prima del training.
-6. Misure prima di qualsiasi riscrittura.
+1. Un livello piccolo e giocabile prima di uno grande.
+2. Verificatore e giocatore simulato prima del critic visivo.
+3. Agente simulato prima del modello vero.
+4. Un agente prima della squadra.
+5. Autonomia prima dell'apprendimento.
+6. Lezioni e prompt prima del training.
+7. Misure prima di qualsiasi riscrittura.
 
 ---
 

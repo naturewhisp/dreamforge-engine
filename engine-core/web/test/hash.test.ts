@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { quantize, stateHash } from '../src/canonical.ts';
+import { stateHash } from '../src/canonical.ts';
+import { quantize } from '../src/numbers.ts';
 import { entity, floatingChair } from './helpers.ts';
 
 const docs = readFileSync(new URL('../../../docs/04_contratti_dati.md', import.meta.url), 'utf8');

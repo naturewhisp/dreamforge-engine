@@ -1,10 +1,10 @@
 # DreamForge Engine
 
-Un motore 3D guidato da una squadra di agenti AI autonomi. Assegni una missione e dei limiti; gli agenti decidono da soli che cosa costruire, verificano il risultato, correggono gli errori e imparano tra un'esecuzione e l'altra. Tutto in locale, su una workstation Windows con 12 GB di VRAM.
+Uno studio di agenti AI che progetta livelli 3D giocabili. Scrivi una frase; gli agenti studiano il concept, costruiscono il livello, dimostrano che si può finire e lo migliorano un passo alla volta. Tutto in locale, su una workstation Windows con 12 GB di VRAM.
 
 > Gli agenti decidono tutto ciò che è decidibile. Il motore stabilisce ciò che è vero.
 
-**Stato:** completato lo sviluppo di M0, cioè contratti dati e verificatore geometrico. Mancano due verifiche su Windows ([dettagli](docs/06_risultati_m0.md)). Non ci sono ancora rendering né agenti: arrivano con M1 e M2.
+**Stato:** il primo livello è giocabile. Per ora lo progetta un programma senza AI, che farà da termine di paragone; il primo agente vero arriva con M2 ([a che punto siamo](docs/07_risultati_m1a.md)).
 
 ## Provarlo
 
@@ -16,7 +16,20 @@ npm test
 npm run dreamforge -- verify examples/floating_chair.scene.json
 ```
 
-L'ultimo comando esamina una sedia sospesa a 35 cm da terra e la respinge. Per correggerla e controllare di nuovo:
+Per giocare, costruisci la pagina e aprila con un piccolo server locale:
+
+```text
+npm run build:game
+npx serve dist/rooftops
+```
+
+Per far progettare un livello nuovo (circa 6 minuti):
+
+```text
+npm run design -- --concept examples/games/rooftops/concept.json --out runs/prova --seed 7
+```
+
+Il comando `verify` esamina una sedia sospesa a 35 cm da terra e la respinge. Per correggerla e controllare di nuovo:
 
 ```text
 npm run dreamforge -- apply examples/floating_chair.scene.json examples/lower_chair.delta.json --out fixed.json

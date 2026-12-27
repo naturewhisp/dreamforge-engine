@@ -1,4 +1,5 @@
-import { canonicalQuaternion, quantize, stateHash } from './canonical.ts';
+import { stateHash } from './canonical.ts';
+import { canonicalQuaternion, quantize } from './numbers.ts';
 import { rotateWorld } from './rotation.ts';
 import { checkScene } from './scene.ts';
 import { validateContract, type ContractError } from './schema.ts';

@@ -1,7 +1,7 @@
 # Specifica tecnica
 # DreamForge Engine: motore grafico guidato da agenti autonomi
 
-**Versione:** 2.0 (sostituisce la 1.0 del 2026-06-03)
+**Versione:** 2.1 (il risultato è un livello giocabile, non più una scena statica)
 **Data:** 2026-12-27
 **Ambiente vincolante:** Windows, singola workstation, GPU con 12 GB di VRAM, 64 GB di RAM, SSD NVMe
 
@@ -11,34 +11,39 @@ Le sigle `[F1]`, `[F2]`... rimandano a `05_ricerca_e_fonti.md`. I numeri indicat
 
 ## 1. Che cosa costruiamo
 
-DreamForge è un sistema in cui più agenti AI cooperano per costruire e correggere scene 3D **prendendo da soli tutte le decisioni**. La persona assegna una missione e dei limiti, poi osserva. Non approva i singoli passi e non viene interpellata durante l'esecuzione.
+DreamForge è uno **studio di sviluppo formato da agenti AI**. Da una frase studia un concept, progetta un livello 3D, lo verifica, lo prova e lo migliora, **prendendo da solo tutte le decisioni**. La persona assegna una missione e dei limiti, poi gioca il risultato. Non approva i singoli passi e non viene interpellata durante l'esecuzione.
 
-Il sistema ha tre parti:
+Il risultato è un **livello giocabile nel browser**: ci si muove, si salta, si evitano pericoli, si raggiunge un traguardo.
 
-1. **un motore deterministico**, che applica modifiche, misura la scena e la renderizza;
-2. **una squadra di agenti**, che decide che cosa fare, propone modifiche e giudica gli aspetti visivi;
-3. **un ciclo "dream"**, che a esecuzione ferma studia gli errori e migliora il modo di lavorare degli agenti.
+Il sistema ha quattro parti:
+
+1. **un motore deterministico**, che applica modifiche, simula il gioco, misura e disegna;
+2. **un giocatore simulato**, che dimostra che il livello si può finire e misura quanto è difficile;
+3. **una squadra di agenti**, che cura ogni aspetto del design;
+4. **un ciclo "dream"**, che a esecuzione ferma migliora il modo di lavorare degli agenti.
 
 ### 1.1 Il principio centrale
 
 > Gli agenti decidono tutto ciò che è decidibile. Il motore stabilisce ciò che è vero.
 
-Autonomia non significa assenza di regole: ogni agente svolge da solo il proprio compito, nel proprio ruolo e con i propri vincoli. E regge solo se chi decide non può ingannare se stesso. Un agente può scegliere dove mettere una sedia, quando rinunciare a un'idea o quale strategia provare. Non può dichiarare che la sedia poggia a terra: quello lo misura il motore.
+Autonomia non significa assenza di regole: ogni agente svolge da solo il proprio compito, nel proprio ruolo e con i propri vincoli. E regge solo se chi decide non può ingannare se stesso. Un agente può scegliere dove mettere una sedia, quando rinunciare a un'idea o quale strategia provare. Non può dichiarare che la sedia poggia a terra, o che un salto è fattibile: quello lo misura il motore.
 
 ### 1.2 Dove sta il valore
 
-Strumenti con cui un agente può pilotare una scena 3D ormai esistono, incluso un server MCP ufficiale per Blender [F21]. Un altro renderer comandabile da un LLM non sarebbe una novità. I tratti distintivi di DreamForge sono tre:
+Strumenti con cui un agente può pilotare una scena 3D ormai esistono, incluso un server MCP ufficiale per Blender [F21]. Un altro renderer comandabile da un LLM non sarebbe una novità. I tratti distintivi di DreamForge sono quattro:
 
-- autonomia completa per ore, senza approvazioni;
+- da una frase a un livello giocabile, senza approvazioni;
+- **miglioramento progressivo in ogni aspetto**, con la prova che ogni versione è migliore della precedente (§4.8);
 - ogni decisione verificata, motivata e rigiocabile;
-- miglioramento misurato tra un'esecuzione e l'altra, tutto in locale su 12 GB.
+- tutto in locale su 12 GB.
 
-Quando una scelta tecnica non serve a uno di questi tre punti, va rimandata.
+Quando una scelta tecnica non serve a uno di questi punti, va rimandata.
 
 ### 1.3 Fuori perimetro
 
-- Editor visuale, asset fotorealistici, plugin marketplace.
-- Modifica autonoma del codice sorgente del motore. In questa versione gli agenti agiscono su scene, strategie, memoria, skill e prompt.
+- Un gioco completo, con storia, personaggi, più livelli collegati e salvataggi. Il traguardo è un solo livello ben fatto.
+- Editor visuale, asset fotorealistici, plugin marketplace, multigiocatore.
+- Modifica autonoma del codice sorgente del motore. In questa versione gli agenti agiscono su concept, livelli, strategie, memoria, skill e prompt. Le meccaniche nuove le aggiunge chi sviluppa il motore; gli agenti scelgono quali usare e come combinarle.
 - Servizi cloud obbligatori.
 
 ---
@@ -156,8 +161,8 @@ Un ruolo è formato da quattro elementi: un prompt, una vista della lavagna, uno
 
 | Ruolo | Decide | Vede | Produce |
 |---|---|---|---|
-| **Director** | obiettivi, priorità, criteri di accettazione, quando abbandonare | mandato, riepilogo dei compiti, budget residuo | compiti, decisioni strategiche |
-| **Architect** | come realizzare un compito | un compito, la parte di scena rilevante, ultimo rapporto, lezioni pertinenti | `SceneDelta` |
+| **Director** | concept, priorità tra gli aspetti, quando abbandonare | mandato, riepilogo dei compiti, budget residuo | compiti, decisioni strategiche |
+| **Architect** | come realizzare un compito, in una disciplina alla volta (§4.2) | un compito, la parte di scena rilevante, ultimo rapporto, lezioni pertinenti | `SceneDelta` |
 | **Critic** | se il risultato visivo soddisfa il compito | immagini, criteri, **non** l'intento dichiarato dall'Architect | `CritiqueReport` |
 | **Dreamer** | che cosa imparare e che cosa proporre | storico, a esecuzione ferma | lezioni, skill, prompt candidati |
 | **Challenger** | come mettere in difficoltà il verificatore | regole pubbliche del verificatore | scene errate che passano i controlli |
@@ -166,7 +171,21 @@ Director, Architect e Critic lavorano durante l'esecuzione. Dreamer e Challenger
 
 Il Planner della versione 1.0 è assorbito dal Director: un ruolo in più aggiungeva un passaggio senza aggiungere informazione. L'Asset Pipeline è rimandata, perché la v0.1 usa solo primitive.
 
-### 4.2 Quando servono più agenti
+### 4.2 Le discipline del game design
+
+La squadra copre ogni parte del design, una disciplina alla volta. Ogni disciplina è una specializzazione dell'Architect: stesso modello e stesso formato di uscita, ma prompt, vista e aspetti diversi. Ogni aspetto ha un solo responsabile.
+
+| Disciplina | Di che cosa si occupa | Aspetti misurati oggi | Chi giudica ciò che non si misura |
+|---|---|---|---|
+| **Concept** (Director) | idea, pilastri, tono, curva di difficoltà, durata | coerenza degli altri aspetti con il concept | Critic |
+| **Livello** | percorso, spazi, deviazioni | esplorazione, ritmo, leggibilità | Critic |
+| **Meccaniche** | salti, pericoli, piattaforme mobili, difficoltà | difficoltà, varietà | giocatore simulato |
+| **Aspetto** | colori, luci, atmosfera, contrasto | nessuno, per ora | Critic |
+| **Suono** | effetti, musica | nessuno, per ora | nessuno: serve una persona |
+
+**Studiare il concept** è un'attività vera, non un riassunto della frase ricevuta. Il Director scrive almeno tre interpretazioni diverse, scarta quelle che chiedono meccaniche che il motore non ha, ne sceglie una e la traduce in un `GameConcept`: pochi pilastri e obiettivi numerici. Da quel momento ogni proposta si giudica rispetto al concept.
+
+### 4.3 Quando servono più agenti
 
 Più agenti non significa risultati migliori. In uno studio su 180 configurazioni il coordinamento ha aiutato molto nei compiti divisibili in parallelo e peggiorato quelli sequenziali. Gli errori si amplificavano di 17,2 volte con agenti indipendenti e di 4,4 con un coordinamento centrale [F1]. La correzione di una scena è in gran parte sequenziale.
 
@@ -175,17 +194,17 @@ Ne derivano due impegni:
 - **coordinamento centrale** nel kernel, non agenti indipendenti;
 - **confronto obbligatorio** con una variante a un solo agente più verificatore. Un ruolo resta solo se, a parità di token e tempo, migliora le metriche del §10.
 
-### 4.3 Classi di decisione
+### 4.4 Classi di decisione
 
 | Classe | Esempi | Chi propone | Chi chiude |
 |---|---|---|---|
-| **Operativa** | applicare un delta, riprovare, accettare | Architect, Critic | kernel, con le regole del §4.4 |
+| **Operativa** | applicare un delta, riprovare, accettare | Architect, Critic | kernel, con le regole del §4.5 |
 | **Strategica** | interpretare la missione, scegliere o abbandonare un obiettivo | Director | Director, entro mandato e budget |
 | **Evolutiva** | attivare una skill, cambiare un prompt, usare un adapter | Dreamer | kernel, in base ai risultati sulle prove (§7.4) |
 
 Ogni decisione produce un record `Decision` con prove e motivazione. Per quelle strategiche sono obbligatorie anche le alternative scartate.
 
-### 4.4 Regole per i tentativi
+### 4.5 Regole per i tentativi
 
 Il kernel applica la prima regola che corrisponde:
 
@@ -197,7 +216,7 @@ Il kernel applica la prima regola che corrisponde:
 | `R4_accept` | verificatore `pass`, Critic `approve` | accettato |
 | `R5_revise` | nessuna delle precedenti e restano tentativi | nuovo tentativo con i rilievi |
 
-`R1`, `R2`, `R3` e `R5` consumano un tentativo. Il compito si chiude prima di `R5` in due casi, applicando `R6`: il verificatore dà `pass_with_unknowns` e il Critic approva, perché un altro tentativo non toglierebbe il dubbio; oppure il Critic non risponde (§4.5).
+`R1`, `R2`, `R3` e `R5` consumano un tentativo. Il compito si chiude prima di `R5` in due casi, applicando `R6`: il verificatore dà `pass_with_unknowns` e il Critic approva, perché un altro tentativo non toglierebbe il dubbio; oppure il Critic non risponde (§4.6).
 
 Quando i tentativi sono finiti, anche dopo `R1`, `R2` o `R3`, si applica:
 
@@ -217,7 +236,7 @@ Conseguenze volute:
 
 **Critic consultivo.** Se in M2 il Critic risulta poco affidabile, il suo verdetto smette di contare: un `pass` del verificatore basta per `R4_accept`, un `pass_with_unknowns` porta a `R6` e i rilievi si registrano soltanto. È un'impostazione della configurazione, non una scelta degli agenti.
 
-### 4.5 Quando un agente non risponde
+### 4.6 Quando un agente non risponde
 
 Ogni chiamata a un ruolo ha un limite di tempo e al massimo due ripetizioni (*valori iniziali*: 120 secondi, 2). Vale anche per le uscite non valide. Se il ruolo continua a non rispondere:
 
@@ -228,7 +247,7 @@ Ogni chiamata a un ruolo ha un limite di tempo e al massimo due ripetizioni (*va
 | Director | il kernel prosegue con i compiti in coda |
 | Dreamer, Challenger | il ciclo dream si chiude, la configurazione attiva non cambia |
 
-### 4.6 Regole dell'esecuzione
+### 4.7 Regole dell'esecuzione
 
 I sistemi multi-agente falliscono spesso per errori di progettazione, disallineamento tra agenti e verifiche carenti [F2]. Le decisioni del kernel fuori dai tentativi hanno codici propri. Le soglie sono *valori iniziali*.
 
@@ -245,7 +264,36 @@ I sistemi multi-agente falliscono spesso per errori di progettazione, disallinea
 
 Dopo ogni fine il sistema scrive il report e passa al mandato successivo, se c'è. Fa eccezione `K7_stop`, che ferma tutto.
 
-### 4.7 Perché non si vota
+### 4.8 Miglioramento progressivo
+
+È la regola che attraversa tutto il progetto: **una versione nuova sostituisce la precedente solo se è migliore e non perde terreno in nessun aspetto**. Funziona come un cricchetto, che gira in un solo verso.
+
+Ogni versione riceve una scheda con i requisiti (scena corretta, livello che si può finire) e un voto da 0 a 1 per ogni aspetto. Il kernel applica la prima regola che corrisponde:
+
+| Regola | Condizione | Esito |
+|---|---|---|
+| `Q2_blocked` | un requisito non è rispettato | scartata |
+| `Q3_regression` | un aspetto scende sotto il proprio massimo storico, oltre la tolleranza | scartata |
+| `Q1_improved` | il voto complessivo sale oltre il rumore | diventa la versione corrente |
+| `Q4_no_gain` | tutto il resto | scartata |
+
+Il confronto è con il massimo storico e non con l'ultima versione: altrimenti tanti piccoli passi indietro, ognuno tollerabile, sommerebbero una perdita.
+
+La stessa regola si applica a livelli diversi:
+
+| Che cosa migliora | Quando | Come si misura |
+|---|---|---|
+| Un livello | durante l'esecuzione, decine o centinaia di volte | scheda di valutazione |
+| La capacità di progettare livelli | tra un livello e l'altro | voto raggiunto a parità di tentativi |
+| Prompt, skill, controlli | nel ciclo dream | suite `validation` e `holdout` (§7.4) |
+
+**Limiti da tenere presenti**, già osservati nella prima prova con un progettista senza AI:
+
+- il ciclo si blocca su massimi locali: conviene partire da più punti diversi e tenere il migliore;
+- il voto trovato dal ciclo è ottimistico, perché premia anche i colpi di fortuna: quello finale va rimisurato con prove nuove;
+- un voto alto dice che il livello rispetta il concept, non che diverte.
+
+### 4.9 Perché non si vota
 
 I ruoli condividono lo stesso modello, quindi tendono a sbagliare insieme. Gli studi sui gruppi omogenei mostrano errori correlati e conformismo: discutere sposta la decisione senza aggiungere prove indipendenti [F8]. Aggiungiamo quindi **prove diverse** (misure, viste, simulazione) invece di altri pareri.
 
@@ -285,7 +333,20 @@ I calcoli spaziali non spettano al modello. Le prime due skill arrivano subito:
 
 Seguono `align_to_grid`, `fit_inside`, `look_at`, `distribute_along`. Una skill è una funzione deterministica che si espande in operazioni semplici del contratto.
 
-### 5.4 Implementazione web
+### 5.4 Simulazione di gioco e giocatore simulato
+
+Il gioco avanza a passi fissi, 60 al secondo. **Lo stesso codice** gira nel browser, nei test e nel giocatore simulato, quindi ciò che si dimostra in prova vale per chi gioca.
+
+Le regole di un livello sono dati: partenza, traguardo, pericoli, oggetti da raccogliere, piattaforme mobili. Il formato è in `04`, §10.
+
+Il giocatore simulato non usa AI e risponde a due domande:
+
+1. **Il livello si può finire?** Esplora le superfici raggiungibili e produce una registrazione di comandi. Se rigiocata arriva al traguardo, la prova è valida; se manca, il livello è bloccato e il rapporto dice fin dove si arriva.
+2. **Quanto è difficile ogni passaggio?** Lo ripete decine di volte con errori di tempo, mira e spinta, e conta i successi.
+
+Gli errori simulati sono una stima: vanno confrontati con le partite di persone vere prima di fidarsi dei valori assoluti.
+
+### 5.5 Implementazione web
 
 | Componente | Scelta | Motivo |
 |---|---|---|
@@ -296,15 +357,15 @@ Seguono `align_to_grid`, `fit_inside`, `look_at`, `distribute_along`. Una skill 
 
 Usare Rapier fin dall'inizio riduce ciò che andrebbe riscritto in un eventuale motore nativo. Attenzione: il determinismo tra piattaforme richiede il pacchetto `-deterministic`, non quello standard [F16].
 
-### 5.5 Implementazione nativa
+### 5.6 Implementazione nativa
 
 Rust con `wgpu` resta la scelta indicata, ma **non è più una tappa obbligata**. Il ciclo è dominato, con ogni probabilità, dall'inferenza, e un renderer più veloce non lo accorcerebbe. Si procede solo se le misure lo giustificano, con le soglie dell'ADR-003.
 
 La versione 1.0 citava `wgpu-native`: è la libreria con interfaccia C. In un progetto Rust si usa direttamente `wgpu`.
 
-### 5.6 Scripting
+### 5.7 Meccaniche e scripting
 
-Lo scripting di gioco in Lua o WASM è rimosso dal perimetro: nessuna milestone lo usava. Se tornerà necessario, servirà un ADR.
+Le meccaniche sono un insieme chiuso, scritto nel motore: oggi corsa, salto, pericoli, raccolta e piattaforme mobili. Gli agenti le combinano, non ne scrivono di nuove. Lo scripting libero in Lua o WASM resta fuori perimetro: un comportamento arbitrario non si potrebbe verificare. Se servirà, richiederà un ADR.
 
 ---
 
@@ -469,6 +530,9 @@ Per un sistema senza supervisione la sicurezza è un requisito funzionale.
 | Metrica | Come si misura | Obiettivo |
 |---|---|---:|
 | Interventi umani | conteggio durante l'esecuzione | 0 |
+| Livelli che si possono finire | registrazione rigiocata fino al traguardo | 100% di quelli consegnati |
+| Miglioramento | voto finale rimisurato, rispetto alla prima versione | sempre maggiore |
+| Squadra contro progettista senza AI | voto a parità di tentativi | misurato e pubblicato |
 | Durata senza supervisione | esecuzione continua, anche con più mandati in coda | 8 ore |
 | Compiti accettati | senza riserva, sulla lista fissa di compiti | almeno 70% |
 | Accettazioni sbagliate | 100 tentativi accettati, scelti a caso e rivisti da una persona dopo l'esecuzione | al massimo 5 |
@@ -499,5 +563,6 @@ Per il ciclo dream, da M4, la metrica è il miglioramento su `holdout` tra un ci
 | Il Critic è abbastanza affidabile, e con quali viste? | M2 |
 | Più ruoli battono un solo agente? | M3 |
 | Chromium headless usa la GPU in modo stabile sulla workstation? | M1 |
+| I voti misurati corrispondono al divertimento di chi gioca? | M2, con partite vere |
 | Conviene un renderer nativo? | dopo M3, con i dati |
 | Gli agenti potranno un giorno modificare anche il codice dell'engine? | non prima di M4, con un ADR dedicato |

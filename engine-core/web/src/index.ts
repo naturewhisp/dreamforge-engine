@@ -5,3 +5,8 @@ export { applyDelta, type ApplyOptions, type ApplyResult, type DeltaError, type 
 export { checkScene } from './scene.ts';
 export { SCHEMA_NAMES, validateContract, type ContractError, type SchemaName } from './schema.ts';
 export { DISTANCE_TOLERANCE, VERIFIER_VERSION, verify, type Target, type VerifyOptions } from './verifier.ts';
+export { checkLevel } from './game/level.ts';
+export { playtest, type EdgeReport, type PlaytestReport } from './game/playtest.ts';
+export { ASPECTS, evaluateLevel, targetDifficulty, type Aspect, type Scorecard } from './game/scorecard.ts';
+export { GameSimulation, IDLE, PLAYER, TICK_RATE, type GameState, type Input } from './game/simulation.ts';
+export type { GameConcept, Level, LevelRules, Mover } from './game/types.ts';

@@ -5,6 +5,8 @@ export const SCHEMA_NAMES = [
   'class_catalog',
   'critique_report',
   'decision',
+  'game_concept',
+  'level',
   'mandate',
   'scene',
   'scene_delta',
@@ -24,10 +26,9 @@ const directory = new URL('../../../contracts/schemas/', import.meta.url);
 const load = (name: string) => JSON.parse(readFileSync(new URL(`${name}.schema.json`, directory), 'utf8'));
 
 const ajv = new Ajv2020({ allErrors: true, allowUnionTypes: true, discriminator: true });
-ajv.addSchema(load('common'));
-const validators = new Map<SchemaName, ValidateFunction>(
-  SCHEMA_NAMES.map((name) => [name, ajv.compile(load(name))]),
-);
+const schemas = SCHEMA_NAMES.map((name) => [name, load(name)] as const);
+ajv.addSchema([load('common'), ...schemas.map(([, schema]) => schema)]);
+const validators = new Map<SchemaName, ValidateFunction>(schemas.map(([name, schema]) => [name, ajv.getSchema(schema.$id)!]));
 
 /** Controlla forma e tipi. I riferimenti tra oggetti li controlla `checkScene`. */
 export function validateContract(name: SchemaName, value: unknown): ContractError[] {

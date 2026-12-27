@@ -1,4 +1,4 @@
-import { canonicalQuaternion } from './canonical.ts';
+import { canonicalQuaternion } from './numbers.ts';
 import type { Axis, Quaternion, Vec3 } from './types.ts';
 
 /**

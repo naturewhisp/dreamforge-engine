@@ -1,0 +1,18 @@
+{
+  "why": "Un concept senza pilastri non guida nessuna scelta",
+  "expected_path": "/pillars",
+  "instance": {
+    "schema_version": "0.1",
+    "concept_id": "concept_rooftops",
+    "title": "Tetti al tramonto",
+    "pitch": "Attraversa una città sospesa saltando da un tetto all'altro prima che faccia buio.",
+    "pillars": [],
+    "mood": "Caldo, luminoso, sereno",
+    "difficulty": {
+      "start": 0.05,
+      "end": 0.45
+    },
+    "target_time_s": 40,
+    "optional_collectibles": 3
+  }
+}

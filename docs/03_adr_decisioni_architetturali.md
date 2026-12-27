@@ -1,7 +1,7 @@
 # ADR: decisioni architetturali
 # DreamForge Engine
 
-**Versione:** 2.0
+**Versione:** 2.1
 **Data:** 2026-12-27
 
 Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27. Quelli da 009 in poi sono nuovi.
@@ -24,6 +24,9 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 012 | Lavagna e kernel, niente dialogo tra agenti | Accettata |
 | 013 | Un modello, più ruoli, nessun voto | Accettata |
 | 014 | Apprendimento a livelli con suite riservata | Accettata |
+| 015 | Il risultato è un livello giocabile | Accettata |
+| 016 | Miglioramento progressivo a scatto unico | Accettata |
+| 017 | La completabilità si dimostra giocando | Accettata |
 
 ---
 
@@ -237,3 +240,45 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 **Motivi.** L'evoluzione dei prompt può superare l'apprendimento per rinforzo con molte meno prove [F12]. I sistemi che si modificano da soli possono perdere sicurezza anche quando i dati usati sono innocui [F10], quindi serve un controllo che non possano vedere.
 
 **Conseguenze.** Miglioramenti più lenti, ma reversibili e dimostrabili. La suite riservata va rinnovata nel tempo.
+
+---
+
+## ADR-015: il risultato è un livello giocabile
+
+**Stato:** Accettata il 2026-12-27.
+
+**Contesto.** I documenti 2.0 portavano a scene statiche. Lo scripting di gioco, citato in una riga della 1.0, era stato tolto perché nessuna fase lo usava. L'obiettivo del progetto è però realizzare giochi.
+
+**Decisione.** Il traguardo è un livello 3D giocabile nel browser, progettato dalla squadra a partire da una frase. Le regole di gioco sono dati, le meccaniche un insieme chiuso nel motore.
+
+**Alternative.**
+
+- *Scene statiche:* più semplici, ma non dimostrano ciò che interessa.
+- *Gioco completo:* troppi sistemi insieme, molti dei quali non verificabili.
+- *Regole scritte dagli agenti come codice:* massima libertà, ma nessuna garanzia che il livello funzioni.
+
+**Conseguenze.** Servono simulazione, giocatore simulato e nuovi controlli. L'MVP si allunga. Il verificatore di M0 resta la base: un livello è prima di tutto una scena corretta.
+
+---
+
+## ADR-016: miglioramento progressivo a scatto unico
+
+**Stato:** Accettata il 2026-12-27.
+
+**Contesto.** Il miglioramento progressivo deve valere per ogni aspetto. Se si guarda solo il voto totale, un aspetto può peggiorare in silenzio mentre un altro sale.
+
+**Decisione.** Le regole `Q1`-`Q4` della specifica (§4.8), uguali per livelli, skill e prompt. Sono scritte una volta sola, in `agent-runtime/src/ratchet.ts`.
+
+**Conseguenze.** Le versioni non peggiorano mai, e la storia mostra ogni passo. In cambio il ciclo può fermarsi su un massimo locale: si parte quindi da più punti. I voti finali si rimisurano con prove nuove.
+
+---
+
+## ADR-017: la completabilità si dimostra giocando
+
+**Stato:** Accettata il 2026-12-27.
+
+**Decisione.** Un livello è valido solo se esiste una registrazione di comandi che, rigiocata nella stessa simulazione usata dal browser, arriva al traguardo.
+
+**Alternative.** Calcolare salti e distanze con formule è più veloce, ma trascura ostacoli, piattaforme mobili e spinta. Chiedere a un modello non dà garanzie.
+
+**Conseguenze.** La prova è verificabile da chiunque e si può anche guardare. Se il giocatore simulato non trova una strada, il livello è scartato anche quando una persona molto abile ci riuscirebbe: si preferisce un falso allarme a un livello impossibile.

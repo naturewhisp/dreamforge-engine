@@ -1,0 +1,3819 @@
+{
+ "concept_id": "concept_rooftops",
+ "seed": 1,
+ "designer": "mock",
+ "attempts": 320,
+ "stopped": "budget",
+ "accepted": 27,
+ "rejected": {
+  "blocked": 41,
+  "regression": 159,
+  "no_gain": 93
+ },
+ "versions": [
+  {
+   "iteration": 0,
+   "total": 0.335,
+   "aspects": {
+    "difficulty": 0.5,
+    "variety": 0,
+    "pacing": 0.235,
+    "exploration": 0,
+    "readability": 1
+   },
+   "duration_s": 9.416666666666666,
+   "success_rates": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 2,
+   "total": 0.385,
+   "aspects": {
+    "difficulty": 0.5,
+    "variety": 0,
+    "pacing": 0.235,
+    "exploration": 0.333,
+    "readability": 1
+   },
+   "duration_s": 9.416666666666666,
+   "success_rates": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 6,
+   "total": 0.392,
+   "aspects": {
+    "difficulty": 0.521,
+    "variety": 0,
+    "pacing": 0.237,
+    "exploration": 0.333,
+    "readability": 1
+   },
+   "duration_s": 9.466666666666667,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 7,
+   "total": 0.444,
+   "aspects": {
+    "difficulty": 0.521,
+    "variety": 0.208,
+    "pacing": 0.238,
+    "exploration": 0.333,
+    "readability": 1
+   },
+   "duration_s": 9.533333333333333,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 8,
+   "total": 0.52,
+   "aspects": {
+    "difficulty": 0.571,
+    "variety": 0.429,
+    "pacing": 0.277,
+    "exploration": 0.333,
+    "readability": 1
+   },
+   "duration_s": 11.083333333333334,
+   "success_rates": [
+    1,
+    1,
+    1,
+    0.75,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 11,
+   "total": 0.557,
+   "aspects": {
+    "difficulty": 0.589,
+    "variety": 0.554,
+    "pacing": 0.278,
+    "exploration": 0.333,
+    "readability": 1
+   },
+   "duration_s": 11.116666666666667,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.75,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 13,
+   "total": 0.607,
+   "aspects": {
+    "difficulty": 0.589,
+    "variety": 0.554,
+    "pacing": 0.278,
+    "exploration": 0.667,
+    "readability": 1
+   },
+   "duration_s": 11.116666666666667,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.75,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 17,
+   "total": 0.657,
+   "aspects": {
+    "difficulty": 0.589,
+    "variety": 0.554,
+    "pacing": 0.278,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 11.116666666666667,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.75,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 18,
+   "total": 0.698,
+   "aspects": {
+    "difficulty": 0.594,
+    "variety": 0.688,
+    "pacing": 0.321,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 12.85,
+   "success_rates": [
+    1,
+    1,
+    1,
+    0.875,
+    0.75,
+    1,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 22,
+   "total": 0.703,
+   "aspects": {
+    "difficulty": 0.609,
+    "variety": 0.688,
+    "pacing": 0.322,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 12.883333333333333,
+   "success_rates": [
+    1,
+    1,
+    1,
+    0.875,
+    0.75,
+    0.9375,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 3.73,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 25,
+   "total": 0.737,
+   "aspects": {
+    "difficulty": 0.609,
+    "variety": 0.813,
+    "pacing": 0.337,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 13.483333333333333,
+   "success_rates": [
+    1,
+    1,
+    1,
+    0.875,
+    0.75,
+    0.9375,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 3.73,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 26,
+   "total": 0.753,
+   "aspects": {
+    "difficulty": 0.668,
+    "variety": 0.813,
+    "pacing": 0.33,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 13.183333333333334,
+   "success_rates": [
+    1,
+    1,
+    1,
+    0.875,
+    0.75,
+    0.625,
+    1,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 34,
+   "total": 0.758,
+   "aspects": {
+    "difficulty": 0.683,
+    "variety": 0.813,
+    "pacing": 0.33,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 13.2,
+   "success_rates": [
+    1,
+    1,
+    1,
+    0.875,
+    0.875,
+    0.625,
+    0.8125,
+    1
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.17,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 35,
+   "total": 0.784,
+   "aspects": {
+    "difficulty": 0.768,
+    "variety": 0.813,
+    "pacing": 0.333,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 13.3,
+   "success_rates": [
+    1,
+    1,
+    1,
+    0.875,
+    0.875,
+    0.625,
+    0.8125,
+    0.4375
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.17,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 42,
+   "total": 0.816,
+   "aspects": {
+    "difficulty": 0.75,
+    "variety": 0.944,
+    "pacing": 0.367,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 14.683333333333334,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    0.8125,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.5625
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.17,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 44,
+   "total": 0.824,
+   "aspects": {
+    "difficulty": 0.778,
+    "variety": 0.944,
+    "pacing": 0.367,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 14.7,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    0.8125,
+    0.9375,
+    0.8125,
+    0.6875,
+    0.5625
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.17,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 77,
+   "total": 0.837,
+   "aspects": {
+    "difficulty": 0.778,
+    "variety": 1,
+    "pacing": 0.358,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 14.333333333333334,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    0.8125,
+    0.9375,
+    0.8125,
+    0.6875,
+    0.5625
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 92,
+   "total": 0.857,
+   "aspects": {
+    "difficulty": 0.818,
+    "variety": 1,
+    "pacing": 0.408,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 16.333333333333332,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    0.8125,
+    0.9375,
+    0.8125,
+    0.6875,
+    0.625,
+    0.5
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 95,
+   "total": 0.862,
+   "aspects": {
+    "difficulty": 0.81,
+    "variety": 1,
+    "pacing": 0.458,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 18.333333333333332,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    0.8125,
+    0.9375,
+    0.8125,
+    0.6875,
+    0.625,
+    0.75,
+    0.375
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 96,
+   "total": 0.87,
+   "aspects": {
+    "difficulty": 0.822,
+    "variety": 1,
+    "pacing": 0.488,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 19.516666666666666,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    1,
+    0.8125,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.625,
+    0.75,
+    0.6875,
+    0.625
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 122,
+   "total": 0.875,
+   "aspects": {
+    "difficulty": 0.832,
+    "variety": 1,
+    "pacing": 0.502,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 20.083333333333332,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.625,
+    0.75,
+    0.6875,
+    0.625
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 147,
+   "total": 0.882,
+   "aspects": {
+    "difficulty": 0.832,
+    "variety": 1,
+    "pacing": 0.551,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 22.05,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.625,
+    0.75,
+    0.6875,
+    0.625,
+    0.3125
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 156,
+   "total": 0.891,
+   "aspects": {
+    "difficulty": 0.851,
+    "variety": 0.982,
+    "pacing": 0.6,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 24,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.625,
+    0.75,
+    0.6875,
+    0.625,
+    0.3125,
+    0.5
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 170,
+   "total": 0.894,
+   "aspects": {
+    "difficulty": 0.86,
+    "variety": 0.982,
+    "pacing": 0.6,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 23.983333333333334,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.6875,
+    0.75,
+    0.6875,
+    0.625,
+    0.3125,
+    0.5
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.14,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 205,
+   "total": 0.901,
+   "aspects": {
+    "difficulty": 0.887,
+    "variety": 0.982,
+    "pacing": 0.599,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 23.95,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.6875,
+    0.75,
+    0.6875,
+    0.625,
+    0.5,
+    0.5
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.14,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 230,
+   "total": 0.906,
+   "aspects": {
+    "difficulty": 0.87,
+    "variety": 1,
+    "pacing": 0.635,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 25.4,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.6875,
+    0.75,
+    0.6875,
+    0.625,
+    0.6875,
+    0.5,
+    0.3125
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.14,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 6,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 232,
+   "total": 0.909,
+   "aspects": {
+    "difficulty": 0.879,
+    "variety": 1,
+    "pacing": 0.635,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 25.4,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.6875,
+    0.75,
+    0.6875,
+    0.625,
+    0.6875,
+    0.5,
+    0.375
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.14,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 6,
+      "gap": 4.24,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  },
+  {
+   "iteration": 258,
+   "total": 0.913,
+   "aspects": {
+    "difficulty": 0.892,
+    "variety": 1,
+    "pacing": 0.634,
+    "exploration": 1,
+    "readability": 1
+   },
+   "duration_s": 25.35,
+   "success_rates": [
+    1,
+    1,
+    0.9375,
+    0.875,
+    0.875,
+    0.9375,
+    0.8125,
+    0.8125,
+    0.6875,
+    0.75,
+    0.6875,
+    0.625,
+    0.6875,
+    0.5,
+    0.625
+   ],
+   "blueprint": {
+    "seed": 1,
+    "steps": [
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 3.06,
+      "depth": 3.43,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 3,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 2,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 1,
+      "gap": 3.57,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 3.98,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 3.03,
+       "rise": 0.65
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.08,
+      "rise": -0.76,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": -1,
+       "gap": 1.98,
+       "rise": -0.4
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.31,
+      "rise": 0,
+      "width": 2.43,
+      "depth": 5.92,
+      "hazard": false,
+      "travel": 0,
+      "detour": {
+       "side": 1,
+       "gap": 2.59,
+       "rise": -0.05
+      }
+     },
+     {
+      "direction": 0,
+      "gap": 4.14,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 0,
+      "gap": 4.36,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": true,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.58,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 6,
+      "gap": 4.24,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.27,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     },
+     {
+      "direction": 7,
+      "gap": 4.07,
+      "rise": 0,
+      "width": 5,
+      "depth": 5,
+      "hazard": false,
+      "travel": 0,
+      "detour": null
+     }
+    ]
+   }
+  }
+ ]
+}

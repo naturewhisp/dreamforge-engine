@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/game_concept.schema.json",
+  "title": "GameConcept",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "concept_id",
+    "title",
+    "pitch",
+    "pillars",
+    "mood",
+    "difficulty",
+    "target_time_s",
+    "optional_collectibles"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "concept_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "pitch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "pillars": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "mood": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "difficulty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "target_time_s": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 1800
+    },
+    "optional_collectibles": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

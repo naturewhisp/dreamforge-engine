@@ -4,7 +4,7 @@ Regole per chi sviluppa questo repository, persone o agenti di programmazione. G
 
 ## Missione
 
-DreamForge è un motore 3D in cui una squadra di agenti AI prende da sola tutte le decisioni, entro un mandato, su una singola workstation Windows con 12 GB di VRAM, 64 GB di RAM e SSD NVMe.
+DreamForge è uno studio di agenti AI che, da una frase, progetta da solo un livello 3D giocabile e lo migliora un passo alla volta. Lavora entro un mandato, su una singola workstation Windows con 12 GB di VRAM, 64 GB di RAM e SSD NVMe.
 
 Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 
@@ -14,7 +14,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 2. Leggi `docs/04_contratti_dati.md` se tocchi dati scambiati tra moduli.
 3. Controlla `docs/03_adr_decisioni_architetturali.md` prima di cambiare una scelta.
 
-**Milestone corrente: M0**, sviluppo completato. Restano le verifiche su Windows elencate in `docs/06_risultati_m0.md`, poi si passa a M1.
+**Milestone corrente: M1b.** M0 e M1a sono concluse, tranne la misura della VRAM a riposo sulla workstation (`docs/06_risultati_m0.md`).
 
 ## Comandi
 
@@ -23,6 +23,8 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run conformance:random -- <seme> <stanze>`: prova il verificatore su stanze casuali.
 - `npm run conformance:generate`: rigenera il set sintetico.
 - `npm run vram -- --label <nome>`: misura la VRAM su Windows.
+- `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.
+- `npm run build:game`: costruisce la pagina giocabile in `dist/rooftops/`.
 
 Il codice TypeScript gira direttamente con Node, senza compilazione. Identificatori in inglese, commenti e messaggi in italiano.
 
@@ -33,6 +35,8 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - Nessuno stato del sistema attende una persona. Ciò che non si risolve viene parcheggiato.
 - Gli agenti interni non hanno accesso a kernel, verificatore, suite `holdout`, mandato, budget, rete, shell o file fuori dall'area di lavoro.
 - Il verificatore geometrico ha diritto di veto sui difetti nuovi, peggiorati o da risolvere. Il critic visivo non giudica la geometria.
+- Un livello è valido solo se esiste una registrazione che lo completa.
+- Una versione nuova sostituisce la precedente solo secondo le regole `Q1`-`Q4` (specifica, §4.8).
 - Non assumere GPU cloud, cluster, più di 12 GB di VRAM o servizi remoti obbligatori.
 - Non introdurre dipendenze pesanti senza motivazione scritta.
 
@@ -59,6 +63,8 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - Stessa scena, stesso hash, su Windows e Linux.
 - Ogni funzione grafica ha almeno un test o un esempio minimo.
 - Un controllo non applicabile restituisce `not_applicable`, mai `pass`.
+- La simulazione di gioco usa lo stesso codice nel browser, nei test e nel giocatore simulato. Niente moduli di Node né funzioni trigonometriche in `src/game/simulation.ts`.
+- `app/` disegna ciò che la simulazione decide e non contiene regole di gioco.
 
 ## Regole per agent-runtime
 

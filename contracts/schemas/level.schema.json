@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/level.schema.json",
+  "title": "Level",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "level_id",
+    "concept_id",
+    "scene",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "level_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "concept_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "scene": {
+      "$ref": "scene.schema.json"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "player_spawn",
+        "goal_id",
+        "hazard_ids",
+        "collectible_ids",
+        "movers"
+      ],
+      "properties": {
+        "player_spawn": {
+          "$ref": "common.schema.json#/$defs/vec3"
+        },
+        "goal_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "hazard_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "collectible_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "movers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entity_id",
+              "offset",
+              "period_s",
+              "phase"
+            ],
+            "properties": {
+              "entity_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "offset": {
+                "$ref": "common.schema.json#/$defs/vec3"
+              },
+              "period_s": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "phase": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

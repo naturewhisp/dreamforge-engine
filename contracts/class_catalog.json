@@ -22,5 +22,9 @@
   "floor_lamp": { "height_m": [1, 2.2], "footprint_m": [0.1, 0.8], "allowed_support": ["surface"] },
   "ceiling_lamp": { "height_m": [0.1, 1.5], "footprint_m": [0.1, 1.2], "allowed_support": ["attached"] },
   "picture": { "height_m": [0.1, 2], "footprint_m": [0.1, 3], "allowed_support": ["attached"] },
-  "column": { "height_m": [1, 6], "footprint_m": [0.1, 1.5], "allowed_support": ["surface"] }
+  "column": { "height_m": [1, 6], "footprint_m": [0.1, 1.5], "allowed_support": ["surface"] },
+  "platform": { "height_m": [0.1, 4], "footprint_m": [0.5, 40], "allowed_support": ["none", "surface"] },
+  "hazard": { "height_m": [0.05, 1.2], "footprint_m": [0.2, 10], "allowed_support": ["none", "surface"] },
+  "goal": { "height_m": [0.3, 4], "footprint_m": [0.2, 3], "allowed_support": ["surface"] },
+  "collectible": { "height_m": [0.1, 1], "footprint_m": [0.1, 1], "allowed_support": ["none", "surface"] }
 }

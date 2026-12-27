@@ -1,0 +1,152 @@
+import versions from '../../../examples/games/rooftops/versions.json' with { type: 'json' };
+import { GameSimulation, TICK_RATE, type GameState, type Input } from '../src/game/simulation.ts';
+import type { Level } from '../src/game/types.ts';
+import { createControls } from './controls.ts';
+import { Sound } from './sound.ts';
+import { View } from './view.ts';
+
+interface Version { label: string; iteration: number; total: number; aspects: Record<string, number>; duration_s: number; level: Level; tape: [x: number, z: number, jump: number, ticks: number][] }
+const VERSIONS = versions as unknown as Version[];
+const ASPECTS: [string, string][] = [['difficulty', 'Difficoltà'], ['variety', 'Varietà'], ['pacing', 'Ritmo'], ['exploration', 'Deviazioni'], ['readability', 'Leggibilità']];
+
+const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+const number = (value: number, digits = 1) => value.toFixed(digits).replace('.', ',');
+
+function start(saved: { version?: number }): void {
+  const canvas = $<HTMLCanvasElement>('view');
+  let view: View;
+  try {
+    view = new View(canvas);
+  } catch {
+    $('lead').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova ad aprire la pagina in Chrome o Safari aggiornati.';
+    $('play').textContent = 'Non disponibile';
+    return;
+  }
+  const controls = createControls(canvas, $('stick'), $('jump'));
+  const sound = new Sound();
+  let selected = Math.min(saved.version ?? VERSIONS.length - 1, VERSIONS.length - 1);
+  let sim: GameSimulation;
+  let before: GameState;
+  /** Comandi del giocatore simulato, quando gioca lui. */
+  let tape: Input[] | null = null;
+  let mode: 'menu' | 'playing' = 'menu';
+  let lastDrag = -10;
+
+  const load = () => {
+    sim?.dispose();
+    sim = new GameSimulation(VERSIONS[selected]!.level);
+    before = sim.save();
+    view.load(sim.level);
+  };
+
+  const showVersion = () => {
+    const version = VERSIONS[selected]!;
+    $('versions').replaceChildren(...VERSIONS.map(({ label, total }, index) => {
+      const [button, score] = [document.createElement('button'), document.createElement('b')];
+      button.textContent = label;
+      score.textContent = String(Math.round(total * 100));
+      button.append(score);
+      button.setAttribute('aria-pressed', String(index === selected));
+      button.addEventListener('click', () => { selected = index; load(); showVersion(); });
+      return button;
+    }));
+    const rows = $('aspects').children.length > 0 ? [...$('aspects').children] : ASPECTS.map(([, name]) => {
+      const row = document.createElement('li');
+      const [label, bar, value] = [document.createElement('span'), document.createElement('span'), document.createElement('em')];
+      label.textContent = name;
+      bar.className = 'bar';
+      bar.append(document.createElement('i'));
+      row.append(label, bar, value);
+      $('aspects').append(row);
+      return row;
+    });
+    ASPECTS.forEach(([key], index) => {
+      const score = Math.round((version.aspects[key] ?? 0) * 100);
+      rows[index]!.querySelector<HTMLElement>('i')!.style.width = `${score}%`;
+      rows[index]!.querySelector('em')!.textContent = String(score);
+    });
+  };
+
+  const openMenu = (title: string, lead: string) => {
+    mode = 'menu';
+    tape = null;
+    $('title').textContent = title;
+    $('lead').textContent = lead;
+    $('hud').hidden = true;
+    $('panel').hidden = false;
+  };
+
+  const begin = (simulated: boolean) => {
+    load();
+    tape = simulated ? VERSIONS[selected]!.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
+    $('ghost').hidden = !simulated;
+    $('panel').hidden = true;
+    $('hud').hidden = false;
+    (document.activeElement as HTMLElement | null)?.blur();
+    mode = 'playing';
+  };
+
+  const finish = () => {
+    const { tick, deaths, collected } = sim.state;
+    const { collectible_ids } = sim.level.rules;
+    const seconds = number(tick / TICK_RATE);
+    const result = `${collected.length} ${collected.length === 1 ? 'moneta' : 'monete'} su ${collectible_ids.length}, ${deaths} ${deaths === 1 ? 'caduta' : 'cadute'}.`;
+    if (tape) openMenu('Si può fare', `Il giocatore simulato arriva alla lanterna in ${seconds} secondi, senza cadere. Tocca a te.`);
+    else openMenu('Lanterna raggiunta', `${seconds} secondi, ${result} Il giocatore simulato ci mette ${number(VERSIONS[selected]!.duration_s)} secondi.`);
+  };
+
+  const readInput = (): Input => {
+    const { x, y } = controls.move();
+    const [fx, fz] = [Math.cos(view.yaw), Math.sin(view.yaw)];
+    return { x: fx * y - fz * x, z: fz * y + fx * x, jump: controls.jump() };
+  };
+
+  $('play').addEventListener('click', () => begin(false));
+  $('watch').addEventListener('click', () => begin(true));
+  $('menu').addEventListener('click', () => { load(); openMenu('Tetti al tramonto', 'Scegli la versione e riparti.'); });
+  $('sound').addEventListener('click', () => { $('sound').setAttribute('aria-pressed', String(sound.toggle())); });
+
+  load();
+  showVersion();
+  $('play').textContent = 'Gioca';
+  $<HTMLButtonElement>('play').disabled = $<HTMLButtonElement>('watch').disabled = false;
+
+  let [previous, pending] = [performance.now(), 0];
+  const frame = (now: number) => {
+    const dt = Math.min(0.1, (now - previous) / 1000);
+    previous = now;
+    if (mode === 'playing') {
+      pending += dt;
+      while (pending >= 1 / TICK_RATE && mode === 'playing') {
+        pending -= 1 / TICK_RATE;
+        before = sim.save();
+        sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : readInput());
+        for (const event of sim.events) {
+          sound.play(event);
+          if (event === 'land' || event === 'collect' || event === 'death') view.burst(event);
+          if (event === 'complete') finish();
+        }
+      }
+      const { tick, deaths, collected } = sim.state;
+      $('time').textContent = `${number(tick / TICK_RATE)} s`;
+      $('coins').textContent = `${collected.length}/${sim.level.rules.collectible_ids.length} monete`;
+      $('falls').textContent = `${deaths} ${deaths === 1 ? 'caduta' : 'cadute'}`;
+    } else view.yaw += dt * 0.12;
+    const drag = controls.takeDrag();
+    if (mode === 'playing' && (drag.x !== 0 || drag.y !== 0)) {
+      view.turn(drag.x, drag.y);
+      lastDrag = now / 1000;
+    }
+    view.render(sim, mode === 'playing' ? before : sim.state, Math.min(1, pending * TICK_RATE), now / 1000, dt, now / 1000 - lastDrag > 1.2);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+
+  const hot = (globalThis as { claude?: { hot?: { snapshot?: (save: () => unknown) => void } } }).claude?.hot;
+  hot?.snapshot?.(() => ({ version: selected }));
+  Object.assign(globalThis, { dreamforge: { state: () => sim.state, mode: () => mode } });
+}
+
+const hot = (globalThis as { claude?: { hot?: { ready?: (run: (data: unknown) => void) => void; data?: unknown } } }).claude?.hot;
+if (hot?.ready) hot.ready((data) => start((data as { version?: number }) ?? {}));
+else start((hot?.data as { version?: number }) ?? {});

@@ -1,8 +1,8 @@
 # Contratti dati v0.1
 
-**Versione documento:** 2.0
+**Versione documento:** 2.1
 **Data:** 2026-12-27
-**Stato:** v0.1, implementata in M0. Si congela dopo la conferma degli hash su Windows
+**Stato:** v0.1, implementata in M0 e verificata su Windows e Linux
 
 Questo documento definisce i formati che engine e agenti si scambiano. È la base per scrivere i JSON Schema in `contracts/`. Se un esempio qui e uno schema in `contracts/` divergono, vale lo schema e questo documento va corretto.
 
@@ -330,7 +330,7 @@ Lo produce il critic visivo. Riguarda solo ciò che il verificatore non sa misur
 - `severity`: `low` (migliorabile), `medium` (difetto evidente), `high` (il compito non è soddisfatto).
 - Un rilievo geometrico (oggetto sospeso, compenetrato, fuori scala) non è ammesso dallo schema: spetta al verificatore.
 - Ogni rilievo indica una vista. Indica anche le entità, tranne in `intent_match`, dove l'elenco può essere vuoto: un oggetto mancante non ha un ID.
-- Un `reject` senza rilievi validi è un'uscita non valida e segue le regole sui guasti (specifica, §4.5).
+- Un `reject` senza rilievi validi è un'uscita non valida e segue le regole sui guasti (specifica, §4.6).
 - Niente ragionamento libero: `observation` e `suggestion` hanno al massimo 200 caratteri.
 
 ---
@@ -358,7 +358,7 @@ Ogni scelta autonoma lascia un record. È ciò che permette di capire a posterio
 
 - `class`: `operational`, `strategic`, `evolutionary` (specifica, §4).
 - `decided_by`: `kernel` oppure un ruolo.
-- `rule_id`: obbligatorio se decide il kernel, `null` se decide un ruolo. I codici sono nella specifica: `R` per i tentativi (§4.4), `K` per kernel ed esecuzione (§4.6), `P` per le promozioni (§7.4).
+- `rule_id`: obbligatorio se decide il kernel, `null` se decide un ruolo. I codici sono nella specifica: `R` per i tentativi (§4.5), `K` per kernel ed esecuzione (§4.7), `Q` per il miglioramento (§4.8), `P` per le promozioni (§7.4).
 - `alternatives`: opzioni scartate. Obbligatorio e non vuoto per le decisioni strategiche.
 - `rationale`: massimo 280 caratteri, solo motivazione verificabile.
 
@@ -583,7 +583,62 @@ Le transizioni approvate sono una vista, non una tabella: così non possono dive
 
 ---
 
-## 10. Controllo dichiarativo
+## 10. Concept e livello di gioco
+
+Il concept traduce un'idea in pilastri e obiettivi misurabili. `difficulty` indica la quota di tentativi falliti attesa all'inizio e alla fine del livello.
+
+```json
+{
+  "schema_version": "0.1",
+  "concept_id": "concept_rooftops",
+  "title": "Tetti al tramonto",
+  "pitch": "Attraversa una città sospesa saltando da un tetto all'altro prima che faccia buio.",
+  "pillars": [
+    "Salti leggibili",
+    "Ritmo crescente",
+    "Deviazioni che premiano"
+  ],
+  "mood": "Caldo, luminoso, sereno",
+  "difficulty": {
+    "start": 0.05,
+    "end": 0.45
+  },
+  "target_time_s": 40,
+  "optional_collectibles": 3
+}
+```
+
+Un livello è una scena più le regole di gioco, che si riferiscono agli oggetti tramite ID:
+
+```json
+{
+  "player_spawn": [
+    0,
+    0,
+    0
+  ],
+  "goal_id": "goal_01",
+  "hazard_ids": [
+    "spikes_01"
+  ],
+  "collectible_ids": [
+    "coin_01"
+  ],
+  "movers": []
+}
+```
+
+Il documento completo contiene anche `schema_version`, `level_id`, `concept_id` e `scene`; un esempio è in `contracts/examples/level/`.
+
+- `player_spawn` è il punto in cui poggiano i piedi, su una superficie fissa.
+- Un oggetto ha un solo ruolo. Quelli senza ruolo sono solidi su cui camminare.
+- Una piattaforma mobile (`movers`) va e torna lungo `offset` in `period_s` secondi. Nulla può poggiarci sopra, tranne il giocatore.
+- Dopo una caduta si riparte dall'ultima piattaforma fissa raggiunta.
+- In v0.1 il giocatore simulato cammina solo su blocchi non ruotati.
+
+---
+
+## 11. Controllo dichiarativo
 
 Formato con cui gli agenti propongono nuovi controlli in M4. È una bozza: l'elenco dei predicati si fissa all'inizio di quella milestone.
 
@@ -601,7 +656,7 @@ I predicati sono un insieme chiuso, implementato nell'engine. Un controllo dichi
 
 ---
 
-## 11. Versionamento
+## 12. Versionamento
 
 - Finché la versione è `0.x`, una modifica incompatibile aumenta il numero minore e richiede uno script di migrazione delle scene di esempio.
 - Ogni schema ha esempi validi e non validi in `contracts/examples/`.
