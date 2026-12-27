@@ -1,7 +1,7 @@
 # Risultati della milestone M1b: ciclo completo
 
 **Data:** 2026-12-27
-**Stato:** attività concluse. Resta da misurare la VRAM del renderer sulla workstation.
+**Stato:** attività concluse. Test verdi su Windows e Linux, immagini comprese. Resta da misurare la VRAM del renderer sulla workstation.
 
 I ruoli sono ancora simulati: **nessuna AI ha progettato nulla**. Qui si prova il sistema che le starà attorno.
 
@@ -11,7 +11,7 @@ I ruoli sono ancora simulati: **nessuna AI ha progettato nulla**. Qui si prova i
 |---|---|---|
 | Tutte le regole esercitate almeno una volta | **raggiunto** | ogni regola `R`, `K` e `Q` ha almeno un test |
 | 200 proposte consecutive senza crash | **raggiunto** | 686 tentativi con misure vere, in due partenze |
-| Ripetizione del registro con stato finale identico | **raggiunto** | 3.312 eventi ripetuti e 686 misure rifatte in un processo nuovo: nessuna differenza |
+| Ripetizione del registro con stato finale identico | **raggiunto** | 3.355 eventi ripetuti e 686 misure rifatte in un processo nuovo: nessuna differenza |
 | Interruzione forzata e ripresa senza perdite | **raggiunto** | processo ucciso davvero a metà; in più, interruzione simulata dopo ogni salvataggio possibile |
 | Nessun vicolo cieco mancato, nessun falso allarme | **raggiunto** | 600 livelli casuali, §2 |
 | Renderer entro 0,8 GB di VRAM | **non eseguito** | serve la workstation: istruzioni al §7 |
@@ -79,7 +79,7 @@ Per ogni versione che arriva al Critic il kernel disegna fino a sette viste: la 
 
 **I guasti sono provati davvero.** L'esecuzione del §3 è stata rifatta con le immagini. A metà è stato ucciso il browser, poi l'intero processo. Alla ripresa il lavoro è finito con **lo stesso livello, byte per byte**, dell'esecuzione senza immagini e senza guasti: 686 tentativi, 41 versioni fotografate, 8 MB in tutto. Un browser congelato, che non risponde e non cade, viene chiuso e riavviato (prova fatta a mano, su Linux). Se le immagini non arrivano, il Critic non viene interpellato e la versione entra con riserva.
 
-**Durata.** 650 snapshot di fila da sette viste, nessuno fallito, con il riavvio previsto dopo 500. Qui, senza scheda grafica, uno snapshot richiede circa 1,1 secondi. Il browser occupa da 420 a 580 MB di RAM: niente di preoccupante, ma undici minuti non dimostrano che la memoria resti stabile per ore.
+**Durata.** 650 snapshot di fila da sette viste, nessuno fallito, con il riavvio previsto dopo 500. Qui, senza scheda grafica, uno snapshot richiede circa un secondo. Il browser si assesta sui 600 MB di RAM, con punte di 690. Undici minuti non dimostrano però che resti stabile per ore.
 
 **Errori inseriti di proposito.** 26 nel renderer, nelle viste e nel collegamento con il kernel. La prima volta ne sono stati scoperti 24. Corrette le due prove troppo deboli, 26 su 26.
 
