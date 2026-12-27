@@ -57,13 +57,24 @@ Nessun articolo è stato letto per intero riga per riga. Prima di basare una sce
 
 ---
 
-## 5. Dove le prove sono deboli
+## 5. Progetti dello stesso autore
+
+Misure e metodi già provati, letti il 2026-12-27. Sono prove dirette, ma di una sola persona e di una sola macchina.
+
+| ID | Fonte | Che cosa ne ricaviamo | Letto |
+|---|---|---|---|
+| F23 | Aura, commit `53c1dda`: [misure su RTX 3060, §12](https://github.com/naturewhisp/aura/blob/53c1ddaea735dc594e01f20d501de44a15421567/docs/phase6/HARDWARE_COMPATIBILITY_MATRIX.md) e [regole di avvio, §4.3 e §6](https://github.com/naturewhisp/aura/blob/53c1ddaea735dc594e01f20d501de44a15421567/AGENTS.md) | Memoria e velocità di Gemma 4 12B ed E4B su 12 GB, scarto di E4B QAT Q4_0, gestione di `llama-server` su Windows. Una sessione per configurazione, senza immagini | P |
+| F24 | Cymatica, commit `352c5bf`: [vie d'uscita](https://github.com/naturewhisp/cymatica/blob/352c5bfffb0051636628765acdf18e39208a2b53/tools/escape_routes/README.md), [tempo di reazione](https://github.com/naturewhisp/cymatica/blob/352c5bfffb0051636628765acdf18e39208a2b53/docs/research/M3_5_Reaction_Time.md), [prova di giocabilità](https://github.com/naturewhisp/cymatica/blob/352c5bfffb0051636628765acdf18e39208a2b53/docs/M3_0_Decisions_Proposal.md) | Ricerca all'indietro dalla fine del livello, scala di difficoltà in secondi concessi (proposta, non validata), prova con soglie fissate prima | P |
+
+---
+
+## 6. Dove le prove sono deboli
 
 - **Hardware diverso.** Quasi tutti gli studi usano modelli molto più grandi di quelli che stanno in 12 GB. I miglioramenti riportati potrebbero non ripetersi.
 - **Autonomia prolungata in locale.** Non abbiamo trovato studi su squadre di agenti 3D che lavorano per ore su una sola GPU consumer. La ricerca non era sistematica: potrebbero esistere.
 - **Tempi del ciclo.** L'idea che l'inferenza domini sul rendering è un ragionamento nostro. Va misurata.
 - **Scelta dei modelli.** Le indicazioni vengono da siti commerciali e cambiano di mese in mese.
 
-## 6. Quando aggiornare
+## 7. Quando aggiornare
 
 Rivedere F15, F17, F19 e F22 all'inizio di M2. Gli altri documenti citano solo le sigle, quindi basta correggere qui il collegamento e controllare i punti che citano la fonte.

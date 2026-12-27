@@ -1,12 +1,12 @@
 # ADR: decisioni architetturali
 # DreamForge Engine
 
-**Versione:** 2.1
+**Versione:** 2.2
 **Data:** 2026-12-27
 
 Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27. Quelli da 009 in poi sono nuovi.
 
-**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato tutte le decisioni elencate.
+**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato le decisioni da 001 a 020.
 
 | ADR | Titolo | Stato |
 |---|---|---|
@@ -26,7 +26,10 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 014 | Apprendimento a livelli con suite riservata | Accettata |
 | 015 | Il risultato è un livello giocabile | Accettata |
 | 016 | Miglioramento progressivo a scatto unico | Accettata |
-| 017 | La completabilità si dimostra giocando | Accettata |
+| 017 | La completabilità si dimostra giocando | Accettata, estesa dalla 018 |
+| 018 | Un vicolo cieco blocca il livello | Accettata |
+| 019 | Un solo processo per il modello, E4B Q6_K come ripiego | Accettata |
+| 020 | Prove con persone a regole fissate prima | Accettata |
 
 ---
 
@@ -282,3 +285,41 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 **Alternative.** Calcolare salti e distanze con formule è più veloce, ma trascura ostacoli, piattaforme mobili e spinta. Chiedere a un modello non dà garanzie.
 
 **Conseguenze.** La prova è verificabile da chiunque e si può anche guardare. Se il giocatore simulato non trova una strada, il livello è scartato anche quando una persona molto abile ci riuscirebbe: si preferisce un falso allarme a un livello impossibile.
+
+---
+
+## ADR-018: un vicolo cieco blocca il livello
+
+**Stato:** Accettata il 2026-12-27.
+
+**Contesto.** L'ADR-017 dimostra che una strada esiste. Non dice che cosa succede a chi prende quella sbagliata: dopo una caduta si riparte dall'ultima superficie fissa raggiunta, e se da lì non si arriva più al traguardo la partita è persa senza che il gioco lo dica.
+
+**Decisione.** Da ogni superficie fissa raggiungibile deve esistere una strada per il traguardo. Se manca, il livello è bloccato come se fosse impossibile.
+
+**Alternative.** Segnalarlo come voto più basso: un agente potrebbe accettare lo scambio con un voto migliore altrove. Aggiungere un pulsante «ricomincia»: utile, ma nasconde il difetto.
+
+**Conseguenze.** La valutazione costa un po' di più. Restano fuori le superfici che si raggiungono solo per caso: le cerca un vagabondo casuale nelle prove del controllo.
+
+---
+
+## ADR-019: un solo processo per il modello, E4B Q6_K come ripiego
+
+**Stato:** Accettata il 2026-12-27.
+
+**Decisione.** Tutti i ruoli usano lo stesso processo del server locale. Il profilo di ripiego è Gemma 4 E4B in Q6_K, non a 4 bit.
+
+**Motivi.** Misure di Aura sulla stessa classe di scheda [F23]: due processi sullo stesso file non condividono la memoria, e la versione a 4 bit di E4B sbagliava il formato in più della metà delle risposte.
+
+**Conseguenze.** Il ripiego occupa 4.417 MiB. Le misure non comprendono le immagini: vanno rifatte in M2, che può cambiare la scelta.
+
+---
+
+## ADR-020: prove con persone a regole fissate prima
+
+**Stato:** Accettata il 2026-12-27.
+
+**Contesto.** I voti misurano il rispetto del concept. Se le domande e le soglie si scelgono dopo aver visto le partite, si trova sempre una lettura favorevole.
+
+**Decisione.** Livelli riservati, domande e soglie si scrivono prima, in `08_protocollo_prove.md`. I semi dei livelli riservati sono rifiutati dagli strumenti finché la prova non è aperta.
+
+**Conseguenze.** Un livello visto durante la messa a punto non vale più come prova. Una prova fallita si ripete su livelli nuovi, non sugli stessi.

@@ -1,7 +1,7 @@
 # Roadmap di implementazione
 # DreamForge Engine
 
-**Versione:** 2.1 (orientata a un livello giocabile)
+**Versione:** 2.2 (metodi ripresi da Cymatica e Aura)
 **Data:** 2026-12-27
 
 Le durate sono stime indicative per una persona, ricavate in parte dalla versione 1.0 e non ancora verificate. Alla fine di ogni milestone vanno corrette con i tempi reali.
@@ -96,7 +96,9 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 5. Il progettista consegna delta, e non livelli interi, come farà l'agente vero.
 6. Controllo `visibility` e skill `resolve_penetration`.
 7. Partenze multiple: più cicli da semi diversi, si tiene il migliore.
-8. Raccolta delle partite di persone, solo in locale: tempo, cadute, punto di abbandono.
+8. Controllo dei vicoli ciechi, bloccante, provato anche su livelli casuali con risposta nota.
+9. Protocollo delle prove con persone: livelli riservati, domande e soglie fissate prima (`08_protocollo_prove.md`).
+10. Raccolta delle partite di persone, solo in locale: tempo, cadute, punto di abbandono. Ogni partita si rigioca identica.
 
 **Criteri di uscita**
 
@@ -104,6 +106,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 - 200 proposte consecutive senza crash;
 - ripetizione del registro con stato finale identico;
 - interruzione forzata a metà e ripresa senza perdita di dati;
+- nessun vicolo cieco mancato e nessun falso allarme sui livelli casuali;
 - renderer entro 0,8 GB di VRAM sulla workstation.
 
 ---
@@ -114,11 +117,11 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 **Attività**
 
-1. Collegare il server locale con uscite vincolate allo schema.
+1. Collegare il server locale con uscite vincolate allo schema, partendo dalla configurazione di Aura (specifica, §6.3).
 2. Confrontare `local_main` e `local_alt` sugli stessi compiti.
 3. Etichettare a mano circa 100 snapshot per luce, occlusione, composizione e aderenza alla richiesta.
 4. Misurare l'accordo del Critic su quel set, con una e con tre viste, con e senza `entity_id`.
-5. Misurare VRAM, RAM e tempi per contesti da 8k, 16k e 32k.
+5. Misurare VRAM, RAM e tempi per contesti da 8k, 16k e 32k, **con le immagini**: è la parte che le misure di Aura non coprono.
 6. Creare le suite `train`, `validation` e `holdout`, più la lista fissa di circa 30 compiti per i confronti.
 
 **Criteri di uscita**
@@ -126,7 +129,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 - picco VRAM entro 10,5 GB;
 - almeno 80% dei delta applicabili al primo tentativo;
 - confronto con il progettista senza AI, a parità di tentativi: l'agente deve ottenere voti migliori, altrimenti si rivedono prompt e modello;
-- voti confrontati con il parere di almeno cinque persone che hanno giocato;
+- voti confrontati con il parere di almeno cinque persone che hanno giocato, secondo il protocollo di `08`;
 - prestazioni del singolo agente registrate, con la loro variabilità;
 - decisione documentata sul modello e sulle viste;
 - decisione documentata sul Critic: se il suo accordo con le etichette non supera quello di chi risponde sempre "approvato", diventa consultivo.
@@ -145,7 +148,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 4. Aspetto e suono come parti del contratto, con almeno un controllo misurabile ciascuno, per esempio il contrasto tra piattaforme e sfondo.
 5. Kernel completo: budget, compiti parcheggiati, cambio di strategia, arresto ordinato.
 6. Decisioni strategiche con alternative registrate.
-7. Controllo `stability` con simulazione Rapier.
+7. Controllo `stability` con simulazione Rapier. Se si aggiungono pericoli in movimento, controllo del tempo di reazione (specifica, §5.4).
 8. Processi e account separati.
 9. Prove di guasto: modello che non risponde, disco pieno, uscita non valida, memoria insufficiente.
 10. Confronto tra squadra e singolo agente sulla lista fissa, a parità di budget.

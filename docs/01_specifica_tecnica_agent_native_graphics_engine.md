@@ -1,7 +1,7 @@
 # Specifica tecnica
 # DreamForge Engine: motore grafico guidato da agenti autonomi
 
-**Versione:** 2.1 (il risultato è un livello giocabile, non più una scena statica)
+**Versione:** 2.2 (vicoli ciechi, misure reali del modello, prove con persone a regole fissate prima)
 **Data:** 2026-12-27
 **Ambiente vincolante:** Windows, singola workstation, GPU con 12 GB di VRAM, 64 GB di RAM, SSD NVMe
 
@@ -339,12 +339,15 @@ Il gioco avanza a passi fissi, 60 al secondo. **Lo stesso codice** gira nel brow
 
 Le regole di un livello sono dati: partenza, traguardo, pericoli, oggetti da raccogliere, piattaforme mobili. Il formato è in `04`, §10.
 
-Il giocatore simulato non usa AI e risponde a due domande:
+Il giocatore simulato non usa AI e risponde a tre domande:
 
 1. **Il livello si può finire?** Esplora le superfici raggiungibili e produce una registrazione di comandi. Se rigiocata arriva al traguardo, la prova è valida; se manca, il livello è bloccato e il rapporto dice fin dove si arriva.
-2. **Quanto è difficile ogni passaggio?** Lo ripete decine di volte con errori di tempo, mira e spinta, e conta i successi.
+2. **Ci si può bloccare?** Da ogni superficie fissa che si può raggiungere deve esistere una strada per il traguardo. Dove manca c'è un **vicolo cieco**: chi ci finisce riparte sempre da lì e non può più vincere. Il livello è bloccato e il rapporto dice dove. È l'idea delle vie d'uscita di Cymatica [F24]: dimostrare che *una* strada esiste non basta.
+3. **Quanto è difficile ogni passaggio?** Lo ripete decine di volte con errori di tempo, mira e spinta, e conta i successi.
 
-Gli errori simulati sono una stima: vanno confrontati con le partite di persone vere prima di fidarsi dei valori assoluti.
+Gli errori simulati sono una stima: vanno confrontati con le partite di persone vere prima di fidarsi dei valori assoluti (§5.8).
+
+**Tempo di reazione.** Cymatica misura quanti secondi restano fra il momento in cui un pericolo si annuncia e l'ultima via d'uscita, e propone di legare la difficoltà a quel numero [F24]. Qui i pericoli sono fermi e la misura non direbbe nulla. Diventa obbligatoria con la prima meccanica in cui un pericolo si muove o compare.
 
 ### 5.5 Implementazione web
 
@@ -369,6 +372,19 @@ Le meccaniche sono un insieme chiuso, scritto nel motore: oggi corsa, salto, per
 
 ---
 
+### 5.8 Prove con persone
+
+I voti dicono se un livello rispetta il concept, non se diverte. A quello rispondono solo le partite di persone vere, e solo se le regole sono scritte **prima** di giocare. Il metodo viene da Cymatica [F24]:
+
+- alcuni livelli sono riservati alla prova: nessuno li usa per mettere a punto il progettista, il giocatore simulato o i voti;
+- domande e soglie si fissano prima e non cambiano dopo aver visto i risultati;
+- ogni partita è una registrazione che si rigioca identica, quindi si può controllare che cosa è successo davvero;
+- «non so» è una risposta ammessa, ma non conta come un sì.
+
+Le partite restano sul computer di chi gioca. Il protocollo è in `08_protocollo_prove.md`.
+
+---
+
 ## 6. Modelli e memoria GPU
 
 ### 6.1 Profili
@@ -377,12 +393,18 @@ I nomi dei modelli invecchiano in fretta, quindi il sistema dipende da **profili
 
 | Profilo | Uso | Candidato a dicembre 2026 | Note |
 |---|---|---|---|
-| `local_main` | tutti i ruoli | Gemma 4 12B, 4 bit | pesi circa 6,7 GB [F15], file reali tra 7 e 8 GB [F22] |
+| `local_main` | tutti i ruoli | Gemma 4 12B, 4 bit (QAT Q4_0) | 8.105 MiB in tutto, 37 token al secondo su una RTX 3060 da 12 GB, senza immagini [F23] |
 | `local_alt` | secondo parere di un'altra famiglia | Qwen 3.5 9B, 4 bit | file di circa 6,6 GB [F22] |
-| `local_light` | ripiego se manca memoria | Gemma 4 E4B, 4 bit | pesi circa 4,5 GB [F15] |
+| `local_light` | ripiego se manca memoria | Gemma 4 E4B, **Q6_K** | 4.417 MiB sulla stessa scheda [F23]. Non usare la QAT Q4_0 |
 | `mock` | sviluppo e test | nessun modello | risposte programmate, senza GPU |
 
 La scelta finale spetta al confronto in M2 sui nostri compiti, non alle classifiche online.
+
+Le misure vengono da Aura, un altro progetto dello stesso autore, che usa già questi modelli in un gioco [F23]. Tre indicazioni valgono anche qui:
+
+- **E4B a 4 bit QAT è scartata:** sbagliava i tag richiesti in 41 risposte su 72 e inventava parole. La Q6_K non ha fatto nessuno dei due errori.
+- **Un modello per più ruoli regge il confronto con uno specializzato:** su 239 messaggi da classificare, Gemma 12B ne ha azzeccati 222, un modello da 3B dedicato 197. Le etichette sono di sessioni Claude, non di persone.
+- **JSON vincolato:** 358 uscite valide su 358, con tutte le configurazioni provate.
 
 ### 6.2 Budget VRAM
 
@@ -396,9 +418,11 @@ La scelta finale spetta al confronto in M2 sui nostri compiti, non alle classifi
 | Margine | 1,5 GB |
 | **Totale** | **12,0 GB** |
 
+La voce del modello è plausibile ma non dimostrata: Aura misura 8.105 MiB, circa 8,5 GB, con un contesto più lungo del nostro (24k) ma senza immagini [F23].
+
 Regole:
 
-- un solo modello caricato alla volta;
+- un solo modello caricato alla volta, **in un solo processo**: due processi sullo stesso file non condividono la memoria, e il secondo costa altri 3 GB [F23];
 - rendering e inferenza non lavorano mai insieme: il kernel assegna la GPU a turno;
 - la memoria condivisa usata dai nostri processi non deve crescere rispetto alla misura a riposo.
 
@@ -406,7 +430,9 @@ Regole:
 
 Il modello gira in un server locale, inizialmente `llama.cpp`, che supporta immagini e uscite vincolate a uno schema JSON [F17].
 
+- **Avvio:** si riprende da Aura la configurazione già collaudata su Windows [F23]. Versione di `llama.cpp` e librerie CUDA fissate con SHA-256, ragionamento disattivato, contesto condiviso fra le richieste, GPU riconosciuta interrogando il programma: se non risponde, il sistema si considera senza GPU e lo dice.
 - **Uscite sempre vincolate** allo schema del ruolo. Il vincolo garantisce la forma, non la correttezza.
+- **Un'uscita non conferma se stessa.** In Aura il modello sceglie una categoria e poi scrive un punteggio di rischio: il punteggio ripete l'errore della categoria [F23]. Quindi il kernel non usa mai un campo del Critic per avvalorarne un altro.
 - **Prefisso comune:** i prompt iniziano con la stessa parte fissa, per riutilizzare la cache.
 - **Lavoro a blocchi:** se si usano due modelli, si raccolgono più richieste per l'uno prima di caricare l'altro.
 - **Da verificare in M2:** sono stati segnalati problemi nel salvataggio della cache con modelli visivi e un consumo anomalo di RAM con Gemma 4 [F17]. Potrebbero essere già risolti.
@@ -531,6 +557,7 @@ Per un sistema senza supervisione la sicurezza è un requisito funzionale.
 |---|---|---:|
 | Interventi umani | conteggio durante l'esecuzione | 0 |
 | Livelli che si possono finire | registrazione rigiocata fino al traguardo | 100% di quelli consegnati |
+| Vicoli ciechi | superfici raggiungibili senza strada per il traguardo | 0 nei livelli consegnati |
 | Miglioramento | voto finale rimisurato, rispetto alla prima versione | sempre maggiore |
 | Squadra contro progettista senza AI | voto a parità di tentativi | misurato e pubblicato |
 | Durata senza supervisione | esecuzione continua, anche con più mandati in coda | 8 ore |
