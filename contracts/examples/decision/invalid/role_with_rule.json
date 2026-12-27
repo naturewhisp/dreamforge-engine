@@ -1,0 +1,20 @@
+{
+  "why": "Un ruolo non può firmare con una regola del kernel",
+  "expected_path": "/rule_id",
+  "instance": {
+    "schema_version": "0.1",
+    "decision_id": "dec_0002",
+    "run_id": "run_0001",
+    "task_id": null,
+    "class": "strategic",
+    "subject": "mandate_0001",
+    "outcome": "mission_interpreted",
+    "decided_by": "director",
+    "rule_id": "R4_accept",
+    "evidence": [],
+    "alternatives": [
+      "Dieci varianti della stessa stanza"
+    ],
+    "rationale": "Dieci stanze con funzioni diverse coprono meglio la richiesta di varietà"
+  }
+}

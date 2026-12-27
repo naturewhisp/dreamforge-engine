@@ -1,0 +1,18 @@
+{
+  "why": "Un delta vuoto non fa nulla",
+  "expected_path": "/operations",
+  "instance": {
+    "schema_version": "0.1",
+    "delta_id": "delta_0001",
+    "scene_id": "scene_001",
+    "base_state_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "extends_attempt_id": null,
+    "author": {
+      "role": "architect",
+      "model_profile_id": "local_main",
+      "prompt_version_id": "architect_001"
+    },
+    "intent": "La sedia poggia sul pavimento",
+    "operations": []
+  }
+}

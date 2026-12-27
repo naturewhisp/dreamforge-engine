@@ -1,0 +1,599 @@
+{
+ "split": "verification",
+ "subject": "bottle_01",
+ "neighbour": "bottle_02",
+ "elsewhere": "stool_01",
+ "scene": {
+  "schema_version": "0.1",
+  "scene_id": "synthetic_19",
+  "seed": 19,
+  "bounds": {
+   "min": [
+    -4,
+    -0.5,
+    -4
+   ],
+   "max": [
+    4,
+    6,
+    4
+   ]
+  },
+  "environment": {
+   "ambient_color": [
+    1,
+    1,
+    1
+   ],
+   "ambient_intensity": 0.4
+  },
+  "materials": [
+   {
+    "id": "mat_plain",
+    "base_color": [
+     0.7,
+     0.7,
+     0.7
+    ],
+    "roughness": 0.8,
+    "metallic": 0
+   }
+  ],
+  "entities": [
+   {
+    "id": "floor_01",
+    "semantic_class": "floor",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      6,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "wall_01",
+    "semantic_class": "wall",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      -3,
+      1.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      -0.707107,
+      0.707107
+     ],
+     "scale": [
+      3,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "base_01",
+    "semantic_class": "cabinet",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.7,
+      0.45,
+      -0.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.6,
+      0.9,
+      1.2
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "base_02",
+    "semantic_class": "cabinet",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.7,
+      0.45,
+      0.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.6,
+      0.9,
+      1.2
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "upper_01",
+    "semantic_class": "cabinet",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.825,
+      1.85,
+      -0.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.35,
+      0.7,
+      1.2
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "wall_01"
+    }
+   },
+   {
+    "id": "upper_02",
+    "semantic_class": "cabinet",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.825,
+      1.85,
+      0.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.35,
+      0.7,
+      1.2
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "wall_01"
+    }
+   },
+   {
+    "id": "bottle_01",
+    "semantic_class": "bottle",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -2.5,
+      1.05,
+      -0.8
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.08,
+      0.3,
+      0.08
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "base_01"
+    }
+   },
+   {
+    "id": "bottle_02",
+    "semantic_class": "bottle",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -2.5,
+      1.05,
+      -0.3
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.08,
+      0.3,
+      0.08
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "base_01"
+    }
+   },
+   {
+    "id": "stool_01",
+    "semantic_class": "stool",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -1,
+      0.3,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.4,
+      0.6,
+      0.4
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   }
+  ],
+  "lights": [
+   {
+    "id": "sun_01",
+    "type": "directional",
+    "direction": [
+     -0.4,
+     -1,
+     -0.3
+    ],
+    "color": [
+     1,
+     1,
+     1
+    ],
+    "intensity": 2
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam_main",
+    "position": [
+     4,
+     2.5,
+     4
+    ],
+    "target": [
+     0,
+     0.8,
+     0
+    ],
+    "fov_y_deg": 50,
+    "near": 0.1,
+    "far": 30
+   }
+  ]
+ },
+ "cases": [
+  {
+   "case_id": "synthetic_19_correct",
+   "alteration": "correct",
+   "patch": [],
+   "expected": {
+    "result": "pass",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_19_lifted_2mm",
+   "alteration": "lifted_2mm",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/1",
+     "value": 1.052
+    }
+   ],
+   "expected": {
+    "result": "pass",
+    "failures": [],
+    "measured": 0.002
+   }
+  },
+  {
+   "case_id": "synthetic_19_lifted_1cm",
+   "alteration": "lifted_1cm",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/1",
+     "value": 1.06
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:bottle_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_19_lifted_35cm",
+   "alteration": "lifted_35cm",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/1",
+     "value": 1.4
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:bottle_01"
+    ],
+    "measured": 0.35
+   }
+  },
+  {
+   "case_id": "synthetic_19_sunk_1cm",
+   "alteration": "sunk_1cm",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/1",
+     "value": 1.04
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:base_01+bottle_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_19_sunk_4cm",
+   "alteration": "sunk_4cm",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/1",
+     "value": 1.01
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:base_01+bottle_01"
+    ],
+    "measured": 0.04
+   }
+  },
+  {
+   "case_id": "synthetic_19_overlapping",
+   "alteration": "overlapping",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/0",
+     "value": -2.48
+    },
+    {
+     "path": "/entities/6/transform/position/2",
+     "value": -0.29
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:bottle_01+bottle_02"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_19_support_not_declared",
+   "alteration": "support_not_declared",
+   "patch": [
+    {
+     "path": "/entities/6/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:bottle_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_19_floating_without_support",
+   "alteration": "floating_without_support",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/1",
+     "value": 1.4
+    },
+    {
+     "path": "/entities/6/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:bottle_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_19_false_support",
+   "alteration": "false_support",
+   "patch": [
+    {
+     "path": "/entities/6/support/target_id",
+     "value": "stool_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:bottle_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_19_missing_support_target",
+   "alteration": "missing_support_target",
+   "patch": [
+    {
+     "path": "/entities/6/support/target_id",
+     "value": "nowhere_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "schema.validity:"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_19_unknown_class",
+   "alteration": "unknown_class",
+   "patch": [
+    {
+     "path": "/entities/6/semantic_class",
+     "value": "artifact"
+    }
+   ],
+   "expected": {
+    "result": "pass_with_unknowns",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_19_outside_bounds",
+   "alteration": "outside_bounds",
+   "patch": [
+    {
+     "path": "/entities/6/transform/position/0",
+     "value": 6
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "bounds.overshoot:bottle_01",
+     "support.gap:bottle_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_19_oversized",
+   "alteration": "oversized",
+   "patch": [
+    {
+     "path": "/entities/6/transform/scale",
+     "value": [
+      0.08,
+      0.585,
+      0.08
+     ]
+    },
+    {
+     "path": "/entities/6/transform/position/1",
+     "value": 1.1925
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "scale.height:bottle_01"
+    ],
+    "measured": 0.585
+   }
+  }
+ ]
+}

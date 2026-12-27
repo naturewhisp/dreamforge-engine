@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/scene.schema.json",
+  "title": "Scene",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scene_id",
+    "seed",
+    "bounds",
+    "environment",
+    "materials",
+    "entities",
+    "lights",
+    "cameras"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "scene_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "$ref": "common.schema.json#/$defs/vec3"
+        },
+        "max": {
+          "$ref": "common.schema.json#/$defs/vec3"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ambient_color",
+        "ambient_intensity"
+      ],
+      "properties": {
+        "ambient_color": {
+          "$ref": "common.schema.json#/$defs/color"
+        },
+        "ambient_intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/material"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/entity"
+      }
+    },
+    "lights": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/light"
+      }
+    },
+    "cameras": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/camera"
+      },
+      "minItems": 1
+    }
+  }
+}

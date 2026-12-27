@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/mandate.schema.json",
+  "title": "Mandate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mandate_id",
+    "mission",
+    "limits",
+    "budget",
+    "dream_budget",
+    "seed"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "mandate_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "mission": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted_scenes"
+      ],
+      "properties": {
+        "accepted_scenes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_entities_per_scene",
+        "primitives_only"
+      ],
+      "properties": {
+        "max_entities_per_scene": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "primitives_only": {
+          "const": true
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_clock_minutes",
+        "max_tasks",
+        "max_attempts_per_task",
+        "disk_mb"
+      ],
+      "properties": {
+        "wall_clock_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tasks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_attempts_per_task": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "disk_mb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "dream_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_clock_minutes",
+        "max_holdout_runs"
+      ],
+      "properties": {
+        "wall_clock_minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_holdout_runs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "dreamforge-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motore 3D guidato da una squadra di agenti AI autonomi",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "engine-core/web"
+  ],
+  "scripts": {
+    "test": "node --test \"engine-core/web/test/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "dreamforge": "node engine-core/web/src/cli.ts",
+    "conformance:generate": "node tools/conformance/generate.ts",
+    "conformance:random": "node tools/conformance/random.ts",
+    "vram": "node tools/vram/measure.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
+  }
+}

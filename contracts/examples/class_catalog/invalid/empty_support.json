@@ -1,0 +1,24 @@
+{
+  "why": "Almeno un appoggio ammesso",
+  "expected_path": "/chair/allowed_support",
+  "instance": {
+    "chair": {
+      "height_m": [
+        0.7,
+        1.2
+      ],
+      "footprint_m": [
+        0.35,
+        0.8
+      ],
+      "allowed_support": []
+    },
+    "floor": {
+      "height_m": null,
+      "footprint_m": null,
+      "allowed_support": [
+        "none"
+      ]
+    }
+  }
+}

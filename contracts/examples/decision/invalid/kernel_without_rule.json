@@ -1,0 +1,20 @@
+{
+  "why": "Il kernel decide solo con una regola",
+  "expected_path": "/rule_id",
+  "instance": {
+    "schema_version": "0.1",
+    "decision_id": "dec_0001",
+    "run_id": "run_0001",
+    "task_id": "task_0001",
+    "class": "operational",
+    "subject": "scene_001",
+    "outcome": "task_created",
+    "decided_by": "kernel",
+    "rule_id": null,
+    "evidence": [
+      "ver_0001"
+    ],
+    "alternatives": [],
+    "rationale": "Appoggio di chair_01: distanza 0,35 m, tolleranza 0,005 m"
+  }
+}

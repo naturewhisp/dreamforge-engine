@@ -2,7 +2,7 @@
 
 **Versione documento:** 2.0
 **Data:** 2026-12-27
-**Stato:** bozza da congelare alla fine della milestone M0
+**Stato:** v0.1, implementata in M0. Si congela dopo la conferma degli hash su Windows
 
 Questo documento definisce i formati che engine e agenti si scambiano. È la base per scrivere i JSON Schema in `contracts/`. Se un esempio qui e uno schema in `contracts/` divergono, vale lo schema e questo documento va corretto.
 
@@ -35,6 +35,8 @@ A scala `[1, 1, 1]`, centrate nell'origine:
 | `capsule` | diametro 0,5, altezza totale 1 (asse Y) | uniforme |
 | `plane` | 1 x 1 sul piano XZ, normale +Y | y = 1 |
 
+Un `plane` è la faccia di un solido spesso 1 m che si estende dalla parte opposta alla normale: ciò che lo attraversa risulta compenetrato. Per pareti e soffitti il piano si ruota in modo che la normale guardi la stanza.
+
 Le scale sono sempre maggiori di zero. Le mesh importate restano fuori dalla v0.1.
 
 ### 1.2 Hash dello stato
@@ -48,7 +50,9 @@ Due scene uguali devono avere lo stesso hash in qualsiasi linguaggio. Procedura:
 5. si serializza in JSON canonico (RFC 8785);
 6. si calcola SHA-256 e si antepone `sha256:`.
 
-La quantizzazione riduce le differenze tra piattaforme, ma non le elimina: seno e coseno possono dare risultati diversi da una macchina all'altra [F16]. Le conversioni di angoli vanno quindi fatte in un solo punto dell'engine e coperte da test con valori noti.
+La quantizzazione si applica anche allo stato, dopo ogni operazione: ciò che si salva è ciò di cui si calcola l'hash.
+
+Seno e coseno delle librerie standard possono dare risultati diversi da una macchina all'altra [F16]. L'engine usa quindi un'implementazione propria, fatta solo di operazioni con arrotondamento definito dallo standard IEEE 754, in un unico modulo coperto da valori noti.
 
 ---
 
@@ -106,11 +110,13 @@ La sedia è sospesa di proposito: la base è a 0,35 m dal pavimento.
 
 ```json
 {
-  "chair": { "height_m": [0.7, 1.2], "allowed_support": ["surface"] },
-  "ceiling_lamp": { "height_m": [0.1, 1.5], "allowed_support": ["attached"] },
-  "floor": { "height_m": null, "allowed_support": ["none"] }
+  "chair": { "height_m": [0.7, 1.2], "footprint_m": [0.35, 0.8], "allowed_support": ["surface"] },
+  "ceiling_lamp": { "height_m": [0.1, 1.5], "footprint_m": [0.1, 1.2], "allowed_support": ["attached"] },
+  "floor": { "height_m": null, "footprint_m": null, "allowed_support": ["none"] }
 }
 ```
+
+`height_m` è la dimensione lungo l'asse Y proprio dell'oggetto, quindi non cambia se l'oggetto è ruotato. `footprint_m` è il lato orizzontale più lungo. `null` significa nessun vincolo.
 
 Il catalogo chiude una scappatoia: l'Architect dichiara da solo appoggio e classe, quindi potrebbe far passare una sedia sospesa scrivendo `support: none`. Con il catalogo quella dichiarazione è un errore. Se la classe non è nel catalogo, il controllo vale `not_applicable` e la scena può essere accettata solo con riserva.
 
@@ -155,13 +161,16 @@ sha256:206065beaf3fcd676fc977e91db99fe861d1c1428bc2846b77f399e8ed127f6e
 | `set_position` | `entity_id`, `value` | posizione **assoluta** |
 | `rotate` | `entity_id`, `axis`, `value` | rotazione **relativa** attorno a un asse mondo, gradi, con perno nel centro dell'entità |
 | `set_scale` | `entity_id`, `value` | scala assoluta |
+| `set_support` | `entity_id`, `support` | cambia l'appoggio dichiarato, per esempio spostando un oggetto dal tavolo allo scaffale |
 | `set_material` | `entity_id`, `material_id` | assegna un materiale esistente |
 | `add_material` | `material` | aggiunge un materiale |
 | `add_light`, `set_light` | `light` | aggiunge o sostituisce una luce |
 | `add_camera`, `set_camera` | `camera` | aggiunge o sostituisce una camera |
 | `call_skill` | `skill_id`, `args` | esegue una skill geometrica dell'engine |
 
-`call_skill` è la via preferita per posizionare oggetti. `place_on_surface(chair_01, floor_01)` evita al modello di calcolare `-0.35`. L'engine espande la skill in operazioni semplici e registra il risultato, così la transizione resta riproducibile anche se la skill cambia.
+`call_skill` è la via preferita per posizionare oggetti. `place_on_surface(chair_01, floor_01)` evita al modello di calcolare `-0.35`. L'engine espande la skill in operazioni semplici e registra il risultato, così la transizione resta riproducibile anche se la skill cambia. La skill fa scendere l'oggetto dall'alto fino al contatto e ne aggiorna l'appoggio dichiarato. Con `x` e `z` si sceglie il punto, altrimenti si usa la posizione attuale.
+
+Nessuna operazione può cambiare `semantic_class`, `bounds` o `seed`: servirebbe solo ad aggirare i controlli.
 
 ### 3.2 Regole di applicazione
 
@@ -215,7 +224,7 @@ Lo produce il verificatore dell'engine. È deterministico e non usa modelli AI. 
 - **esame completo** di una scena, con `base_state_hash` a `null`;
 - **esame di un tentativo**, che confronta lo stato nuovo con la base.
 
-L'esempio è l'esame completo della scena del §2:
+L'esempio è l'esame completo della scena del §2, limitato a due controlli:
 
 ```json
 {
@@ -228,6 +237,7 @@ L'esempio è l'esame completo della scena del §2:
   "checks": [
     {
       "check": "support",
+      "quantity": "gap",
       "status": "fail",
       "origin": "new",
       "entity_ids": ["chair_01", "floor_01"],
@@ -238,6 +248,7 @@ L'esempio è l'esame completo della scena del §2:
     },
     {
       "check": "penetration",
+      "quantity": "depth",
       "status": "pass",
       "origin": "new",
       "entity_ids": ["chair_01", "floor_01"],
@@ -249,18 +260,26 @@ L'esempio è l'esame completo della scena del §2:
 }
 ```
 
-| Controllo | Che cosa misura | Da quando |
-|---|---|---|
-| `schema` | validità del delta e dei riferimenti | M0 |
-| `bounds` | entità dentro `bounds`, numero massimo di entità del mandato | M0 |
-| `class` | classe nel catalogo e appoggio ammesso per quella classe | M0 |
-| `support` | distanza dall'appoggio dichiarato | M0 |
-| `penetration` | profondità di compenetrazione | M0 |
-| `scale` | dimensioni rispetto al catalogo | M0 |
-| `visibility` | percentuale di oggetto visibile, con raggi calcolati sulla CPU | M1 |
-| `stability` | spostamento e rotazione dopo una breve simulazione | M3 |
+| Controllo | `quantity` | Che cosa misura | Da quando |
+|---|---|---|---|
+| `schema` | `validity` | forma della scena e riferimenti tra oggetti | M0 |
+| `bounds` | `overshoot`, `entity_count` | sporgenza da `bounds`, numero di entità rispetto al mandato | M0 |
+| `class` | `support_type` | classe nel catalogo e appoggio ammesso per quella classe | M0 |
+| `support` | `gap` | distanza dall'appoggio dichiarato | M0 |
+| `penetration` | `depth` | profondità di compenetrazione tra due oggetti | M0 |
+| `scale` | `height`, `footprint` | dimensioni rispetto al catalogo | M0 |
+| `visibility` | da definire | percentuale di oggetto visibile, con raggi calcolati sulla CPU | M1 |
+| `stability` | da definire | spostamento e rotazione dopo una breve simulazione | M3 |
 
-`status` vale `pass`, `fail` o `not_applicable`. `visibility` non usa i pixel renderizzati, perché possono cambiare da una GPU all'altra. Le tolleranze sono valori iniziali da calibrare.
+- `status` vale `pass`, `fail` o `not_applicable`.
+- `measured` è arrotondato a 0,01 mm. Vale `null` se la grandezza non esiste, per esempio la distanza da un tavolo che non sta sotto l'oggetto.
+- `tolerance` accompagna le distanze, `allowed` gli intervalli ammessi. `detail` spiega in una frase ciò che i numeri non dicono.
+- Per `surface` la distanza si misura in verticale e il contatto deve avvenire dall'alto: toccare il tavolo di lato non è un appoggio. Per `attached` conta la distanza minima in qualsiasi direzione.
+- Le coppie di oggetti lontani non compaiono tra le compenetrazioni, per non gonfiare il rapporto.
+- Se la scena non è valida il rapporto contiene solo `schema` e `state_hash` è `null`.
+- `visibility` non usa i pixel renderizzati, perché possono cambiare da una GPU all'altra.
+
+**Che cosa non vede ancora.** Un oggetto appoggiato sul bordo del tavolo, che cadrebbe, risulta appoggiato: lo intercetterà `stability` in M3.
 
 ### 5.1 Difetti nuovi e difetti ereditati
 
@@ -272,6 +291,8 @@ Se ogni difetto della scena bloccasse ogni modifica, una scena con due errori no
 | `worsened` | già presente, ma peggiorato | blocca |
 | `targeted` | il compito doveva risolverlo | blocca |
 | `inherited` | già presente e invariato | non blocca, genera un compito |
+
+Un difetto `targeted` non si risolve cancellando l'oggetto: se l'entità sparisce il controllo resta `fail`, a meno che il compito ammetta la rimozione.
 
 `result` riassume l'esito:
 
@@ -584,4 +605,5 @@ I predicati sono un insieme chiuso, implementato nell'engine. Un controllo dichi
 
 - Finché la versione è `0.x`, una modifica incompatibile aumenta il numero minore e richiede uno script di migrazione delle scene di esempio.
 - Ogni schema ha esempi validi e non validi in `contracts/examples/`.
-- `contracts/conformance/` contiene la suite che ogni implementazione dell'engine deve superare, web o nativa.
+- `contracts/conformance/` contiene la suite che ogni implementazione dell'engine deve superare, web o nativa: 20 scene, ognuna con le modifiche che inseriscono un errore e l'esito atteso. Si rigenera con `npm run conformance:generate`.
+- Gli esempi di questo documento sono controllati dai test: se non rispettano gli schemi, i test falliscono.

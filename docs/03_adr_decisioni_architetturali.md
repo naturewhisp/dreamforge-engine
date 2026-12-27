@@ -20,7 +20,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 008 | Training LoRA dopo dati e suite | Accettata, aggiornata |
 | 009 | Autonomia completa entro un mandato | Accettata |
 | 010 | Il verificatore deterministico è l'arbitro | Accettata |
-| 011 | Engine proprio, non Blender o Godot | Accettata, con prova in M0 |
+| 011 | Engine proprio, non Blender o Godot | Accettata, confermata dalla prova in M0 |
 | 012 | Lavagna e kernel, niente dialogo tra agenti | Accettata |
 | 013 | Un modello, più ruoli, nessun voto | Accettata |
 | 014 | Apprendimento a livelli con suite riservata | Accettata |
@@ -175,7 +175,7 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 ## ADR-011: engine proprio, non Blender o Godot
 
-**Stato:** Accettata, con una prova comparativa in M0 che può farla riaprire.
+**Stato:** Accettata, confermata dalla prova comparativa in M0.
 
 **Contesto.** La 1.0 non spiegava perché non usare un motore esistente. Nel frattempo sono nati diversi strumenti per far lavorare agenti in 3D, tra cui un server MCP ufficiale per Blender e motori headless pensati per gli agenti [F21].
 
@@ -188,7 +188,17 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 | Godot headless | motore completo, licenza MIT | orientato ai giochi, formato di scena da adattare |
 | Motori 3D nuovi per agenti | obiettivo simile | giovani, interfacce instabili |
 
-**Prova da fare.** Implementare in Blender lo stesso caso "sedia sospesa": delta, verifica, snapshot, hash. Se risulta più semplice e i requisiti di riproducibilità reggono, questa decisione va rivista.
+**Prova eseguita il 2026-12-27.** Il caso "sedia sospesa" è stato rifatto in Blender 5.3.1 senza interfaccia (`tools/spikes/blender_floating_chair.py`), su Linux e senza GPU.
+
+| Aspetto | Blender | Engine proprio |
+|---|---|---|
+| Distanza misurata prima e dopo il delta | corretta | corretta |
+| Hash dello stato | identico, ma calcolato fuori da Blender | identico |
+| Installazione | circa 1 GB | 56 MB, strumenti di sviluppo compresi |
+| Avvio | 1,6 s | meno di 0,5 s |
+| Immagine 512 x 512 | circa 2 s con Cycles su CPU, ripetibile al pixel | da misurare in M1 |
+
+**Esito: decisione confermata.** Blender funziona, ma delta, hash, permessi e verificatore vanno scritti comunque, quindi non fa risparmiare lavoro in M0. Resta un buon candidato per le immagini finali e un'alternativa credibile se il renderer web di M1 desse problemi.
 
 **Conseguenze.** L'esportazione in glTF permette comunque di usare Blender per immagini finali di qualità.
 

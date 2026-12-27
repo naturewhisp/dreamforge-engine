@@ -14,7 +14,17 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 2. Leggi `docs/04_contratti_dati.md` se tocchi dati scambiati tra moduli.
 3. Controlla `docs/03_adr_decisioni_architetturali.md` prima di cambiare una scelta.
 
-**Milestone corrente: M0.**
+**Milestone corrente: M0**, sviluppo completato. Restano le verifiche su Windows elencate in `docs/06_risultati_m0.md`, poi si passa a M1.
+
+## Comandi
+
+- `npm test`: tutti i test. `npm run typecheck`: controllo dei tipi.
+- `npm run dreamforge -- verify <scena>`: esamina una scena.
+- `npm run conformance:random -- <seme> <stanze>`: prova il verificatore su stanze casuali.
+- `npm run conformance:generate`: rigenera il set sintetico.
+- `npm run vram -- --label <nome>`: misura la VRAM su Windows.
+
+Il codice TypeScript gira direttamente con Node, senza compilazione. Identificatori in inglese, commenti e messaggi in italiano.
 
 ## Regole assolute
 
@@ -61,7 +71,8 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 
 ## Prima di considerare finita una modifica
 
-- test unitari del modulo;
+- test unitari del modulo, scritti prima del codice;
+- stanze casuali senza errori, se tocca geometria o verificatore;
 - suite di conformità, se tocca l'engine;
 - scena di esempio riproducibile, se tocca il rendering;
 - misura di VRAM e RAM, se tocca rendering, inferenza o snapshot;

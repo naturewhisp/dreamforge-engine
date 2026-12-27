@@ -1,0 +1,105 @@
+export type Vec3 = [number, number, number];
+/** Quaternione `[x, y, z, w]`. */
+export type Quaternion = [number, number, number, number];
+export type Axis = 'x' | 'y' | 'z';
+export type StateHash = string;
+
+export type Support = { type: 'surface' | 'attached'; target_id: string } | { type: 'none' };
+export type SupportType = Support['type'];
+export type Primitive = 'cube' | 'sphere' | 'cylinder' | 'capsule' | 'plane';
+
+export interface Material { id: string; base_color: Vec3; roughness: number; metallic: number }
+
+export interface Transform { position: Vec3; rotation: Quaternion; scale: Vec3 }
+
+export interface Entity {
+  id: string;
+  semantic_class: string;
+  mesh: { primitive: Primitive };
+  transform: Transform;
+  material_id: string;
+  body: 'static' | 'dynamic';
+  support: Support;
+}
+
+export type Light =
+  | { id: string; type: 'directional'; direction: Vec3; color: Vec3; intensity: number }
+  | { id: string; type: 'point'; position: Vec3; color: Vec3; intensity: number };
+
+export interface Camera { id: string; position: Vec3; target: Vec3; fov_y_deg: number; near: number; far: number }
+
+export interface Scene {
+  schema_version: '0.1';
+  scene_id: string;
+  seed: number;
+  bounds: { min: Vec3; max: Vec3 };
+  environment: { ambient_color: Vec3; ambient_intensity: number };
+  materials: Material[];
+  entities: Entity[];
+  lights: Light[];
+  cameras: Camera[];
+}
+
+export interface PlaceOnSurfaceArgs { entity_id: string; surface_id: string; x?: number; z?: number }
+
+export type SimpleOperation =
+  | { op: 'add_entity'; entity: Entity }
+  | { op: 'remove_entity'; entity_id: string }
+  | { op: 'translate'; entity_id: string; axis: Axis; value: number }
+  | { op: 'set_position'; entity_id: string; value: Vec3 }
+  | { op: 'rotate'; entity_id: string; axis: Axis; value: number }
+  | { op: 'set_scale'; entity_id: string; value: Vec3 }
+  | { op: 'set_support'; entity_id: string; support: Support }
+  | { op: 'set_material'; entity_id: string; material_id: string }
+  | { op: 'add_material'; material: Material }
+  | { op: 'add_light' | 'set_light'; light: Light }
+  | { op: 'add_camera' | 'set_camera'; camera: Camera };
+
+export type Operation = SimpleOperation | { op: 'call_skill'; skill_id: 'place_on_surface'; args: PlaceOnSurfaceArgs };
+
+export interface SceneDelta {
+  schema_version: '0.1';
+  delta_id: string;
+  scene_id: string;
+  base_state_hash: StateHash;
+  extends_attempt_id: string | null;
+  author: { role: string; model_profile_id: string; prompt_version_id: string };
+  intent: string;
+  operations: Operation[];
+}
+
+export type CheckName = 'schema' | 'bounds' | 'class' | 'support' | 'penetration' | 'scale';
+export type CheckStatus = 'pass' | 'fail' | 'not_applicable';
+export type CheckOrigin = 'new' | 'worsened' | 'targeted' | 'inherited';
+
+export interface CheckResult {
+  check: CheckName;
+  quantity: string;
+  status: CheckStatus;
+  origin: CheckOrigin;
+  entity_ids: string[];
+  measured: number | null;
+  tolerance?: number;
+  allowed?: [number, number];
+  unit: 'm' | 'count' | null;
+  detail?: string;
+  suggested_operation?: Operation;
+}
+
+export interface VerificationReport {
+  schema_version: '0.1';
+  report_id: string;
+  state_hash: StateHash | null;
+  base_state_hash: StateHash | null;
+  verifier_version: string;
+  result: 'pass' | 'pass_with_unknowns' | 'fail';
+  checks: CheckResult[];
+}
+
+export interface ClassRule {
+  height_m: [number, number] | null;
+  footprint_m: [number, number] | null;
+  allowed_support: SupportType[];
+}
+
+export type ClassCatalog = Record<string, ClassRule>;

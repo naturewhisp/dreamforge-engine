@@ -1,0 +1,187 @@
+{
+  "schema_version": "0.1",
+  "delta_id": "delta_0002",
+  "scene_id": "scene_001",
+  "base_state_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "extends_attempt_id": "attempt_0001",
+  "author": {
+    "role": "architect",
+    "model_profile_id": "local_main",
+    "prompt_version_id": "architect_001"
+  },
+  "intent": "La sedia poggia sul pavimento",
+  "operations": [
+    {
+      "op": "add_material",
+      "material": {
+        "id": "mat_red",
+        "base_color": [
+          0.8,
+          0.1,
+          0.1
+        ],
+        "roughness": 0.5,
+        "metallic": 0
+      }
+    },
+    {
+      "op": "add_entity",
+      "entity": {
+        "id": "chair_02",
+        "semantic_class": "chair",
+        "mesh": {
+          "primitive": "cube"
+        },
+        "transform": {
+          "position": [
+            0,
+            0.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.45,
+            0.9,
+            0.45
+          ]
+        },
+        "material_id": "mat_wood",
+        "body": "dynamic",
+        "support": {
+          "type": "surface",
+          "target_id": "floor_01"
+        }
+      }
+    },
+    {
+      "op": "set_position",
+      "entity_id": "chair_02",
+      "value": [
+        1,
+        0.45,
+        0
+      ]
+    },
+    {
+      "op": "rotate",
+      "entity_id": "chair_02",
+      "axis": "y",
+      "value": 30
+    },
+    {
+      "op": "set_scale",
+      "entity_id": "chair_02",
+      "value": [
+        0.5,
+        0.9,
+        0.5
+      ]
+    },
+    {
+      "op": "set_material",
+      "entity_id": "chair_02",
+      "material_id": "mat_red"
+    },
+    {
+      "op": "set_support",
+      "entity_id": "chair_02",
+      "support": {
+        "type": "surface",
+        "target_id": "floor_01"
+      }
+    },
+    {
+      "op": "call_skill",
+      "skill_id": "place_on_surface",
+      "args": {
+        "entity_id": "chair_02",
+        "surface_id": "floor_01",
+        "x": 1,
+        "z": 0.5
+      }
+    },
+    {
+      "op": "add_light",
+      "light": {
+        "id": "fill_01",
+        "type": "point",
+        "position": [
+          2,
+          2,
+          2
+        ],
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "intensity": 1
+      }
+    },
+    {
+      "op": "set_light",
+      "light": {
+        "id": "sun_01",
+        "type": "directional",
+        "direction": [
+          0,
+          -1,
+          0
+        ],
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "intensity": 1
+      }
+    },
+    {
+      "op": "add_camera",
+      "camera": {
+        "id": "cam_side",
+        "position": [
+          4,
+          1,
+          0
+        ],
+        "target": [
+          0,
+          0.5,
+          0
+        ],
+        "fov_y_deg": 40,
+        "near": 0.1,
+        "far": 20
+      }
+    },
+    {
+      "op": "set_camera",
+      "camera": {
+        "id": "cam_main",
+        "position": [
+          3,
+          3,
+          3
+        ],
+        "target": [
+          0,
+          0.5,
+          0
+        ],
+        "fov_y_deg": 45,
+        "near": 0.1,
+        "far": 20
+      }
+    },
+    {
+      "op": "remove_entity",
+      "entity_id": "chair_01"
+    }
+  ]
+}

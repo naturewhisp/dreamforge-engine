@@ -1,0 +1,23 @@
+{
+  "why": "Ogni classe elenca gli appoggi ammessi",
+  "expected_path": "/chair",
+  "instance": {
+    "chair": {
+      "height_m": [
+        0.7,
+        1.2
+      ],
+      "footprint_m": [
+        0.35,
+        0.8
+      ]
+    },
+    "floor": {
+      "height_m": null,
+      "footprint_m": null,
+      "allowed_support": [
+        "none"
+      ]
+    }
+  }
+}

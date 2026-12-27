@@ -1,0 +1,27 @@
+{
+  "why": "Niente ragionamento libero",
+  "expected_path": "/findings/0/observation",
+  "instance": {
+    "schema_version": "0.1",
+    "critique_id": "crit_0001",
+    "snapshot_id": "snap_0001",
+    "author": {
+      "role": "critic",
+      "model_profile_id": "local_main",
+      "prompt_version_id": "critic_001"
+    },
+    "verdict": "reject",
+    "findings": [
+      {
+        "aspect": "lighting",
+        "severity": "medium",
+        "entity_ids": [
+          "chair_01"
+        ],
+        "view": "cam_main",
+        "observation": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "suggestion": "Aggiungere una luce di riempimento dal lato della camera"
+      }
+    ]
+  }
+}

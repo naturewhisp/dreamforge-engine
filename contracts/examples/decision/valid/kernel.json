@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1",
+  "decision_id": "dec_0001",
+  "run_id": "run_0001",
+  "task_id": "task_0001",
+  "class": "operational",
+  "subject": "scene_001",
+  "outcome": "task_created",
+  "decided_by": "kernel",
+  "rule_id": "K1_inherited_defect",
+  "evidence": [
+    "ver_0001"
+  ],
+  "alternatives": [],
+  "rationale": "Appoggio di chair_01: distanza 0,35 m, tolleranza 0,005 m"
+}

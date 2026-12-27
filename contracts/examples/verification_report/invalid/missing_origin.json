@@ -1,0 +1,47 @@
+{
+  "why": "Senza origine non si sa se il difetto blocca",
+  "expected_path": "/checks/0",
+  "instance": {
+    "schema_version": "0.1",
+    "report_id": "ver_0001",
+    "state_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "base_state_hash": null,
+    "verifier_version": "0.1.0",
+    "result": "fail",
+    "checks": [
+      {
+        "check": "support",
+        "quantity": "gap",
+        "status": "fail",
+        "entity_ids": [
+          "chair_01",
+          "floor_01"
+        ],
+        "measured": 0.35,
+        "tolerance": 0.005,
+        "unit": "m",
+        "suggested_operation": {
+          "op": "translate",
+          "entity_id": "chair_01",
+          "axis": "y",
+          "value": -0.35
+        }
+      },
+      {
+        "check": "scale",
+        "quantity": "height",
+        "status": "pass",
+        "origin": "new",
+        "entity_ids": [
+          "chair_01"
+        ],
+        "measured": 0.9,
+        "allowed": [
+          0.7,
+          1.2
+        ],
+        "unit": "m"
+      }
+    ]
+  }
+}

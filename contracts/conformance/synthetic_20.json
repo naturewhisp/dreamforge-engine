@@ -1,0 +1,1404 @@
+{
+ "split": "verification",
+ "subject": "crate_7",
+ "neighbour": "crate_9",
+ "elsewhere": "lamp_0",
+ "scene": {
+  "schema_version": "0.1",
+  "scene_id": "synthetic_20",
+  "seed": 20,
+  "bounds": {
+   "min": [
+    -4,
+    -0.5,
+    -4
+   ],
+   "max": [
+    4,
+    6,
+    4
+   ]
+  },
+  "environment": {
+   "ambient_color": [
+    1,
+    1,
+    1
+   ],
+   "ambient_intensity": 0.4
+  },
+  "materials": [
+   {
+    "id": "mat_plain",
+    "base_color": [
+     0.7,
+     0.7,
+     0.7
+    ],
+    "roughness": 0.8,
+    "metallic": 0
+   }
+  ],
+  "entities": [
+   {
+    "id": "floor_01",
+    "semantic_class": "floor",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      6,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "ceiling_01",
+    "semantic_class": "ceiling",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      0,
+      3,
+      0
+     ],
+     "rotation": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      6,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "wall_01",
+    "semantic_class": "wall",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      -3,
+      1.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      -0.707107,
+      0.707107
+     ],
+     "scale": [
+      3,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "crate_0",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -2,
+      0.1,
+      -2
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.3,
+      0.2,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_1",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -1.2,
+      0.15,
+      -2
+     ],
+     "rotation": [
+      0,
+      0.113203,
+      0,
+      0.993572
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_2",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -0.4,
+      0.2,
+      -2
+     ],
+     "rotation": [
+      0,
+      0.224951,
+      0,
+      0.97437
+     ],
+     "scale": [
+      0.3,
+      0.4,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_3",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0.4,
+      0.25,
+      -2
+     ],
+     "rotation": [
+      0,
+      0.333807,
+      0,
+      0.942641
+     ],
+     "scale": [
+      0.3,
+      0.5,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_4",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      1.2,
+      0.3,
+      -2
+     ],
+     "rotation": [
+      0,
+      0.438371,
+      0,
+      0.898794
+     ],
+     "scale": [
+      0.3,
+      0.6,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_5",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      2,
+      0.1,
+      -2
+     ],
+     "rotation": [
+      0,
+      0.5373,
+      0,
+      0.843391
+     ],
+     "scale": [
+      0.3,
+      0.2,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_6",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -2,
+      0.15,
+      -0.9
+     ],
+     "rotation": [
+      0,
+      0.62932,
+      0,
+      0.777146
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_7",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -1.2,
+      0.2,
+      -0.9
+     ],
+     "rotation": [
+      0,
+      0.71325,
+      0,
+      0.700909
+     ],
+     "scale": [
+      0.3,
+      0.4,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_8",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -0.4,
+      0.25,
+      -0.9
+     ],
+     "rotation": [
+      0,
+      0.788011,
+      0,
+      0.615661
+     ],
+     "scale": [
+      0.3,
+      0.5,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_9",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0.4,
+      0.3,
+      -0.9
+     ],
+     "rotation": [
+      0,
+      0.85264,
+      0,
+      0.522499
+     ],
+     "scale": [
+      0.3,
+      0.6,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_10",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      1.2,
+      0.1,
+      -0.9
+     ],
+     "rotation": [
+      0,
+      0.906308,
+      0,
+      0.422618
+     ],
+     "scale": [
+      0.3,
+      0.2,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_11",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      2,
+      0.15,
+      -0.9
+     ],
+     "rotation": [
+      0,
+      0.948324,
+      0,
+      0.317305
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_12",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -2,
+      0.2,
+      0.2
+     ],
+     "rotation": [
+      0,
+      0.978148,
+      0,
+      0.207912
+     ],
+     "scale": [
+      0.3,
+      0.4,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_13",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -1.2,
+      0.25,
+      0.2
+     ],
+     "rotation": [
+      0,
+      0.995396,
+      0,
+      0.095846
+     ],
+     "scale": [
+      0.3,
+      0.5,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_14",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -0.4,
+      0.3,
+      0.2
+     ],
+     "rotation": [
+      0,
+      0.999848,
+      0,
+      -0.017452
+     ],
+     "scale": [
+      0.3,
+      0.6,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_15",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0.4,
+      0.1,
+      0.2
+     ],
+     "rotation": [
+      0,
+      0.991445,
+      0,
+      -0.130526
+     ],
+     "scale": [
+      0.3,
+      0.2,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_16",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      1.2,
+      0.15,
+      0.2
+     ],
+     "rotation": [
+      0,
+      0.970296,
+      0,
+      -0.241922
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_17",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      2,
+      0.2,
+      0.2
+     ],
+     "rotation": [
+      0,
+      0.936672,
+      0,
+      -0.350207
+     ],
+     "scale": [
+      0.3,
+      0.4,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_18",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -2,
+      0.25,
+      1.3
+     ],
+     "rotation": [
+      0,
+      0.891007,
+      0,
+      -0.45399
+     ],
+     "scale": [
+      0.3,
+      0.5,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_19",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -1.2,
+      0.3,
+      1.3
+     ],
+     "rotation": [
+      0,
+      0.833886,
+      0,
+      -0.551937
+     ],
+     "scale": [
+      0.3,
+      0.6,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_20",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -0.4,
+      0.1,
+      1.3
+     ],
+     "rotation": [
+      0,
+      0.766044,
+      0,
+      -0.642788
+     ],
+     "scale": [
+      0.3,
+      0.2,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_21",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0.4,
+      0.15,
+      1.3
+     ],
+     "rotation": [
+      0,
+      0.688355,
+      0,
+      -0.725374
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_22",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      1.2,
+      0.2,
+      1.3
+     ],
+     "rotation": [
+      0,
+      0.601815,
+      0,
+      -0.798636
+     ],
+     "scale": [
+      0.3,
+      0.4,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_23",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      2,
+      0.25,
+      1.3
+     ],
+     "rotation": [
+      0,
+      0.507538,
+      0,
+      -0.861629
+     ],
+     "scale": [
+      0.3,
+      0.5,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "lamp_0",
+    "semantic_class": "ceiling_lamp",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -1.5,
+      2.85,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "ceiling_01"
+    }
+   },
+   {
+    "id": "lamp_1",
+    "semantic_class": "ceiling_lamp",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -0.5,
+      2.85,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "ceiling_01"
+    }
+   },
+   {
+    "id": "lamp_2",
+    "semantic_class": "ceiling_lamp",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0.5,
+      2.85,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "ceiling_01"
+    }
+   },
+   {
+    "id": "lamp_3",
+    "semantic_class": "ceiling_lamp",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      1.5,
+      2.85,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "ceiling_01"
+    }
+   },
+   {
+    "id": "picture_0",
+    "semantic_class": "picture",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.99,
+      1.7,
+      -2
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.02,
+      0.4,
+      0.6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "wall_01"
+    }
+   },
+   {
+    "id": "picture_1",
+    "semantic_class": "picture",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.99,
+      1.7,
+      -0.8
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.02,
+      0.4,
+      0.6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "wall_01"
+    }
+   },
+   {
+    "id": "picture_2",
+    "semantic_class": "picture",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.99,
+      1.7,
+      0.4
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.02,
+      0.4,
+      0.6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "wall_01"
+    }
+   },
+   {
+    "id": "picture_3",
+    "semantic_class": "picture",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.99,
+      1.7,
+      1.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.02,
+      0.4,
+      0.6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "wall_01"
+    }
+   }
+  ],
+  "lights": [
+   {
+    "id": "sun_01",
+    "type": "directional",
+    "direction": [
+     -0.4,
+     -1,
+     -0.3
+    ],
+    "color": [
+     1,
+     1,
+     1
+    ],
+    "intensity": 2
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam_main",
+    "position": [
+     4,
+     2.5,
+     4
+    ],
+    "target": [
+     0,
+     0.8,
+     0
+    ],
+    "fov_y_deg": 50,
+    "near": 0.1,
+    "far": 30
+   }
+  ]
+ },
+ "cases": [
+  {
+   "case_id": "synthetic_20_correct",
+   "alteration": "correct",
+   "patch": [],
+   "expected": {
+    "result": "pass",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_20_lifted_2mm",
+   "alteration": "lifted_2mm",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/1",
+     "value": 0.202
+    }
+   ],
+   "expected": {
+    "result": "pass",
+    "failures": [],
+    "measured": 0.002
+   }
+  },
+  {
+   "case_id": "synthetic_20_lifted_1cm",
+   "alteration": "lifted_1cm",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/1",
+     "value": 0.21
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:crate_7"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_20_lifted_35cm",
+   "alteration": "lifted_35cm",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/1",
+     "value": 0.55
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:crate_7"
+    ],
+    "measured": 0.35
+   }
+  },
+  {
+   "case_id": "synthetic_20_sunk_1cm",
+   "alteration": "sunk_1cm",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/1",
+     "value": 0.19
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:crate_7+floor_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_20_sunk_4cm",
+   "alteration": "sunk_4cm",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/1",
+     "value": 0.16
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:crate_7+floor_01"
+    ],
+    "measured": 0.04
+   }
+  },
+  {
+   "case_id": "synthetic_20_overlapping",
+   "alteration": "overlapping",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/0",
+     "value": 0.42
+    },
+    {
+     "path": "/entities/10/transform/position/2",
+     "value": -0.89
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:crate_7+crate_9"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_20_support_not_declared",
+   "alteration": "support_not_declared",
+   "patch": [
+    {
+     "path": "/entities/10/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:crate_7"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_20_floating_without_support",
+   "alteration": "floating_without_support",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/1",
+     "value": 0.55
+    },
+    {
+     "path": "/entities/10/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:crate_7"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_20_false_support",
+   "alteration": "false_support",
+   "patch": [
+    {
+     "path": "/entities/10/support/target_id",
+     "value": "lamp_0"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:crate_7"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_20_missing_support_target",
+   "alteration": "missing_support_target",
+   "patch": [
+    {
+     "path": "/entities/10/support/target_id",
+     "value": "nowhere_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "schema.validity:"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_20_unknown_class",
+   "alteration": "unknown_class",
+   "patch": [
+    {
+     "path": "/entities/10/semantic_class",
+     "value": "artifact"
+    }
+   ],
+   "expected": {
+    "result": "pass_with_unknowns",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_20_outside_bounds",
+   "alteration": "outside_bounds",
+   "patch": [
+    {
+     "path": "/entities/10/transform/position/0",
+     "value": 6
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "bounds.overshoot:crate_7",
+     "support.gap:crate_7"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_20_oversized",
+   "alteration": "oversized",
+   "patch": [
+    {
+     "path": "/entities/10/transform/scale",
+     "value": [
+      0.3,
+      1.95,
+      0.3
+     ]
+    },
+    {
+     "path": "/entities/10/transform/position/1",
+     "value": 0.975
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "scale.height:crate_7"
+    ],
+    "measured": 1.95
+   }
+  }
+ ]
+}

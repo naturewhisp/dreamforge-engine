@@ -1,0 +1,476 @@
+{
+ "split": "verification",
+ "subject": "crate_01",
+ "neighbour": "crate_02",
+ "elsewhere": "ramp_01",
+ "scene": {
+  "schema_version": "0.1",
+  "scene_id": "synthetic_13",
+  "seed": 13,
+  "bounds": {
+   "min": [
+    -4,
+    -0.5,
+    -4
+   ],
+   "max": [
+    4,
+    6,
+    4
+   ]
+  },
+  "environment": {
+   "ambient_color": [
+    1,
+    1,
+    1
+   ],
+   "ambient_intensity": 0.4
+  },
+  "materials": [
+   {
+    "id": "mat_plain",
+    "base_color": [
+     0.7,
+     0.7,
+     0.7
+    ],
+    "roughness": 0.8,
+    "metallic": 0
+   }
+  ],
+  "entities": [
+   {
+    "id": "floor_01",
+    "semantic_class": "floor",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      6,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "ramp_01",
+    "semantic_class": "ramp",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0,
+      0.436525,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0.130526,
+      0.991445
+     ],
+     "scale": [
+      3,
+      0.1,
+      1.5
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_ramp",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -0.064705,
+      0.678006,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0.130526,
+      0.991445
+     ],
+     "scale": [
+      0.4,
+      0.4,
+      0.4
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "ramp_01"
+    }
+   },
+   {
+    "id": "crate_01",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0,
+      0.25,
+      1.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "crate_02",
+    "semantic_class": "crate",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      1,
+      0.3,
+      1.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.4,
+      0.6,
+      0.4
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   }
+  ],
+  "lights": [
+   {
+    "id": "sun_01",
+    "type": "directional",
+    "direction": [
+     -0.4,
+     -1,
+     -0.3
+    ],
+    "color": [
+     1,
+     1,
+     1
+    ],
+    "intensity": 2
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam_main",
+    "position": [
+     4,
+     2.5,
+     4
+    ],
+    "target": [
+     0,
+     0.8,
+     0
+    ],
+    "fov_y_deg": 50,
+    "near": 0.1,
+    "far": 30
+   }
+  ]
+ },
+ "cases": [
+  {
+   "case_id": "synthetic_13_correct",
+   "alteration": "correct",
+   "patch": [],
+   "expected": {
+    "result": "pass",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_13_lifted_2mm",
+   "alteration": "lifted_2mm",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/1",
+     "value": 0.252
+    }
+   ],
+   "expected": {
+    "result": "pass",
+    "failures": [],
+    "measured": 0.002
+   }
+  },
+  {
+   "case_id": "synthetic_13_lifted_1cm",
+   "alteration": "lifted_1cm",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/1",
+     "value": 0.26
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:crate_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_13_lifted_35cm",
+   "alteration": "lifted_35cm",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/1",
+     "value": 0.6
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:crate_01"
+    ],
+    "measured": 0.35
+   }
+  },
+  {
+   "case_id": "synthetic_13_sunk_1cm",
+   "alteration": "sunk_1cm",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/1",
+     "value": 0.24
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:crate_01+floor_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_13_sunk_4cm",
+   "alteration": "sunk_4cm",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/1",
+     "value": 0.21
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:crate_01+floor_01"
+    ],
+    "measured": 0.04
+   }
+  },
+  {
+   "case_id": "synthetic_13_overlapping",
+   "alteration": "overlapping",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/0",
+     "value": 1.02
+    },
+    {
+     "path": "/entities/3/transform/position/2",
+     "value": 1.61
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:crate_01+crate_02"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_13_support_not_declared",
+   "alteration": "support_not_declared",
+   "patch": [
+    {
+     "path": "/entities/3/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:crate_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_13_floating_without_support",
+   "alteration": "floating_without_support",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/1",
+     "value": 0.6
+    },
+    {
+     "path": "/entities/3/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:crate_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_13_false_support",
+   "alteration": "false_support",
+   "patch": [
+    {
+     "path": "/entities/3/support/target_id",
+     "value": "ramp_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:crate_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_13_missing_support_target",
+   "alteration": "missing_support_target",
+   "patch": [
+    {
+     "path": "/entities/3/support/target_id",
+     "value": "nowhere_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "schema.validity:"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_13_unknown_class",
+   "alteration": "unknown_class",
+   "patch": [
+    {
+     "path": "/entities/3/semantic_class",
+     "value": "artifact"
+    }
+   ],
+   "expected": {
+    "result": "pass_with_unknowns",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_13_outside_bounds",
+   "alteration": "outside_bounds",
+   "patch": [
+    {
+     "path": "/entities/3/transform/position/0",
+     "value": 6
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "bounds.overshoot:crate_01",
+     "support.gap:crate_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_13_oversized",
+   "alteration": "oversized",
+   "patch": [
+    {
+     "path": "/entities/3/transform/scale",
+     "value": [
+      0.5,
+      1.95,
+      0.5
+     ]
+    },
+    {
+     "path": "/entities/3/transform/position/1",
+     "value": 0.975
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "scale.height:crate_01"
+    ],
+    "measured": 1.95
+   }
+  }
+ ]
+}

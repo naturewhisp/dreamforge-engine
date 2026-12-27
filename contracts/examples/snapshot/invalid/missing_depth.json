@@ -1,0 +1,28 @@
+{
+  "why": "La passata depth è obbligatoria",
+  "expected_path": "/views/0/files",
+  "instance": {
+    "schema_version": "0.1",
+    "snapshot_id": "snap_0001",
+    "state_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "renderer": {
+      "name": "web",
+      "version": "0.1.0",
+      "backend": "webgl2",
+      "adapter": "da rilevare"
+    },
+    "views": [
+      {
+        "camera_id": "cam_main",
+        "files": {
+          "rgb": "cam_main_rgb.png",
+          "entity_id": "cam_main_id.png"
+        },
+        "entity_colors": {
+          "floor_01": 1,
+          "chair_01": 2
+        }
+      }
+    ]
+  }
+}

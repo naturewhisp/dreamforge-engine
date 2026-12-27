@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Risultati locali
+/runs/
+*.sqlite
+*.sqlite-*
+fixed.json

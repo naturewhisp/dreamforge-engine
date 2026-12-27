@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "mandate_id": "mandate_0002",
+  "mission": "Esplora disposizioni insolite di un soggiorno",
+  "limits": {
+    "max_entities_per_scene": 40,
+    "primitives_only": true
+  },
+  "budget": {
+    "wall_clock_minutes": 480,
+    "max_tasks": 300,
+    "max_attempts_per_task": 4,
+    "disk_mb": 20000
+  },
+  "dream_budget": {
+    "wall_clock_minutes": 120,
+    "max_holdout_runs": 2
+  },
+  "seed": 42
+}

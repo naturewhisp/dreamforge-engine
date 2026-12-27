@@ -1,0 +1,507 @@
+{
+ "split": "calibration",
+ "subject": "book_c",
+ "neighbour": "book_d",
+ "elsewhere": "book_a",
+ "scene": {
+  "schema_version": "0.1",
+  "scene_id": "synthetic_03",
+  "seed": 3,
+  "bounds": {
+   "min": [
+    -4,
+    -0.5,
+    -4
+   ],
+   "max": [
+    4,
+    6,
+    4
+   ]
+  },
+  "environment": {
+   "ambient_color": [
+    1,
+    1,
+    1
+   ],
+   "ambient_intensity": 0.4
+  },
+  "materials": [
+   {
+    "id": "mat_plain",
+    "base_color": [
+     0.7,
+     0.7,
+     0.7
+    ],
+    "roughness": 0.8,
+    "metallic": 0
+   }
+  ],
+  "entities": [
+   {
+    "id": "floor_01",
+    "semantic_class": "floor",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      6,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "shelf_01",
+    "semantic_class": "bookshelf",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0,
+      0.9,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.9,
+      1.8,
+      0.3
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "book_a",
+    "semantic_class": "book",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -0.2,
+      1.815,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.2,
+      0.03,
+      0.15
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "shelf_01"
+    }
+   },
+   {
+    "id": "book_b",
+    "semantic_class": "book",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -0.2,
+      1.8425,
+      0
+     ],
+     "rotation": [
+      0,
+      0.104528,
+      0,
+      0.994522
+     ],
+     "scale": [
+      0.18,
+      0.025,
+      0.14
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "book_a"
+    }
+   },
+   {
+    "id": "book_c",
+    "semantic_class": "book",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0.3,
+      1.82,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.17,
+      0.04,
+      0.12
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "shelf_01"
+    }
+   },
+   {
+    "id": "book_d",
+    "semantic_class": "book",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      0.05,
+      1.815,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.12,
+      0.03,
+      0.17
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "shelf_01"
+    }
+   }
+  ],
+  "lights": [
+   {
+    "id": "sun_01",
+    "type": "directional",
+    "direction": [
+     -0.4,
+     -1,
+     -0.3
+    ],
+    "color": [
+     1,
+     1,
+     1
+    ],
+    "intensity": 2
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam_main",
+    "position": [
+     4,
+     2.5,
+     4
+    ],
+    "target": [
+     0,
+     0.8,
+     0
+    ],
+    "fov_y_deg": 50,
+    "near": 0.1,
+    "far": 30
+   }
+  ]
+ },
+ "cases": [
+  {
+   "case_id": "synthetic_03_correct",
+   "alteration": "correct",
+   "patch": [],
+   "expected": {
+    "result": "pass",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_03_lifted_2mm",
+   "alteration": "lifted_2mm",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/1",
+     "value": 1.822
+    }
+   ],
+   "expected": {
+    "result": "pass",
+    "failures": [],
+    "measured": 0.002
+   }
+  },
+  {
+   "case_id": "synthetic_03_lifted_1cm",
+   "alteration": "lifted_1cm",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/1",
+     "value": 1.83
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:book_c"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_03_lifted_35cm",
+   "alteration": "lifted_35cm",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/1",
+     "value": 2.17
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:book_c"
+    ],
+    "measured": 0.35
+   }
+  },
+  {
+   "case_id": "synthetic_03_sunk_1cm",
+   "alteration": "sunk_1cm",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/1",
+     "value": 1.81
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:book_c+shelf_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_03_sunk_4cm",
+   "alteration": "sunk_4cm",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/1",
+     "value": 1.78
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:book_c+shelf_01"
+    ],
+    "measured": 0.04
+   }
+  },
+  {
+   "case_id": "synthetic_03_overlapping",
+   "alteration": "overlapping",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/0",
+     "value": 0.07
+    },
+    {
+     "path": "/entities/4/transform/position/2",
+     "value": 0.01
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:book_c+book_d"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_03_support_not_declared",
+   "alteration": "support_not_declared",
+   "patch": [
+    {
+     "path": "/entities/4/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:book_c"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_03_floating_without_support",
+   "alteration": "floating_without_support",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/1",
+     "value": 2.17
+    },
+    {
+     "path": "/entities/4/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:book_c"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_03_false_support",
+   "alteration": "false_support",
+   "patch": [
+    {
+     "path": "/entities/4/support/target_id",
+     "value": "book_a"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:book_c"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_03_missing_support_target",
+   "alteration": "missing_support_target",
+   "patch": [
+    {
+     "path": "/entities/4/support/target_id",
+     "value": "nowhere_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "schema.validity:"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_03_unknown_class",
+   "alteration": "unknown_class",
+   "patch": [
+    {
+     "path": "/entities/4/semantic_class",
+     "value": "artifact"
+    }
+   ],
+   "expected": {
+    "result": "pass_with_unknowns",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_03_outside_bounds",
+   "alteration": "outside_bounds",
+   "patch": [
+    {
+     "path": "/entities/4/transform/position/0",
+     "value": 6
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "bounds.overshoot:book_c",
+     "support.gap:book_c"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_03_oversized",
+   "alteration": "oversized",
+   "patch": [
+    {
+     "path": "/entities/4/transform/scale",
+     "value": [
+      0.17,
+      0.13,
+      0.12
+     ]
+    },
+    {
+     "path": "/entities/4/transform/position/1",
+     "value": 1.865
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "scale.height:book_c"
+    ],
+    "measured": 0.13
+   }
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/class_catalog.schema.json",
+  "title": "Catalogo delle classi",
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "height_m",
+      "footprint_m",
+      "allowed_support"
+    ],
+    "properties": {
+      "height_m": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "footprint_m": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "allowed_support": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "surface",
+            "attached",
+            "none"
+          ]
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    }
+  }
+}

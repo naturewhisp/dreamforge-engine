@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "report_id": "ver_0002",
+  "state_hash": null,
+  "base_state_hash": null,
+  "verifier_version": "0.1.0",
+  "result": "fail",
+  "checks": [
+    {
+      "check": "schema",
+      "quantity": "validity",
+      "status": "fail",
+      "origin": "new",
+      "entity_ids": [],
+      "measured": null,
+      "unit": null,
+      "detail": "/entities/1: manca support"
+    }
+  ]
+}

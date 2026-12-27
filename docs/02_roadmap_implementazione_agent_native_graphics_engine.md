@@ -31,6 +31,8 @@ Fino all'MVP servono 10-16 settimane. Con il ciclo dream, 14-22.
 
 ## 2. M0: contratti e verificatore
 
+**Stato al 2026-12-27:** sviluppo completato, mancano le verifiche su Windows. Dettagli in `06_risultati_m0.md`.
+
 **Obiettivo:** poter dire con certezza, senza AI e senza rendering, se una scena è corretta.
 
 **Attività**
@@ -65,6 +67,8 @@ Il caso "luce errata" della versione 1.0 passa a M2: dipende dal giudizio visivo
 - hash identici su Windows e Linux;
 - applicare due volte lo stesso delta alla stessa base dà lo stesso hash;
 - base della VRAM registrata.
+
+Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'elenco dei predicati.
 
 ---
 

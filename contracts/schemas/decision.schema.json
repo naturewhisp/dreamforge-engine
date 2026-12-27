@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/decision.schema.json",
+  "title": "Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_id",
+    "run_id",
+    "task_id",
+    "class",
+    "subject",
+    "outcome",
+    "decided_by",
+    "rule_id",
+    "evidence",
+    "alternatives",
+    "rationale"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "decision_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "class": {
+      "enum": [
+        "operational",
+        "strategic",
+        "evolutionary"
+      ]
+    },
+    "subject": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "outcome": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "decided_by": {
+      "enum": [
+        "kernel",
+        "director",
+        "architect",
+        "critic",
+        "dreamer",
+        "challenger"
+      ]
+    },
+    "rule_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[RKP][1-9][0-9]*_[a-z_]+$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 280
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decided_by": {
+            "const": "kernel"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rule_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "class": {
+            "const": "strategic"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "alternatives": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

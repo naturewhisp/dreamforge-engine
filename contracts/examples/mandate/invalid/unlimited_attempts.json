@@ -1,0 +1,27 @@
+{
+  "why": "I tentativi hanno sempre un limite",
+  "expected_path": "/budget/max_attempts_per_task",
+  "instance": {
+    "schema_version": "0.1",
+    "mandate_id": "mandate_0001",
+    "mission": "Costruisci dieci stanze arredate in modo plausibile, tutte diverse tra loro",
+    "targets": {
+      "accepted_scenes": 10
+    },
+    "limits": {
+      "max_entities_per_scene": 40,
+      "primitives_only": true
+    },
+    "budget": {
+      "wall_clock_minutes": 480,
+      "max_tasks": 300,
+      "max_attempts_per_task": 0,
+      "disk_mb": 20000
+    },
+    "dream_budget": {
+      "wall_clock_minutes": 120,
+      "max_holdout_runs": 2
+    },
+    "seed": 42
+  }
+}

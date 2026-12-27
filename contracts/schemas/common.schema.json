@@ -1,0 +1,688 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamforge.local/schemas/0.1/common.schema.json",
+  "title": "Definizioni comuni",
+  "$defs": {
+    "version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "state_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "axis": {
+      "enum": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    "coordinate": {
+      "type": "number",
+      "minimum": -1000,
+      "maximum": 1000
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/coordinate"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "scale3": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1000
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "quaternion": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 1
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "color": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "support": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "surface",
+            "attached",
+            "none"
+          ]
+        }
+      },
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "target_id"
+          ],
+          "properties": {
+            "type": {
+              "const": "surface"
+            },
+            "target_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "target_id"
+          ],
+          "properties": {
+            "type": {
+              "const": "attached"
+            },
+            "target_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "none"
+            }
+          }
+        }
+      ]
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "base_color",
+        "roughness",
+        "metallic"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "base_color": {
+          "$ref": "common.schema.json#/$defs/color"
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metallic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "semantic_class",
+        "mesh",
+        "transform",
+        "material_id",
+        "body",
+        "support"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "semantic_class": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "mesh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "primitive"
+          ],
+          "properties": {
+            "primitive": {
+              "enum": [
+                "cube",
+                "sphere",
+                "cylinder",
+                "capsule",
+                "plane"
+              ]
+            }
+          }
+        },
+        "transform": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "position",
+            "rotation",
+            "scale"
+          ],
+          "properties": {
+            "position": {
+              "$ref": "common.schema.json#/$defs/vec3"
+            },
+            "rotation": {
+              "$ref": "common.schema.json#/$defs/quaternion"
+            },
+            "scale": {
+              "$ref": "common.schema.json#/$defs/scale3"
+            }
+          }
+        },
+        "material_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "body": {
+          "enum": [
+            "static",
+            "dynamic"
+          ]
+        },
+        "support": {
+          "$ref": "common.schema.json#/$defs/support"
+        }
+      }
+    },
+    "light": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "directional",
+            "point"
+          ]
+        }
+      },
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "direction",
+            "color",
+            "intensity"
+          ],
+          "properties": {
+            "type": {
+              "const": "directional"
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "direction": {
+              "$ref": "common.schema.json#/$defs/vec3"
+            },
+            "color": {
+              "$ref": "common.schema.json#/$defs/color"
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "position",
+            "color",
+            "intensity"
+          ],
+          "properties": {
+            "type": {
+              "const": "point"
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "position": {
+              "$ref": "common.schema.json#/$defs/vec3"
+            },
+            "color": {
+              "$ref": "common.schema.json#/$defs/color"
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          }
+        }
+      ]
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "position",
+        "target",
+        "fov_y_deg",
+        "near",
+        "far"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "position": {
+          "$ref": "common.schema.json#/$defs/vec3"
+        },
+        "target": {
+          "$ref": "common.schema.json#/$defs/vec3"
+        },
+        "fov_y_deg": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 170
+        },
+        "near": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "far": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "model_profile_id",
+        "prompt_version_id"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "director",
+            "architect",
+            "critic",
+            "dreamer",
+            "challenger"
+          ]
+        },
+        "model_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "prompt_version_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "add_entity",
+            "remove_entity",
+            "translate",
+            "set_position",
+            "rotate",
+            "set_scale",
+            "set_support",
+            "set_material",
+            "add_material",
+            "add_light",
+            "set_light",
+            "add_camera",
+            "set_camera",
+            "call_skill"
+          ]
+        }
+      },
+      "discriminator": {
+        "propertyName": "op"
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity"
+          ],
+          "properties": {
+            "op": {
+              "const": "add_entity"
+            },
+            "entity": {
+              "$ref": "common.schema.json#/$defs/entity"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity_id"
+          ],
+          "properties": {
+            "op": {
+              "const": "remove_entity"
+            },
+            "entity_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity_id",
+            "axis",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "translate"
+            },
+            "entity_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "axis": {
+              "$ref": "common.schema.json#/$defs/axis"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/coordinate"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity_id",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "set_position"
+            },
+            "entity_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/vec3"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity_id",
+            "axis",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "rotate"
+            },
+            "entity_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "axis": {
+              "$ref": "common.schema.json#/$defs/axis"
+            },
+            "value": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity_id",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "set_scale"
+            },
+            "entity_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/scale3"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity_id",
+            "support"
+          ],
+          "properties": {
+            "op": {
+              "const": "set_support"
+            },
+            "entity_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "support": {
+              "$ref": "common.schema.json#/$defs/support"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "entity_id",
+            "material_id"
+          ],
+          "properties": {
+            "op": {
+              "const": "set_material"
+            },
+            "entity_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "material_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "material"
+          ],
+          "properties": {
+            "op": {
+              "const": "add_material"
+            },
+            "material": {
+              "$ref": "common.schema.json#/$defs/material"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "light"
+          ],
+          "properties": {
+            "op": {
+              "const": "add_light"
+            },
+            "light": {
+              "$ref": "common.schema.json#/$defs/light"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "light"
+          ],
+          "properties": {
+            "op": {
+              "const": "set_light"
+            },
+            "light": {
+              "$ref": "common.schema.json#/$defs/light"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "camera"
+          ],
+          "properties": {
+            "op": {
+              "const": "add_camera"
+            },
+            "camera": {
+              "$ref": "common.schema.json#/$defs/camera"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "camera"
+          ],
+          "properties": {
+            "op": {
+              "const": "set_camera"
+            },
+            "camera": {
+              "$ref": "common.schema.json#/$defs/camera"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "skill_id",
+            "args"
+          ],
+          "properties": {
+            "op": {
+              "const": "call_skill"
+            },
+            "skill_id": {
+              "enum": [
+                "place_on_surface"
+              ]
+            },
+            "args": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "entity_id",
+                "surface_id"
+              ],
+              "properties": {
+                "entity_id": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "surface_id": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "x": {
+                  "$ref": "common.schema.json#/$defs/coordinate"
+                },
+                "z": {
+                  "$ref": "common.schema.json#/$defs/coordinate"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,568 @@
+{
+ "split": "verification",
+ "subject": "cup_01",
+ "neighbour": "book_01",
+ "elsewhere": "chair_01",
+ "scene": {
+  "schema_version": "0.1",
+  "scene_id": "synthetic_12",
+  "seed": 12,
+  "bounds": {
+   "min": [
+    -4,
+    -0.5,
+    -4
+   ],
+   "max": [
+    4,
+    6,
+    4
+   ]
+  },
+  "environment": {
+   "ambient_color": [
+    1,
+    1,
+    1
+   ],
+   "ambient_intensity": 0.4
+  },
+  "materials": [
+   {
+    "id": "mat_plain",
+    "base_color": [
+     0.7,
+     0.7,
+     0.7
+    ],
+    "roughness": 0.8,
+    "metallic": 0
+   }
+  ],
+  "entities": [
+   {
+    "id": "floor_01",
+    "semantic_class": "floor",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      6,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "wall_01",
+    "semantic_class": "wall",
+    "mesh": {
+     "primitive": "plane"
+    },
+    "transform": {
+     "position": [
+      -3,
+      1.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      -0.707107,
+      0.707107
+     ],
+     "scale": [
+      3,
+      1,
+      6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "static",
+    "support": {
+     "type": "none"
+    }
+   },
+   {
+    "id": "desk_01",
+    "semantic_class": "table",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.6,
+      0.37,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.7,
+      0.74,
+      1.6
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "monitor_01",
+    "semantic_class": "monitor",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.8,
+      0.94,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.06,
+      0.4,
+      0.7
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "desk_01"
+    }
+   },
+   {
+    "id": "monitor_02",
+    "semantic_class": "monitor",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.975,
+      1.7,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.05,
+      0.5,
+      0.9
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "attached",
+     "target_id": "wall_01"
+    }
+   },
+   {
+    "id": "chair_01",
+    "semantic_class": "chair",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -1.7,
+      0.525,
+      0
+     ],
+     "rotation": [
+      0,
+      0.642788,
+      0,
+      0.766044
+     ],
+     "scale": [
+      0.55,
+      1.05,
+      0.55
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "floor_01"
+    }
+   },
+   {
+    "id": "book_01",
+    "semantic_class": "book",
+    "mesh": {
+     "primitive": "cube"
+    },
+    "transform": {
+     "position": [
+      -2.45,
+      0.75,
+      0.5
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.2,
+      0.02,
+      0.28
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "desk_01"
+    }
+   },
+   {
+    "id": "cup_01",
+    "semantic_class": "cup",
+    "mesh": {
+     "primitive": "cylinder"
+    },
+    "transform": {
+     "position": [
+      -2.45,
+      0.79,
+      -0.5
+     ],
+     "rotation": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "scale": [
+      0.08,
+      0.1,
+      0.08
+     ]
+    },
+    "material_id": "mat_plain",
+    "body": "dynamic",
+    "support": {
+     "type": "surface",
+     "target_id": "desk_01"
+    }
+   }
+  ],
+  "lights": [
+   {
+    "id": "sun_01",
+    "type": "directional",
+    "direction": [
+     -0.4,
+     -1,
+     -0.3
+    ],
+    "color": [
+     1,
+     1,
+     1
+    ],
+    "intensity": 2
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam_main",
+    "position": [
+     4,
+     2.5,
+     4
+    ],
+    "target": [
+     0,
+     0.8,
+     0
+    ],
+    "fov_y_deg": 50,
+    "near": 0.1,
+    "far": 30
+   }
+  ]
+ },
+ "cases": [
+  {
+   "case_id": "synthetic_12_correct",
+   "alteration": "correct",
+   "patch": [],
+   "expected": {
+    "result": "pass",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_12_lifted_2mm",
+   "alteration": "lifted_2mm",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/1",
+     "value": 0.792
+    }
+   ],
+   "expected": {
+    "result": "pass",
+    "failures": [],
+    "measured": 0.002
+   }
+  },
+  {
+   "case_id": "synthetic_12_lifted_1cm",
+   "alteration": "lifted_1cm",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/1",
+     "value": 0.8
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:cup_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_12_lifted_35cm",
+   "alteration": "lifted_35cm",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/1",
+     "value": 1.14
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:cup_01"
+    ],
+    "measured": 0.35
+   }
+  },
+  {
+   "case_id": "synthetic_12_sunk_1cm",
+   "alteration": "sunk_1cm",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/1",
+     "value": 0.78
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:cup_01+desk_01"
+    ],
+    "measured": 0.01
+   }
+  },
+  {
+   "case_id": "synthetic_12_sunk_4cm",
+   "alteration": "sunk_4cm",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/1",
+     "value": 0.75
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:cup_01+desk_01"
+    ],
+    "measured": 0.04
+   }
+  },
+  {
+   "case_id": "synthetic_12_overlapping",
+   "alteration": "overlapping",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/0",
+     "value": -2.43
+    },
+    {
+     "path": "/entities/7/transform/position/2",
+     "value": 0.51
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "penetration.depth:book_01+cup_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_12_support_not_declared",
+   "alteration": "support_not_declared",
+   "patch": [
+    {
+     "path": "/entities/7/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:cup_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_12_floating_without_support",
+   "alteration": "floating_without_support",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/1",
+     "value": 1.14
+    },
+    {
+     "path": "/entities/7/support",
+     "value": {
+      "type": "none"
+     }
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "class.support_type:cup_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_12_false_support",
+   "alteration": "false_support",
+   "patch": [
+    {
+     "path": "/entities/7/support/target_id",
+     "value": "chair_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "support.gap:cup_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_12_missing_support_target",
+   "alteration": "missing_support_target",
+   "patch": [
+    {
+     "path": "/entities/7/support/target_id",
+     "value": "nowhere_01"
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "schema.validity:"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_12_unknown_class",
+   "alteration": "unknown_class",
+   "patch": [
+    {
+     "path": "/entities/7/semantic_class",
+     "value": "artifact"
+    }
+   ],
+   "expected": {
+    "result": "pass_with_unknowns",
+    "failures": []
+   }
+  },
+  {
+   "case_id": "synthetic_12_outside_bounds",
+   "alteration": "outside_bounds",
+   "patch": [
+    {
+     "path": "/entities/7/transform/position/0",
+     "value": 6
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "bounds.overshoot:cup_01",
+     "support.gap:cup_01"
+    ]
+   }
+  },
+  {
+   "case_id": "synthetic_12_oversized",
+   "alteration": "oversized",
+   "patch": [
+    {
+     "path": "/entities/7/transform/scale",
+     "value": [
+      0.08,
+      0.208,
+      0.08
+     ]
+    },
+    {
+     "path": "/entities/7/transform/position/1",
+     "value": 0.844
+    }
+   ],
+   "expected": {
+    "result": "fail",
+    "failures": [
+     "scale.height:cup_01"
+    ],
+    "measured": 0.208
+   }
+  }
+ ]
+}

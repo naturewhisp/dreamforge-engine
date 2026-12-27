@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1",
+  "critique_id": "crit_0002",
+  "snapshot_id": "snap_0001",
+  "author": {
+    "role": "critic",
+    "model_profile_id": "local_main",
+    "prompt_version_id": "critic_001"
+  },
+  "verdict": "reject",
+  "findings": [
+    {
+      "aspect": "intent_match",
+      "severity": "high",
+      "entity_ids": [],
+      "view": "cam_main",
+      "observation": "Manca il tavolo richiesto",
+      "suggestion": "Aggiungere un tavolo"
+    }
+  ]
+}

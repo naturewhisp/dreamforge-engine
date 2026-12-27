@@ -1,0 +1,27 @@
+{
+  "why": "La geometria spetta al verificatore",
+  "expected_path": "/findings/0/aspect",
+  "instance": {
+    "schema_version": "0.1",
+    "critique_id": "crit_0001",
+    "snapshot_id": "snap_0001",
+    "author": {
+      "role": "critic",
+      "model_profile_id": "local_main",
+      "prompt_version_id": "critic_001"
+    },
+    "verdict": "reject",
+    "findings": [
+      {
+        "aspect": "floating",
+        "severity": "medium",
+        "entity_ids": [
+          "chair_01"
+        ],
+        "view": "cam_main",
+        "observation": "Il lato della sedia verso la camera è quasi nero",
+        "suggestion": "Aggiungere una luce di riempimento dal lato della camera"
+      }
+    ]
+  }
+}
