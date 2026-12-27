@@ -1,0 +1,69 @@
+# Ricerca e fonti
+
+**Data della ricerca:** 2026-12-27
+
+Questo documento raccoglie le prove usate negli altri documenti e indica quanto sono solide.
+
+**Quanto è stato letto**
+
+- **P**: pagina o articolo consultato tramite un riassunto automatico del testo completo.
+- **E**: solo abstract o estratti restituiti dalla ricerca.
+
+Nessun articolo è stato letto per intero riga per riga. Prima di basare una scelta costosa su una fonte **E**, conviene aprirla.
+
+---
+
+## 1. Autonomia e cooperazione tra agenti
+
+| ID | Fonte | Che cosa ne ricaviamo | Letto |
+|---|---|---|---|
+| F1 | [Towards a Science of Scaling Agent Systems](https://arxiv.org/html/2512.08296v3) e [sintesi di Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/) | 180 configurazioni. Coordinamento utile nei compiti parallelizzabili (circa +81%), dannoso in quelli sequenziali. Errori amplificati 17,2 volte con agenti indipendenti, 4,4 con coordinamento centrale | E |
+| F2 | [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657v3) | 14 modi di fallire in tre gruppi: progettazione, disallineamento tra agenti, verifica | E |
+| F3 | [PatchBoard](https://arxiv.org/pdf/2605.29313v1) | Modifiche JSON validate da un kernel: 84,6% di successi contro 61,6% e 30,8% su 630 episodi. Token per successo: 45.500 contro 64.200 e 368.300. Accetta però il 43% delle affermazioni false ben formate. Un solo modello provato, confronti configurati dagli autori | P |
+| F4 | [LLM-Based Multi-Agent Blackboard System](https://arxiv.org/pdf/2510.01285) | La lavagna supera schemi con controllore rigido nella ricerca di dati, con miglioramenti relativi tra 13% e 57% | E |
+| F8 | [More Debate, Same Evidence](https://arxiv.org/pdf/2608.00243) e [Humans Correct Their Judgments Through Debate](https://arxiv.org/pdf/2610.28539) | Gruppi con lo stesso modello hanno errori correlati e tendono al conformismo. Il dibattito può spostare la decisione senza aggiungere prove indipendenti | E |
+| F14 | [Levels of Autonomy for AI Agents](https://arxiv.org/abs/2506.12469) | Cinque livelli definiti dal ruolo della persona | E |
+
+## 2. Scene 3D, verifica e giudizio visivo
+
+| ID | Fonte | Che cosa ne ricaviamo | Letto |
+|---|---|---|---|
+| F5 | [SAGE](https://arxiv.org/html/2602.10116v1) (CVPR 2026) | Stabilità: 80,3% senza critic, 84,1% solo visivo, 99,6% solo fisico, 100% con entrambi, che ottengono anche i punteggi visivi migliori. Usa modelli e hardware molto più grandi dei nostri | P |
+| F6 | [SceneCritic](https://arxiv.org/html/2604.13035v1) | Valutatore simbolico più vicino alle persone dei VLM, il cui accordo scende al 47,06% nelle scene complesse. Punteggi VLM variabili con vista e ripetizione | E |
+| F7 | [Code4Scene](https://arxiv.org/pdf/2609.36777) | **Prova contraria:** un valutatore VLM ben calibrato concorda con le preferenze umane nell'86,9% delle coppie | E |
+| F21 | [Panoramica dei motori 3D per agenti](https://voyager.so/blog/best-3d-engines-for-ai-agents), [MCP in Blender, Unreal e Godot](https://3dxdev.com/mcp-is-now-in-blender-unreal-and-godot-what-that-means/), [Zender](https://github.com/ankitc1010/zender), [Sculta](https://www.opensourcealternatives.to/item/sculta) | Il settore è affollato: Blender ha un server MCP ufficiale ed esistono motori headless per agenti | E, fonti secondarie |
+
+## 3. Miglioramento autonomo e rischi
+
+| ID | Fonte | Che cosa ne ricaviamo | Letto |
+|---|---|---|---|
+| F9 | [RewardHackingAgents](https://arxiv.org/html/2603.11337v1) | Studia agenti che sviluppano modelli: manipolazione del valutatore e fuga di dati di test sono modi di barare misurabili, da impedire con la struttura | E |
+| F10 | [Your Agent May Misevolve](https://arxiv.org/pdf/2509.26354) | L'auto-addestramento può ridurre la sicurezza del modello anche con dati innocui | E |
+| F11 | [Adversarial Hacker-Fixer Loops](https://arxiv.org/pdf/2606.08960) | Attacco e correzione alternati: successo degli attacchi dal 62% a 0% su KernelBench, su un insieme di attacchi tenuto separato | E |
+| F12 | [GEPA](https://arxiv.org/abs/2507.19457v2) (ICLR 2026) | Evoluzione dei prompt: in media +6% sull'apprendimento per rinforzo in sei compiti, fino a 35 volte meno prove | E |
+| F13 | [MemDream](https://arxiv.org/html/2609.34545) e [MindMemOS](https://arxiv.org/pdf/2608.12428) | Consolidamento offline della memoria con agenti dedicati, anche in prodotti commerciali | E |
+
+## 4. Modelli e piattaforma
+
+| ID | Fonte | Che cosa ne ricaviamo | Letto |
+|---|---|---|---|
+| F15 | [Gemma 4, panoramica](https://ai.google.dev/gemma/docs/core) e [scheda del modello](https://ai.google.dev/gemma/docs/core/model_card_4) | Cinque taglie: E2B, E4B, 12B, 26B A4B, 31B, tutte con immagini. A 4 bit i pesi sono circa 6,7 GB per la 12B e 4,5 GB per la E4B, contesto escluso | E |
+| F22 | [Modelli per 12 GB, ForgePC](https://forgepc.co.uk/picks/best-local-llms-for-12gb-vram-2026) e [PCSP](https://pcserverandparts.com/news/best-local-ai-models-2026/) | File reali della 12B tra 7,1 e 8 GB, circa 8,3 GB con contesto 32k e visione. Qwen 3.5 9B circa 6,6 GB | E, fonti commerciali |
+| F16 | [Rapier: determinismo in JavaScript](https://rapier.rs/docs/user_guides/javascript/determinism) e [in Rust](https://www.rapier.rs/docs/user_guides/rust/determinism) | Determinismo tra piattaforme con pacchetto o opzione dedicati. Seno e coseno di JavaScript non lo garantiscono | E |
+| F17 | [llama.cpp server](https://sources.debian.org/src/llama.cpp/6641%2Bdfsg-3/tools/server/README.md), segnalazioni [19466](https://github.com/ggml-org/llama.cpp/issues/19466) e [21690](https://github.com/ggml-org/llama.cpp/issues/21690) | Supporta immagini e JSON vincolato. Segnalati problemi con cache e modelli visivi e con la RAM di Gemma 4. Stato attuale non verificato | E |
+| F18 | [Forum NVIDIA su WDDM](https://forums.developer.nvidia.com/t/gpu-memory-usage-shows-n-a/169140) e [nota Microsoft sui contatori](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/gpu-process-memory-counters-report-wrong-value) | Memoria per processo non disponibile in `nvidia-smi`. Contatori di Windows imprecisi su alcune versioni | E |
+| F19 | [Specifica MCP](https://modelcontextprotocol.io/specification/) e [riepilogo delle novità 2026-07-28](https://github.com/microsoft/mcp-for-beginners/blob/main/01-CoreConcepts/mcp-2026-07-28.md) | Protocollo senza sessioni né handshake. Sampling, Roots e Logging deprecati | P la prima, E la seconda |
+| F20 | [Annuncio A2A 1.0](https://raw.githubusercontent.com/a2aproject/A2A/main/docs/announcing-1.0.md) | Prima versione stabile, con Agent Card firmate | E |
+
+---
+
+## 5. Dove le prove sono deboli
+
+- **Hardware diverso.** Quasi tutti gli studi usano modelli molto più grandi di quelli che stanno in 12 GB. I miglioramenti riportati potrebbero non ripetersi.
+- **Autonomia prolungata in locale.** Non abbiamo trovato studi su squadre di agenti 3D che lavorano per ore su una sola GPU consumer. La ricerca non era sistematica: potrebbero esistere.
+- **Tempi del ciclo.** L'idea che l'inferenza domini sul rendering è un ragionamento nostro. Va misurata.
+- **Scelta dei modelli.** Le indicazioni vengono da siti commerciali e cambiano di mese in mese.
+
+## 6. Quando aggiornare
+
+Rivedere F15, F17, F19 e F22 all'inizio di M2. Gli altri documenti citano solo le sigle, quindi basta correggere qui il collegamento e controllare i punti che citano la fonte.

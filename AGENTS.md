@@ -1,85 +1,90 @@
 # AGENTS.md
 
-## Missione del repository
+Regole per chi sviluppa questo repository, persone o agenti di programmazione. Gli agenti *interni* a DreamForge sono descritti nella specifica.
 
-Questo repository implementa un Agent-Native & Dream-Driven Graphics Engine pensato per sviluppo locale su singola workstation Windows con 12 GB VRAM, 64 GB RAM e SSD NVMe.
+## Missione
+
+DreamForge è un motore 3D in cui una squadra di agenti AI prende da sola tutte le decisioni, entro un mandato, su una singola workstation Windows con 12 GB di VRAM, 64 GB di RAM e SSD NVMe.
 
 Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 
+## Prima di iniziare
+
+1. Leggi `docs/02_roadmap_implementazione_agent_native_graphics_engine.md` e individua la milestone corrente.
+2. Leggi `docs/04_contratti_dati.md` se tocchi dati scambiati tra moduli.
+3. Controlla `docs/03_adr_decisioni_architetturali.md` prima di cambiare una scelta.
+
+**Milestone corrente: M0.**
+
 ## Regole assolute
 
-- Non assumere GPU cloud, cluster, memoria VRAM superiore a 12 GB o servizi remoti obbligatori.
-- Non introdurre dipendenze runtime pesanti senza motivazione tecnica documentata.
-- Non usare MCP, A2A, HTTP o JSON polling nel path real-time del motore.
-- Non implementare training QLoRA, zero-copy GPU interop o federazione A2A prima che le milestone precedenti siano completate.
-- Ogni modifica deve preservare la separazione tra `engine-core` e `agent-runtime`.
+- `engine-core` non importa nulla da `agent-runtime` e funziona senza AI.
+- Solo il kernel modifica lo stato. Gli agenti interni consegnano proposte.
+- Nessuno stato del sistema attende una persona. Ciò che non si risolve viene parcheggiato.
+- Gli agenti interni non hanno accesso a kernel, verificatore, suite `holdout`, mandato, budget, rete, shell o file fuori dall'area di lavoro.
+- Il verificatore geometrico ha diritto di veto sui difetti nuovi, peggiorati o da risolvere. Il critic visivo non giudica la geometria.
+- Non assumere GPU cloud, cluster, più di 12 GB di VRAM o servizi remoti obbligatori.
+- Non introdurre dipendenze pesanti senza motivazione scritta.
 
-## Architettura del repository
+## Protocolli
 
-- `engine-core/`: motore grafico/fisico deterministico, scene graph, snapshot diagnostici, scripting sandbox.
-- `agent-runtime/`: orchestrazione agentica, actor, critic, telemetry, dataset e valutazione.
-- `docs/`: specifiche, roadmap, ADR e note di progettazione.
-- `tools/`: script di benchmark, validazione, generazione dataset e manutenzione.
-- `examples/`: scene minime e casi di test riproducibili.
+- "Percorso real-time" significa rendering e simulazione dentro l'engine: lì niente HTTP, MCP o A2A.
+- Kernel ed engine comunicano con chiamate dirette o stdio JSON-RPC.
+- Kernel e server del modello possono usare HTTP su loopback.
 
-## Priorità di sviluppo
+## Cartelle
 
-1. Costruire un micromondo 3D verificabile.
-2. Implementare il loop Render-Observe-Correct.
-3. Salvare telemetria utile in SQLite.
-4. Misurare memoria, latenza e stabilità.
-5. Solo dopo valutare training, zero-copy e federazione esterna.
+- `contracts/`: schemi, esempi, catalogo delle classi, suite di conformità.
+- `engine-core/`: scena, delta, skill geometriche, verificatore, renderer.
+- `agent-runtime/`: kernel, ruoli, inferenza, ciclo dream.
+- `examples/`: scene minime riproducibili.
+- `benchmarks/`: suite `train` e `validation`, misure. La suite `holdout` sta fuori dal repository.
+- `tools/`: misura VRAM, validatore, report.
+- `docs/`: specifica, roadmap, ADR, contratti, fonti.
 
 ## Regole per engine-core
 
-- Il motore deve essere utilizzabile senza agenti AI.
-- Le API devono essere deterministiche e testabili.
-- Ogni snapshot diagnostico deve poter essere riprodotto da seed, scene state e camera state.
-- Evitare allocazioni non necessarie nel loop di rendering.
-- Ogni feature grafica deve avere almeno un test o esempio minimo.
+- API deterministiche e testabili.
+- Ogni snapshot è riproducibile da stato della scena, seed e camera.
+- Stessa scena, stesso hash, su Windows e Linux.
+- Ogni funzione grafica ha almeno un test o un esempio minimo.
+- Un controllo non applicabile restituisce `not_applicable`, mai `pass`.
 
 ## Regole per agent-runtime
 
-- Gli agenti devono produrre output strutturato, non testo libero.
-- Il critic non deve restituire chain-of-thought; deve restituire solo verifiche, errori e correzioni azionabili.
-- Ogni correzione deve riferirsi a entity ID stabili.
-- La telemetria deve distinguere tentativi falliti, critiche e payload approvato.
-- Non addestrare adapter se il dataset non è validato e versionato.
+- Ogni ruolo produce JSON vincolato al proprio schema, con motivazioni brevi. Niente chain-of-thought salvata.
+- Ogni correzione usa ID di entità stabili.
+- Ogni decisione lascia un record con prove e motivo.
+- I permessi si applicano nel kernel, non nel prompt.
+- Ogni ruolo ha una versione `mock`, così i test girano senza GPU.
+- Un ruolo nuovo va giustificato con un confronto contro la variante a un solo agente.
 
-## Testing e benchmark
+## Prima di considerare finita una modifica
 
-Prima di considerare completata una modifica, verificare almeno:
+- test unitari del modulo;
+- suite di conformità, se tocca l'engine;
+- scena di esempio riproducibile, se tocca il rendering;
+- misura di VRAM e RAM, se tocca rendering, inferenza o snapshot;
+- ripetizione di un registro esistente con stato finale identico, se tocca kernel o delta;
+- documenti aggiornati, se cambia un contratto o una decisione.
 
-- test unitari del modulo modificato;
-- scena esempio riproducibile, se la modifica tocca il rendering;
-- misurazione VRAM/RAM se la modifica tocca rendering, inferenza o snapshot;
-- nessuna regressione sui casi minimi già presenti.
+## Memoria GPU
 
-## Policy memoria
+- Picco totale: 10,5 GB. Renderer: 0,8 GB.
+- Un solo modello caricato alla volta. Rendering e inferenza a turno.
+- Nessuna crescita della memoria GPU condivisa rispetto alla misura a riposo.
 
-Target operativo:
+## Non ancora
 
-- nessun fallback WDDM intenzionale su memoria condivisa;
-- logging di VRAM usata nei benchmark;
-- snapshot iniziali piccoli e fissi;
-- batch size minimo per ogni pipeline AI locale;
-- preferire streaming e delta rispetto a payload completi.
+- LoRA o QLoRA: solo in M5, alle condizioni della roadmap.
+- Engine nativo: solo se scatta una soglia dell'ADR-003.
+- MCP e A2A: solo in M7.
+- Zero-copy GPU, editor visuale, plugin marketplace, asset fotorealistici: fuori perimetro.
 
-## Divieti temporanei
+## Stile
 
-Fino al completamento dell'MVP:
-
-- niente training notturno QLoRA;
-- niente CUDA/Vulkan/D3D zero-copy obbligatorio;
-- niente A2A produttivo;
-- niente plugin marketplace;
-- niente editor visuale completo;
-- niente generazione asset fotorealistici come requisito core.
-
-## Stile di contribuzione
-
-- Fare modifiche piccole e verificabili.
-- Aggiornare gli ADR quando si prende una decisione architetturale.
-- Non duplicare logica tra engine e agent runtime.
-- Preferire codice semplice, misurabile e debuggabile.
-- Documentare trade-off e limiti, non solo soluzioni.
+- Modifiche piccole e verificabili.
+- Un ADR per ogni decisione architetturale.
+- Codice semplice, misurabile e facile da ispezionare.
+- Documenta limiti e compromessi, non solo soluzioni.
+- I numeri non misurati vanno indicati come *valore iniziale*.

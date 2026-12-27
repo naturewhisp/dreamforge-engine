@@ -1,602 +1,503 @@
-# Specifica Tecnica di Sviluppo
-# Agent-Native & Dream-Driven Graphics Engine
+# Specifica tecnica
+# DreamForge Engine: motore grafico guidato da agenti autonomi
 
-**Versione:** 1.0 sviluppo  
-**Data:** 2026-06-03  
-**Ambiente vincolante:** Windows, singola workstation, GPU con 12 GB VRAM, 64 GB RAM, SSD NVMe  
-**Obiettivo:** costruire un motore grafico e operativo pensato nativamente per agenti AI locali, capace di generare, verificare e correggere scene 3D attraverso un ciclo deterministico `render -> observe -> correct`.
+**Versione:** 2.0 (sostituisce la 1.0 del 2026-06-03)
+**Data:** 2026-12-27
+**Ambiente vincolante:** Windows, singola workstation, GPU con 12 GB di VRAM, 64 GB di RAM, SSD NVMe
 
----
-
-## 1. Sintesi esecutiva
-
-Il progetto non deve essere trattato come un normale motore grafico con interfaccia umana sopra cui aggiungere agenti AI. Deve essere progettato come un **micromondo 3D verificabile**, dove ogni modifica prodotta da un agente è:
-
-1. rappresentata come delta strutturato;
-2. applicata a uno scene graph deterministico;
-3. renderizzata in viste diagnostiche;
-4. validata da un critic multimodale;
-5. consolidata in telemetria riutilizzabile.
-
-Il vincolo della macchina singola con 12 GB VRAM non è un dettaglio secondario: è il requisito architetturale primario. Tutte le decisioni tecniche devono evitare l'esaurimento della VRAM, il fallback di memoria condivisa Windows/WDDM, il parallelismo non controllato tra modelli e il trasferimento non necessario di texture o tensori.
-
-La strategia corretta è progressiva:
-
-- prima un prototipo web headless per validare il loop cognitivo;
-- poi un core nativo con `wgpu`/`wgpu-native`;
-- poi ottimizzazione locale dell'inferenza;
-- solo dopo training LoRA/QLoRA e federazione A2A.
+Le sigle `[F1]`, `[F2]`... rimandano a `05_ricerca_e_fonti.md`. I numeri indicati come *valore iniziale* sono ipotesi di partenza da calibrare con le misure, non risultati.
 
 ---
 
-## 2. Decisione progettuale: progetto unico o due progetti?
+## 1. Che cosa costruiamo
 
-### 2.1 Valutazione
+DreamForge è un sistema in cui più agenti AI cooperano per costruire e correggere scene 3D **prendendo da soli tutte le decisioni**. La persona assegna una missione e dei limiti, poi osserva. Non approva i singoli passi e non viene interpellata durante l'esecuzione.
 
-Il sistema contiene due domini con cicli di sviluppo differenti:
+Il sistema ha tre parti:
 
-| Dominio | Natura | Rischio | Frequenza di modifica |
-|---|---|---:|---:|
-| Engine deterministico 3D | infrastruttura grafica, fisica, scene graph, snapshot, IPC | alto | media |
-| Agentic development layer | orchestrazione agenti, prompt, critic, dataset, LoRA, MCP/A2A | molto alto | alta |
+1. **un motore deterministico**, che applica modifiche, misura la scena e la renderizza;
+2. **una squadra di agenti**, che decide che cosa fare, propone modifiche e giudica gli aspetti visivi;
+3. **un ciclo "dream"**, che a esecuzione ferma studia gli errori e migliora il modo di lavorare degli agenti.
 
-Separarli completamente in due prodotti indipendenti creerebbe attrito: l'agente ha bisogno di API engine progettate su misura e l'engine deve emettere telemetria utile agli agenti.
+### 1.1 Il principio centrale
 
-Fonderli in un singolo blocco monolitico sarebbe però pericoloso: renderebbe difficile testare l'engine senza AI, sostituire modelli, isolare bug e fare benchmark.
+> Gli agenti decidono tutto ciò che è decidibile. Il motore stabilisce ciò che è vero.
 
-### 2.2 Decisione raccomandata
+Autonomia non significa assenza di regole: ogni agente svolge da solo il proprio compito, nel proprio ruolo e con i propri vincoli. E regge solo se chi decide non può ingannare se stesso. Un agente può scegliere dove mettere una sedia, quando rinunciare a un'idea o quale strategia provare. Non può dichiarare che la sedia poggia a terra: quello lo misura il motore.
 
-Il progetto deve essere trattato come **un unico programma di sviluppo**, ma diviso in **due sottoprogetti/repository interni con contratti stabili**.
+### 1.2 Dove sta il valore
+
+Strumenti con cui un agente può pilotare una scena 3D ormai esistono, incluso un server MCP ufficiale per Blender [F21]. Un altro renderer comandabile da un LLM non sarebbe una novità. I tratti distintivi di DreamForge sono tre:
+
+- autonomia completa per ore, senza approvazioni;
+- ogni decisione verificata, motivata e rigiocabile;
+- miglioramento misurato tra un'esecuzione e l'altra, tutto in locale su 12 GB.
+
+Quando una scelta tecnica non serve a uno di questi tre punti, va rimandata.
+
+### 1.3 Fuori perimetro
+
+- Editor visuale, asset fotorealistici, plugin marketplace.
+- Modifica autonoma del codice sorgente del motore. In questa versione gli agenti agiscono su scene, strategie, memoria, skill e prompt.
+- Servizi cloud obbligatori.
+
+---
+
+## 2. Autonomia
+
+### 2.1 Livello di riferimento
+
+Usiamo la scala a cinque livelli di Feng, McDonald e Zhang, basata sul ruolo della persona: operatore, collaboratore, consulente, approvatore, osservatore [F14]. DreamForge punta al quinto: **la persona è osservatrice**.
+
+| Momento | Che cosa fa la persona | Che cosa fanno gli agenti |
+|---|---|---|
+| Prima | scrive il mandato | niente |
+| Durante | può guardare e può fermare tutto | decidono ed eseguono |
+| Dopo | legge il report, cambia il mandato se vuole | avviano il ciclo dream |
+
+### 2.2 Il mandato
+
+Il mandato è l'unico input umano. Contiene missione, obiettivi numerici facoltativi, limiti verificabili e budget. Il formato è in `04_contratti_dati.md`, §9. Più mandati possono stare in coda: finito uno, il sistema passa al successivo.
+
+Una missione vaga è ammessa. Interpretarla è una decisione strategica del Director, che registra l'interpretazione scelta e quelle scartate.
+
+### 2.3 Nessuna attesa
+
+Il sistema non resta mai fermo in attesa di una persona. Quando un compito non si riesce a chiudere, viene **parcheggiato** con la sua storia e la squadra passa ad altro. I compiti parcheggiati finiscono nel report e nel materiale di studio del ciclo dream.
+
+### 2.4 I limiti dell'autonomia
+
+Poche cose sono fuori dalla portata degli agenti. Non richiedono un permesso: sono tecnicamente inaccessibili.
+
+| Che cosa | Perché |
+|---|---|
+| Kernel e verificatore | chi viene giudicato non può modificare il giudice |
+| Suite di controllo riservata (holdout) | se gli agenti la vedono, smette di misurare |
+| Mandato e budget | definiscono il perimetro |
+| Rete, shell, file fuori dall'area di lavoro | una giornata senza supervisione amplifica qualsiasi errore |
+
+Il motivo è concreto. La manipolazione del valutatore è un rischio documentato negli agenti che ottimizzano una metrica [F9], e l'auto-addestramento può ridurre la sicurezza di un modello anche a partire da dati innocui [F10].
+
+Gli agenti possono comunque **proporre** nuovi controlli in forma dichiarativa (§7.3). Un controllo proposto può rendere la verifica più severa, mai più permissiva.
+
+---
+
+## 3. Architettura
 
 ```text
-agent-native-graphics/
-  engine-core/              # runtime 3D deterministico, headless, testabile senza LLM
-  agent-runtime/            # orchestrazione agenti, critic, actor, director, training data
-  contracts/                # schema condivisi: scene graph, delta, snapshot metadata, telemetry
-  tools/                    # benchmark, dataset inspection, regression runner
-  docs/                     # specifiche, roadmap, ADR
+        Mandato (persona)                      Report (persona)
+              |                                      ^
+              v                                      |
+  +---------------------------------------------------------------+
+  |  KERNEL (deterministico, nessun modello AI)                   |
+  |  turni, permessi, budget, regole di decisione, registro       |
+  +---------------------------------------------------------------+
+        ^ proposte                 | viste filtrate della lavagna
+        |                          v
+  +---------------------------------------------------------------+
+  |  AGENTI (ruoli sullo stesso modello locale)                   |
+  |  Director | Architect | Critic | Dreamer | Challenger         |
+  +---------------------------------------------------------------+
+                                   
+  +----------------------+     +----------------------------------+
+  |  ENGINE              |     |  LAVAGNA (SQLite)                |
+  |  scena, delta, skill |     |  compiti, tentativi, decisioni,  |
+  |  verificatore        |     |  misure, conoscenza              |
+  |  renderer            |     +----------------------------------+
+  +----------------------+
+     Il kernel chiama l'engine e scrive sulla lavagna.
+     Gli agenti non fanno direttamente nessuna delle due cose.
 ```
 
-### 2.3 Regola architetturale
+### 3.1 Tre regole di dipendenza
 
-L'engine non deve dipendere dagli agenti. Gli agenti dipendono dall'engine tramite contratti versionati.
+1. `engine-core` non dipende da `agent-runtime` e funziona senza AI.
+2. Gli agenti non parlano tra loro: leggono la lavagna e consegnano proposte al kernel.
+3. Solo il kernel modifica lo stato.
 
-Questo permette di:
+### 3.2 Perché una lavagna e non una chat tra agenti
 
-- sviluppare il renderer e la fisica con test deterministici;
-- cambiare modello AI senza riscrivere il motore;
-- usare l'engine in modalità batch per generare dataset;
-- disattivare completamente AI/training quando si misura performance grafica;
-- mantenere una pipeline compatibile con il target 12 GB VRAM.
+La cooperazione passa da uno stato condiviso e strutturato. Le ragioni:
 
----
+- in un confronto su un ambiente interattivo, un sistema con modifiche validate da un kernel deterministico ha avuto più successi di due alternative e usato meno token per ogni successo [F3];
+- architetture a lavagna con agenti che si offrono volontari hanno superato schemi con un controllore rigido in compiti di ricerca dati [F4];
+- tutto ciò che accade resta ispezionabile e rigiocabile.
 
-## 3. Principi fondativi
+C'è un limite noto, e pesa: in quello stesso studio il kernel validava la forma, ma accettava il 43% delle affermazioni false scritte in formato corretto [F3]. **Per questo la validazione dello schema non basta e il verificatore geometrico è un componente centrale.**
 
-### 3.1 Agent UI Parity
-
-Ogni funzionalità importante deve essere disponibile tramite API e contratti computazionali, non soltanto tramite GUI. L'interfaccia primaria del sistema è uno schema leggibile da agenti e validabile da codice.
-
-### 3.2 Ground Truth deterministico
-
-Il motore grafico e fisico è l'arbitro di verità. L'agente può proporre intenzioni, asset e trasformazioni, ma la validazione finale deriva da:
-
-- collisioni;
-- raycast;
-- bounding volume;
-- depth map;
-- wireframe;
-- vincoli fisici;
-- test di regressione.
-
-### 3.3 Dream-Driven Development, ma differito
-
-Il concetto di sviluppo “dream-driven” va inteso come obiettivo di lungo periodo: gli agenti imparano dai tentativi falliti e dalle correzioni. Tuttavia il training notturno non deve essere implementato nella prima fase. Prima bisogna produrre dati affidabili.
-
-### 3.4 VRAM-first design
-
-Ogni componente deve dichiarare il proprio budget memoria. Se una funzione non può essere misurata in VRAM, latency e throughput, non è pronta per entrare nel path principale.
-
----
-
-## 4. Architettura logica
+### 3.3 Repository
 
 ```text
-Utente / Regista
-      |
-      v
-Director Agent
-      |
-      v
-Task Planner
-      |
-      +---------------------------+
-      |                           |
-      v                           v
-Actor / Architect Agent       Asset Pipeline
-      |
-      v
-Scene Delta Contract
-      |
-      v
-Engine Core
-      |
-      +--> Physics / Constraints
-      +--> Scene Graph
-      +--> Renderer
-      +--> Diagnostic Snapshot
-      |
-      v
-Visual Critic Agent
-      |
-      v
-Correction Contract
-      |
-      +--> retry loop
-      |
-      v
-Telemetry Store SQLite
+dreamforge-engine/
+  contracts/        # schemi, esempi, catalogo classi, suite di conformità
+  engine-core/
+    web/            # prima implementazione: TypeScript, Three.js, Rapier
+    native/         # eventuale implementazione Rust (ADR-003)
+  agent-runtime/
+    kernel/         # turni, permessi, regole, budget, registro
+    roles/          # prompt, viste e schemi di uscita dei ruoli
+    inference/      # collegamento al server del modello
+    dream/          # ciclo offline
+  examples/         # scene minime riproducibili
+  benchmarks/       # suite di validazione e misure
+  tools/            # VRAM, validatore, report
+  docs/
 ```
+
+La suite riservata non sta nel repository di lavoro degli agenti (§7.4).
 
 ---
 
-## 5. Sottoprogetto A: `engine-core`
+## 4. Gli agenti e le decisioni
+
+### 4.1 Ruoli
+
+Un ruolo è formato da quattro elementi: un prompt, una vista della lavagna, uno schema di uscita e dei permessi. **Non è un modello separato**: su 12 GB tutti i ruoli usano a turno lo stesso modello.
+
+| Ruolo | Decide | Vede | Produce |
+|---|---|---|---|
+| **Director** | obiettivi, priorità, criteri di accettazione, quando abbandonare | mandato, riepilogo dei compiti, budget residuo | compiti, decisioni strategiche |
+| **Architect** | come realizzare un compito | un compito, la parte di scena rilevante, ultimo rapporto, lezioni pertinenti | `SceneDelta` |
+| **Critic** | se il risultato visivo soddisfa il compito | immagini, criteri, **non** l'intento dichiarato dall'Architect | `CritiqueReport` |
+| **Dreamer** | che cosa imparare e che cosa proporre | storico, a esecuzione ferma | lezioni, skill, prompt candidati |
+| **Challenger** | come mettere in difficoltà il verificatore | regole pubbliche del verificatore | scene errate che passano i controlli |
+
+Director, Architect e Critic lavorano durante l'esecuzione. Dreamer e Challenger lavorano solo nel ciclo dream.
+
+Il Planner della versione 1.0 è assorbito dal Director: un ruolo in più aggiungeva un passaggio senza aggiungere informazione. L'Asset Pipeline è rimandata, perché la v0.1 usa solo primitive.
+
+### 4.2 Quando servono più agenti
+
+Più agenti non significa risultati migliori. In uno studio su 180 configurazioni il coordinamento ha aiutato molto nei compiti divisibili in parallelo e peggiorato quelli sequenziali. Gli errori si amplificavano di 17,2 volte con agenti indipendenti e di 4,4 con un coordinamento centrale [F1]. La correzione di una scena è in gran parte sequenziale.
+
+Ne derivano due impegni:
+
+- **coordinamento centrale** nel kernel, non agenti indipendenti;
+- **confronto obbligatorio** con una variante a un solo agente più verificatore. Un ruolo resta solo se, a parità di token e tempo, migliora le metriche del §10.
+
+### 4.3 Classi di decisione
+
+| Classe | Esempi | Chi propone | Chi chiude |
+|---|---|---|---|
+| **Operativa** | applicare un delta, riprovare, accettare | Architect, Critic | kernel, con le regole del §4.4 |
+| **Strategica** | interpretare la missione, scegliere o abbandonare un obiettivo | Director | Director, entro mandato e budget |
+| **Evolutiva** | attivare una skill, cambiare un prompt, usare un adapter | Dreamer | kernel, in base ai risultati sulle prove (§7.4) |
+
+Ogni decisione produce un record `Decision` con prove e motivazione. Per quelle strategiche sono obbligatorie anche le alternative scartate.
+
+### 4.4 Regole per i tentativi
+
+Il kernel applica la prima regola che corrisponde:
+
+| Regola | Condizione | Esito |
+|---|---|---|
+| `R1_invalid` | delta non valido, base superata o permesso mancante | respinto, torna all'Architect con l'errore |
+| `R2_cycle` | lo stato ottenuto coincide con la base o con uno già visto in questo compito | respinto, con l'indicazione di cambiare approccio |
+| `R3_hard_fail` | il verificatore dà `fail` | respinto, senza chiamare il Critic |
+| `R4_accept` | verificatore `pass`, Critic `approve` | accettato |
+| `R5_revise` | nessuna delle precedenti e restano tentativi | nuovo tentativo con i rilievi |
+
+`R1`, `R2`, `R3` e `R5` consumano un tentativo. Il compito si chiude prima di `R5` in due casi, applicando `R6`: il verificatore dà `pass_with_unknowns` e il Critic approva, perché un altro tentativo non toglierebbe il dubbio; oppure il Critic non risponde (§4.5).
+
+Quando i tentativi sono finiti, anche dopo `R1`, `R2` o `R3`, si applica:
+
+| Regola | Condizione | Esito |
+|---|---|---|
+| `R6_reservations` | esiste un candidato senza `fail` e senza rilievi `high` | accettato con riserva |
+| `R7_park` | nessun candidato di questo tipo | parcheggiato |
+
+In R6 vince il candidato con meno rilievi e, a parità, quello più vecchio.
+
+Conseguenze volute:
+
+- il verificatore ha diritto di veto su ogni difetto nuovo, peggiorato o che il compito doveva risolvere. I difetti ereditati non bloccano: diventano compiti (`04`, §5.1);
+- il Critic può impedire l'accettazione solo con un rilievo `high`. Gli altri diventano riserve;
+- gli errori geometrici non consumano una chiamata al modello visivo;
+- ciò che è accettato con riserva entra nella scena ma non nel dataset.
+
+**Critic consultivo.** Se in M2 il Critic risulta poco affidabile, il suo verdetto smette di contare: un `pass` del verificatore basta per `R4_accept`, un `pass_with_unknowns` porta a `R6` e i rilievi si registrano soltanto. È un'impostazione della configurazione, non una scelta degli agenti.
+
+### 4.5 Quando un agente non risponde
+
+Ogni chiamata a un ruolo ha un limite di tempo e al massimo due ripetizioni (*valori iniziali*: 120 secondi, 2). Vale anche per le uscite non valide. Se il ruolo continua a non rispondere:
+
+| Ruolo | Che cosa succede |
+|---|---|
+| Architect | il tentativo è consumato con `R1_invalid` |
+| Critic | il candidato è accettato con riserva (`R6_reservations`) |
+| Director | il kernel prosegue con i compiti in coda |
+| Dreamer, Challenger | il ciclo dream si chiude, la configurazione attiva non cambia |
+
+### 4.6 Regole dell'esecuzione
+
+I sistemi multi-agente falliscono spesso per errori di progettazione, disallineamento tra agenti e verifiche carenti [F2]. Le decisioni del kernel fuori dai tentativi hanno codici propri. Le soglie sono *valori iniziali*.
+
+| Regola | Condizione | Esito |
+|---|---|---|
+| `K1_inherited_defect` | difetto già presente in una scena | nuovo compito |
+| `K2_change_strategy` | 5 compiti parcheggiati di fila | il Director deve cambiare approccio |
+| `K3_completed` | obiettivi numerici raggiunti oppure, se non ce ne sono, conclusione dichiarata dal Director | fine, `completed` |
+| `K4_unreachable` | 3 cambi di approccio senza compiti accettati, oppure 3 richieste al Director senza nuovi compiti a coda vuota | fine, `unreachable` |
+| `K5_budget` | tempo, compiti o disco esauriti | arresto ordinato, `budget` |
+| `K6_memory` | memoria GPU condivisa in crescita | contesto ridotto, poi profilo leggero |
+| `K7_stop` | comando della persona | arresto ordinato, `stopped` |
+| `K8_resume` | processo interrotto | ripresa dall'ultimo evento registrato |
+
+Dopo ogni fine il sistema scrive il report e passa al mandato successivo, se c'è. Fa eccezione `K7_stop`, che ferma tutto.
+
+### 4.7 Perché non si vota
+
+I ruoli condividono lo stesso modello, quindi tendono a sbagliare insieme. Gli studi sui gruppi omogenei mostrano errori correlati e conformismo: discutere sposta la decisione senza aggiungere prove indipendenti [F8]. Aggiungiamo quindi **prove diverse** (misure, viste, simulazione) invece di altri pareri.
+
+Se servirà un secondo parere, dovrà venire da un modello di un'altra famiglia, usato a blocchi per non cambiare modello a ogni passo (§6.3).
+
+---
+
+## 5. Engine
 
 ### 5.1 Responsabilità
 
-`engine-core` è il runtime deterministico. Deve funzionare anche senza modelli AI.
+- caricare e validare scene;
+- applicare delta atomici su una copia;
+- eseguire le skill geometriche;
+- verificare vincoli e produrre il `VerificationReport`;
+- renderizzare gli snapshot;
+- funzionare da riga di comando, senza agenti.
 
-Responsabilità:
+I formati sono in `04_contratti_dati.md`.
 
-- gestire scene graph;
-- applicare delta atomici;
-- eseguire vincoli geometrici;
-- calcolare collisioni e raycast;
-- renderizzare snapshot diagnostici;
-- emettere telemetria strutturata;
-- esporre API locali a bassa latenza;
-- eseguire test di regressione grafici e fisici.
+### 5.2 Verificatore prima del critic visivo
 
-### 5.2 Linguaggio
+È la modifica più importante rispetto alla versione 1.0, dove l'approvazione spettava al solo critic visivo.
 
-Per la fase nativa si raccomanda **Rust** come prima scelta.
+- Oggetti sospesi e compenetrati si misurano con precisione dalla geometria, senza alcun modello. La scala si misura rispetto a un catalogo di classi.
+- Un valutatore simbolico di arredamenti si è rivelato più vicino al giudizio umano dei valutatori basati su VLM, il cui accordo con le persone scendeva al 47% nelle scene complesse [F6].
+- In SAGE il solo critic fisico ha portato la stabilità dall'80,3% al 99,6%, il solo critic visivo all'84,1%. Insieme davano il risultato migliore, anche sul piano estetico [F5].
 
-Motivazione:
+I due sono complementari: il verificatore garantisce la correttezza, il Critic valuta luce, occlusioni, composizione e aderenza alla richiesta. Esistono anche risultati più favorevoli ai VLM, con un accordo intorno all'87% su un altro benchmark [F7]. L'affidabilità del nostro Critic andrà quindi misurata, non presunta.
 
-- ecosistema maturo per `wgpu`;
-- memory safety;
-- ottima integrazione con serialization, testing e tooling;
-- minore rischio rispetto a C++ per un progetto individuale;
-- più stabilità ecosistemica rispetto a Zig per grafica/AI tooling oggi.
+### 5.3 Skill geometriche
 
-Zig rimane interessante per moduli specifici a basso livello, ma non come prima scelta per il core iniziale.
+I calcoli spaziali non spettano al modello. Le prime due skill arrivano subito:
 
-### 5.3 Rendering
+1. `place_on_surface(entity, surface)`, in M0
+2. `resolve_penetration(entity_a, entity_b)`, in M1
 
-Backend consigliato: `wgpu` / `wgpu-native`.
+Seguono `align_to_grid`, `fit_inside`, `look_at`, `distribute_along`. Una skill è una funzione deterministica che si espande in operazioni semplici del contratto.
 
-`wgpu` è una libreria grafica portabile basata su WebGPU e supporta esecuzione nativa su Vulkan, Metal, DirectX 12 e OpenGL ES, oltre a WebAssembly/browser. Per Windows il backend rilevante è DirectX 12 o Vulkan.
+### 5.4 Implementazione web
 
-### 5.4 Scene graph minimo
-
-L'MVP deve supportare solo primitive e asset essenziali:
-
-```text
-Scene
-  Entity
-    id: string
-    transform: position, rotation, scale
-    mesh_ref: primitive | asset_id
-    material_ref: material_id
-    physics: collider, mass, static/dynamic
-    semantic_tags: array<string>
-```
-
-Primitive iniziali:
-
-- cube;
-- sphere;
-- plane;
-- capsule;
-- cylinder;
-- imported mesh placeholder.
-
-### 5.5 Delta applicativi
-
-Ogni modifica prodotta dall'Actor deve essere un delta atomico:
-
-```json
-{
-  "op_id": "uuid",
-  "scene_id": "scene_001",
-  "operations": [
-    {
-      "type": "translate",
-      "entity_id": "table_01",
-      "axis": "y",
-      "value": -0.42
-    }
-  ],
-  "expected_state": {
-    "intent": "table rests on floor",
-    "constraints": ["no_floating", "no_clipping"]
-  }
-}
-```
-
-Il delta deve essere validato con schema prima di essere applicato.
-
-### 5.6 Snapshot diagnostico
-
-L'engine deve produrre un'immagine composita con tre pannelli:
-
-1. RGB render;
-2. depth map;
-3. wireframe.
-
-Raccomandazione MVP:
-
-- risoluzione composita: 768x256 oppure 896x299;
-- ogni pannello uguale dimensione;
-- formato PNG per semplicità nel prototipo;
-- metadata JSON separato con camera, entity IDs, bounding boxes, depth range.
-
-La vecchia idea del frame unico 448x448 va corretta: 448x448 può essere utile come input modello, ma un triplo pannello orizzontale rischia di ridurre troppo la leggibilità. Meglio generare snapshot ad alta leggibilità e poi derivare una versione downscaled per il VLM.
-
-### 5.7 Zero-copy GPU: posizione realistica
-
-Non deve essere requisito MVP.
-
-Livelli implementativi:
-
-| Livello | Tecnica | Stato |
+| Componente | Scelta | Motivo |
 |---|---|---|
-| L0 | PNG su disco / memoria | MVP |
-| L1 | buffer CPU condiviso | fase 2 |
-| L2 | GPU staging buffer + tensor conversion controllata | fase 3 |
-| L3 | CUDA/D3D12/Vulkan external memory interop | ricerca avanzata |
+| Linguaggio | TypeScript su Node.js | uno solo per engine e kernel |
+| Rendering | Three.js in Chromium headless, con Playwright | sviluppo rapido, si ispeziona facilmente |
+| Collisioni e simulazione | Rapier, build WASM deterministica | stesso risultato su macchine diverse, e in Rust esiste la stessa libreria [F16] |
+| Persistenza | SQLite | locale, transazionale |
 
-Il documento originale parlava di passaggio diretto di puntatori VRAM al runtime AI. Questa è una direzione di ricerca, non un prerequisito di sviluppo. Richiede sincronizzazione esplicita, compatibilità runtime AI, gestione fence/semaphore e benchmark.
+Usare Rapier fin dall'inizio riduce ciò che andrebbe riscritto in un eventuale motore nativo. Attenzione: il determinismo tra piattaforme richiede il pacchetto `-deterministic`, non quello standard [F16].
+
+### 5.5 Implementazione nativa
+
+Rust con `wgpu` resta la scelta indicata, ma **non è più una tappa obbligata**. Il ciclo è dominato, con ogni probabilità, dall'inferenza, e un renderer più veloce non lo accorcerebbe. Si procede solo se le misure lo giustificano, con le soglie dell'ADR-003.
+
+La versione 1.0 citava `wgpu-native`: è la libreria con interfaccia C. In un progetto Rust si usa direttamente `wgpu`.
+
+### 5.6 Scripting
+
+Lo scripting di gioco in Lua o WASM è rimosso dal perimetro: nessuna milestone lo usava. Se tornerà necessario, servirà un ADR.
 
 ---
 
-## 6. Sottoprogetto B: `agent-runtime`
+## 6. Modelli e memoria GPU
 
-### 6.1 Responsabilità
+### 6.1 Profili
 
-`agent-runtime` coordina gli agenti, i prompt, i modelli, il ciclo di correzione e il dataset.
+I nomi dei modelli invecchiano in fretta, quindi il sistema dipende da **profili con requisiti**. Un modello è ammesso se accetta immagini, produce JSON vincolato a uno schema, rientra nel budget e supera la suite di validazione.
 
-Responsabilità:
+| Profilo | Uso | Candidato a dicembre 2026 | Note |
+|---|---|---|---|
+| `local_main` | tutti i ruoli | Gemma 4 12B, 4 bit | pesi circa 6,7 GB [F15], file reali tra 7 e 8 GB [F22] |
+| `local_alt` | secondo parere di un'altra famiglia | Qwen 3.5 9B, 4 bit | file di circa 6,6 GB [F22] |
+| `local_light` | ripiego se manca memoria | Gemma 4 E4B, 4 bit | pesi circa 4,5 GB [F15] |
+| `mock` | sviluppo e test | nessun modello | risposte programmate, senza GPU |
 
-- interpretare richieste utente;
-- scomporre task;
-- generare delta scene graph;
-- invocare engine-core;
-- leggere snapshot diagnostici;
-- validare con critic multimodale;
-- produrre correzioni;
-- salvare telemetria;
-- lanciare benchmark di regressione;
-- in futuro addestrare adapter LoRA.
+La scelta finale spetta al confronto in M2 sui nostri compiti, non alle classifiche online.
 
-### 6.2 Ruoli agentici
+### 6.2 Budget VRAM
 
-#### Director
+*Valori iniziali*, da sostituire con le misure di M0 e M2:
 
-Coordina il task. Non produce geometria direttamente.
+| Voce | Budget |
+|---|---:|
+| Windows e desktop | 1,2 GB |
+| Modello, contesto a 16k e visione | 8,5 GB |
+| Renderer | 0,8 GB |
+| Margine | 1,5 GB |
+| **Totale** | **12,0 GB** |
 
-Output:
+Regole:
 
-- obiettivo;
-- vincoli;
-- lista task;
-- acceptance criteria.
+- un solo modello caricato alla volta;
+- rendering e inferenza non lavorano mai insieme: il kernel assegna la GPU a turno;
+- la memoria condivisa usata dai nostri processi non deve crescere rispetto alla misura a riposo.
 
-#### Architect / Actor
+### 6.3 Inferenza
 
-Produce delta strutturati.
+Il modello gira in un server locale, inizialmente `llama.cpp`, che supporta immagini e uscite vincolate a uno schema JSON [F17].
 
-Output:
+- **Uscite sempre vincolate** allo schema del ruolo. Il vincolo garantisce la forma, non la correttezza.
+- **Prefisso comune:** i prompt iniziano con la stessa parte fissa, per riutilizzare la cache.
+- **Lavoro a blocchi:** se si usano due modelli, si raccolgono più richieste per l'uno prima di caricare l'altro.
+- **Da verificare in M2:** sono stati segnalati problemi nel salvataggio della cache con modelli visivi e un consumo anomalo di RAM con Gemma 4 [F17]. Potrebbero essere già risolti.
 
-- `SceneDelta` valido;
-- motivazione sintetica;
-- vincoli attesi.
+### 6.4 Misurare la VRAM su Windows
 
-#### Visual Critic
+`nvidia-smi` non riporta la memoria per processo con il driver WDDM, perché la gestisce il sistema operativo [F18]. Lo strumento di misura userà quindi:
 
-Analizza snapshot e metadata. Non deve produrre chain-of-thought. Deve produrre output strutturato.
+- il totale della GPU da `nvidia-smi`, letto prima, durante e dopo ogni fase;
+- i contatori di Windows per la memoria condivisa, sapendo che quelli per processo sono stati imprecisi su alcune versioni [F18].
 
-Output:
+---
 
-```json
-{
-  "status": "APPROVED",
-  "checks": {
-    "geometry": "pass",
-    "depth_consistency": "pass",
-    "lighting": "pass",
-    "physics_plausibility": "pass"
-  },
-  "critique_nodes": []
-}
-```
+## 7. Il ciclo dream
 
-In caso di errore:
+### 7.1 Che cosa significa "dream-driven"
 
-```json
-{
-  "status": "REJECTED",
-  "checks": {
-    "geometry": "fail",
-    "depth_consistency": "pass",
-    "lighting": "pass",
-    "physics_plausibility": "fail"
-  },
-  "critique_nodes": [
-    {
-      "id": "chair_01",
-      "error_type": "floating",
-      "severity": "high",
-      "corrective_action": {
-        "operation": "translate",
-        "axis": "y",
-        "delta_estimate": -0.35
-      }
-    }
-  ]
-}
-```
+A esecuzione ferma il sistema riprende ciò che è successo, lo rielabora e prova a migliorare. L'idea di un consolidamento offline della memoria degli agenti è oggi una linea di ricerca attiva, con primi prodotti [F13]. Qui è un processo preciso, con ingressi, uscite e un criterio di accettazione.
 
-### 6.3 Modello AI locale
+### 7.2 Fasi
 
-Non fissare il progetto a un singolo modello nominale.
+Il ciclo dream è un'esecuzione a sé, con un proprio budget nel mandato e un tetto agli usi di `holdout`.
 
-La strategia corretta è definire profili intercambiabili:
+1. **Raccolta:** compiti parcheggiati, accettati con riserva e casi con più tentativi.
+2. **Diagnosi:** il Dreamer raggruppa gli errori per causa.
+3. **Proposta:** una lezione, una skill, un controllo o un prompt candidato.
+4. **Prova:** il candidato gira sulla suite di validazione, contro la configurazione attuale.
+5. **Verifica riservata:** se migliora, gira sulla suite `holdout`.
+6. **Promozione o scarto:** decide il kernel. La versione precedente resta disponibile per il ritorno indietro.
 
-| Profilo | Uso | Requisito |
+### 7.3 Che cosa può imparare
+
+In ordine di costo crescente. Si passa al livello successivo solo quando il precedente non migliora più.
+
+| Livello | Che cosa cambia | Costo | Da quando |
+|---|---|---|---|
+| 1. Lezioni | brevi indicazioni recuperate per compiti simili | minimo | M4 |
+| 2. Skill | sequenze riutilizzabili di operazioni del contratto, senza codice libero | basso | M4 |
+| 3. Controlli | nuove regole dichiarative che rendono la verifica più severa | basso | M4 |
+| 4. Prompt | versioni migliorate dei prompt di ruolo | medio | M4 |
+| 5. Adapter LoRA | pesi aggiuntivi del modello | alto | M5, opzionale |
+
+I prompt vengono prima del training per una ragione pratica: un metodo di evoluzione riflessiva dei prompt ha superato l'apprendimento per rinforzo in media del 6% su sei compiti, con un numero di prove fino a 35 volte minore [F12]. Su una sola GPU la differenza conta.
+
+### 7.4 Suite e criterio di promozione
+
+| Suite | Chi la vede | Uso |
 |---|---|---|
-| Local-S | planner, actor testuale | bassa VRAM |
-| Local-M | critic multimodale leggero | VRAM controllata |
-| Hybrid | actor locale + critic remoto opzionale | qualità superiore |
-| Research | training LoRA/QLoRA | solo dopo dataset stabile |
+| `train` | agenti | materiale di studio |
+| `validation` | agenti, solo risultati aggregati | confronto tra candidati |
+| `holdout` | solo il kernel | conferma finale |
 
-Nota importante: le taglie Gemma devono essere verificate contro le release effettive disponibili. Al 2026, le release ufficiali Gemma 4 indicano E2B, E4B, 31B e 26B A4B, non 7B/9B. Il progetto deve quindi usare una capability matrix, non nomi rigidi.
+L'inferenza non è ripetibile alla perfezione, quindi un confronto singolo può ingannare. Ogni confronto ripete più volte configurazione attuale e candidato, e chiama **soglia di rumore** due deviazioni standard della configurazione attuale (*valore iniziale*).
 
-### 6.4 Server di inferenza
+**`P1_promote`**, per lezioni, skill, prompt e adapter, se insieme:
 
-L'idea di un singolo server locale con ruoli intercambiabili resta valida, ma va implementata in modo conservativo.
+- su `validation` la metrica migliora oltre la soglia di rumore;
+- su `holdout` non peggiora oltre la soglia di rumore;
+- nessun caso della suite deterministica del verificatore cambia esito.
 
-Requisiti:
+**`P2_promote_check`**, per i controlli dichiarativi. Un controllo più severo di solito abbassa i successi, quindi il criterio è diverso:
 
-- un solo modello principale caricato alla volta;
-- contesto limitato;
-- KV cache dimensionata;
-- batch controllato;
-- nessun caricamento simultaneo actor+critic se supera budget;
-- fallback esplicito a modello testuale se il critic multimodale non entra in VRAM.
+- intercetta almeno un caso errato noto che prima passava;
+- non dà nessun falso allarme sulle scene corrette, comprese quelle riservate.
+
+**`P3_reject`** in tutti gli altri casi.
+
+Un nuovo controllo non annulla le scene già approvate: i difetti che vi trova sono ereditati e diventano compiti.
+
+`holdout` sta in una cartella accessibile solo all'account con cui gira il kernel. Agli agenti torna solo l'esito. Ogni uso è registrato, perché interrogarla troppo spesso la consumerebbe. La suite va rinnovata periodicamente.
+
+### 7.5 Il Challenger
+
+Il Challenger cerca scene sbagliate che il verificatore accetta. Alternare chi attacca e chi corregge un verificatore ha portato il tasso di successo degli attacchi dal 62% a zero su un insieme di prova separato, in un benchmark di codice [F11].
+
+Serve sapere con certezza che una scena è sbagliata, senza affidarsi al parere dello stesso modello. Per questo il Challenger parte da scene corrette e sceglie quali errori inserire da un elenco di alterazioni programmate: l'esito atteso è noto in partenza.
+
+Le falle trovate diventano casi di test e, se si può, controlli dichiarativi. Le correzioni al codice del verificatore restano a chi sviluppa il progetto.
+
+### 7.6 Igiene della memoria
+
+- Una lezione nasce solo da tentativi verificati e conserva i riferimenti alla loro origine.
+- Per ogni tentativo si registra quali elementi sono stati usati. Quelli che non aiutano vengono ritirati.
+- La memoria ha un tetto di dimensione: consolidare significa anche dimenticare.
 
 ---
 
-## 7. Protocolli e comunicazione
+## 8. Protocolli
 
-### 7.1 Regola control plane / data plane
-
-Separazione obbligatoria:
-
-| Piano | Uso | Tecnologie |
+| Tratto | Tecnologia | Note |
 |---|---|---|
-| Data plane | scene delta, snapshot, telemetry ad alta frequenza | IPC locale, file, shared memory, FlatBuffers/Cap'n Proto |
-| Control plane | tool discovery, risorse, integrazioni agente | MCP |
-| Federation plane | agenti esterni, servizi remoti | A2A |
+| Kernel e engine | chiamate dirette o stdio JSON-RPC, immagini su disco | niente HTTP, niente MCP |
+| Kernel e modello | HTTP su loopback | ammesso: una chiamata dura secondi, il trasporto è irrilevante |
+| Strumenti esterni | MCP, dalla milestone M7 | facoltativo, si può spegnere |
+| Agenti esterni | A2A, dalla milestone M7 | facoltativo, si può spegnere |
 
-### 7.2 IPC locale
+**Real-time.** Si chiama "percorso real-time" solo il ciclo di rendering e simulazione dentro l'engine. Il ciclo degli agenti procede a passi di secondi e non è real-time. Questa definizione elimina la contraddizione tra la specifica 1.0 e `AGENTS.md` sull'uso di HTTP.
 
-MVP:
-
-- HTTP locale o stdio JSON-RPC per semplicità;
-- file snapshot su disco;
-- SQLite per telemetria.
-
-Fase nativa:
-
-- Named Pipes Windows o Unix sockets equivalenti;
-- FlatBuffers o Cap'n Proto;
-- opzionale gRPC per tooling non real-time.
-
-### 7.3 MCP
-
-MCP va usato per esporre:
-
-- asset disponibili;
-- scene disponibili;
-- funzioni engine invocabili;
-- log strutturati;
-- documentazione contratti;
-- dataset/telemetria come risorse.
-
-Non va usato per trasportare frame diagnostici ad alta frequenza nel loop real-time.
-
-### 7.4 A2A
-
-A2A va introdotto solo dopo che il sistema locale è stabile.
-
-Uso previsto:
-
-- richiedere asset a generatori esterni;
-- delegare musica, mesh refinement, texture synthesis;
-- ricevere pacchetti asset validati;
-- pubblicare una Agent Card del Director.
-
-A2A non deve essere dipendenza necessaria per l'MVP.
+**Versioni.** MCP va adottato dalla revisione 2026-07-28, che ha eliminato sessioni e handshake iniziale: una progettazione basata sulla 2025-06-18 nascerebbe superata [F19]. A2A ha raggiunto la 1.0 stabile nel 2026 [F20].
 
 ---
 
-## 8. Telemetria e dataset
+## 9. Sicurezza
 
-### 8.1 Database SQLite
+Per un sistema senza supervisione la sicurezza è un requisito funzionale.
 
-Tabelle minime:
-
-```sql
-scenes(
-  scene_id TEXT PRIMARY KEY,
-  created_at TEXT,
-  description TEXT
-);
-
-attempts(
-  attempt_id TEXT PRIMARY KEY,
-  scene_id TEXT,
-  task_id TEXT,
-  attempt_index INTEGER,
-  input_prompt TEXT,
-  scene_delta_json TEXT,
-  snapshot_path TEXT,
-  metadata_json TEXT,
-  critic_json TEXT,
-  status TEXT,
-  created_at TEXT
-);
-
-approved_transitions(
-  transition_id TEXT PRIMARY KEY,
-  scene_id TEXT,
-  task_id TEXT,
-  initial_state_hash TEXT,
-  final_state_hash TEXT,
-  approved_delta_json TEXT,
-  created_at TEXT
-);
-```
-
-### 8.2 Criteri di qualità del dataset
-
-Un esempio entra nel dataset di training solo se:
-
-- lo schema è valido;
-- lo snapshot esiste;
-- il critic produce JSON valido;
-- esiste almeno un confronto prima/dopo;
-- l'approval è riproducibile da test;
-- non ci sono asset mancanti.
+1. **Nessuna azione libera.** Gli agenti non hanno shell, rete o file: possono solo consegnare proposte.
+2. **Permessi per ruolo**, controllati dal kernel e non dal prompt.
+3. **Tutto è reversibile.** Lo stato approvato non viene mai sovrascritto.
+4. **Dati e istruzioni separati.** Testi dentro scene, asset o metadati non sono istruzioni. La regola diventa critica quando si collegheranno fonti esterne.
+5. **Isolamento.** Kernel e agenti usano processi distinti e account con permessi diversi.
+6. **Registro solo in aggiunta.** Nessun ruolo può modificare o cancellare eventi.
+7. **Stop immediato** dalla persona, che lascia uno stato coerente.
 
 ---
 
-## 9. Training LoRA/QLoRA
+## 10. Metriche
 
-### 9.1 Stato nel progetto
+*Obiettivi iniziali* per considerare riuscita M3:
 
-Training notturno: **non MVP**.
+| Metrica | Come si misura | Obiettivo |
+|---|---|---:|
+| Interventi umani | conteggio durante l'esecuzione | 0 |
+| Durata senza supervisione | esecuzione continua, anche con più mandati in coda | 8 ore |
+| Compiti accettati | senza riserva, sulla lista fissa di compiti | almeno 70% |
+| Accettazioni sbagliate | 100 tentativi accettati, scelti a caso e rivisti da una persona dopo l'esecuzione | al massimo 5 |
+| Precisione del verificatore | casi sintetici di verifica, diversi da quelli usati per calibrare | 100% |
+| Accordo del Critic | rispetto a un set etichettato a mano | da misurare in M2 |
+| Delta applicabili al primo tentativo | superano schema, riferimenti e limiti | almeno 80% |
+| Squadra contro agente singolo | lista fissa, a parità di budget | misurato e pubblicato |
+| Picco VRAM | totale GPU | al massimo 10,5 GB |
+| Ripetibilità | stato finale identico rigiocando il registro | 100% |
 
-Deve partire solo dopo:
+**Perché una lista fissa.** Nelle missioni libere è il Director a scrivere compiti e criteri, e potrebbe sceglierli facili. La lista fissa, circa 30 compiti preparati in M2, rende i numeri confrontabili.
 
-- almeno 1.000 transizioni approvate;
-- benchmark di regressione stabile;
-- metriche automatiche per clipping/floating/depth;
-- dataset bilanciato tra successi e fallimenti;
-- script di rollback adapter.
+**Che cosa dice il campione.** Con 5 errori su 100 il tasso reale può arrivare a circa l'11% (intervallo al 95%). È un controllo utile, non una garanzia.
 
-### 9.2 Obiettivo realistico
+La revisione a campione non è un'approvazione: serve a scoprire se il sistema si sta ingannando.
 
-Il training non deve insegnare al modello “la grafica 3D”. Deve insegnare mapping specifici:
+Per il ciclo dream, da M4, la metrica è il miglioramento su `holdout` tra un ciclo e il successivo.
 
-- come interpretare i pannelli diagnostici dell'engine;
-- come riconoscere errori frequenti nello scene graph;
-- come emettere correzioni compatibili con i contratti;
-- come ridurre retry inutili.
-
-### 9.3 Vincoli 12 GB VRAM
-
-Configurazione iniziale consigliata:
-
-- LoRA/QLoRA su modello piccolo;
-- batch size 1;
-- gradient accumulation;
-- gradient checkpointing;
-- vision encoder frozen;
-- sequence length limitata;
-- niente training mentre engine o inferenza restano in VRAM.
+**Ripetibilità, in dettaglio.** Rigiocare il registro dà sempre lo stesso risultato, perché i delta sono salvati. Rieseguire da zero con lo stesso seed può invece dare scelte diverse: l'inferenza su GPU non è garantita identica.
 
 ---
 
-## 10. Sicurezza e robustezza
+## 11. Questioni aperte
 
-### 10.1 Sandbox scripting
-
-Gameplay scripting solo tramite:
-
-- Lua sandboxed;
-- WASM runtime;
-- nessun accesso diretto al filesystem;
-- limiti CPU/time budget;
-- API esplicite verso engine.
-
-### 10.2 Validazione input agente
-
-Ogni output agente deve passare per:
-
-- JSON/schema validation;
-- entity existence check;
-- unit range check;
-- transform sanity check;
-- collision precheck;
-- rollback se fallisce.
-
-### 10.3 Rollback
-
-Ogni delta deve essere reversibile o applicato su copia dello stato.
-
----
-
-## 11. Metriche di successo
-
-### 11.1 Metriche MVP
-
-- percentuale di delta validi al primo tentativo;
-- tempo medio `delta -> render -> critic`;
-- numero medio retry per task;
-- accuratezza critic su casi sintetici;
-- VRAM peak durante loop;
-- assenza fallback memoria condivisa;
-- riproducibilità snapshot.
-
-### 11.2 Metriche fase nativa
-
-- frame diagnostici al secondo;
-- latency IPC;
-- tempo readback snapshot;
-- dimensione scene gestibile;
-- stabilità engine su batch di 1.000 task;
-- crash rate.
-
----
-
-## 12. Decisioni architetturali chiave
-
-| Decisione | Scelta |
+| Domanda | Quando si risponde |
 |---|---|
-| Progetto | unico programma, due sottoprogetti |
-| Engine MVP | web headless |
-| Engine produzione | Rust + wgpu/wgpu-native |
-| Agent layer | separato da engine |
-| Comunicazione MVP | JSON/file/SQLite |
-| Comunicazione avanzata | FlatBuffers/Cap'n Proto + IPC locale |
-| MCP | control plane/tool discovery |
-| A2A | federazione esterna post-MVP |
-| Zero-copy GPU | ricerca avanzata, non MVP |
-| Training LoRA | fase 4, non iniziale |
-| Prompt critic | JSON strutturato, no chain-of-thought |
-
----
-
-## 13. Riferimenti tecnici
-
-- wgpu: https://wgpu.rs/
-- wgpu-native: https://github.com/gfx-rs/wgpu-native
-- Model Context Protocol: https://modelcontextprotocol.io/specification/
-- MCP Resources: https://modelcontextprotocol.io/specification/2025-06-18/server/resources
-- A2A Protocol: https://a2a-protocol.org/latest/
-- A2A Specification: https://a2a-protocol.org/latest/specification/
-- Gemma releases: https://ai.google.dev/gemma/docs/releases
-- Gemma 4 model card: https://ai.google.dev/gemma/docs/core/model_card_4
-- NVIDIA CUDA graphics interop: https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/graphics-interop.html
+| Quale modello locale è davvero migliore sui nostri compiti? | M2 |
+| Il Critic è abbastanza affidabile, e con quali viste? | M2 |
+| Più ruoli battono un solo agente? | M3 |
+| Chromium headless usa la GPU in modo stabile sulla workstation? | M1 |
+| Conviene un renderer nativo? | dopo M3, con i dati |
+| Gli agenti potranno un giorno modificare anche il codice dell'engine? | non prima di M4, con un ADR dedicato |

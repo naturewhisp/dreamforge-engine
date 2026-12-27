@@ -1,444 +1,235 @@
-# Roadmap di Implementazione
-# Agent-Native & Dream-Driven Graphics Engine
+# Roadmap di implementazione
+# DreamForge Engine
 
-**Versione:** 1.0 sviluppo  
-**Data:** 2026-06-03  
-**Ambiente vincolante:** Windows, 12 GB VRAM, 64 GB RAM, SSD NVMe  
+**Versione:** 2.0 (sostituisce la 1.0 del 2026-06-03)
+**Data:** 2026-12-27
 
----
-
-## 1. Obiettivo della roadmap
-
-Questa roadmap trasforma il concept in un percorso implementativo misurabile. Il principio guida è evitare di costruire subito l'intero sistema finale. Prima bisogna dimostrare che un agente può modificare una scena, ricevere feedback visivo strutturato e correggere l'errore in modo riproducibile.
+Le durate sono stime indicative per una persona, ricavate in parte dalla versione 1.0 e non ancora verificate. Alla fine di ogni milestone vanno corrette con i tempi reali.
 
 ---
 
-## 2. Struttura progetto raccomandata
+## 1. Percorso
 
-```text
-agent-native-graphics/
-  engine-core/
-  agent-runtime/
-  contracts/
-  tools/
-  docs/
-  datasets/
-  benchmarks/
-```
+| Milestone | Risultato | Durata stimata | Tipo |
+|---|---|---:|---|
+| **M0** | Contratti e verificatore geometrico | 2-3 settimane | necessaria |
+| **M1** | Engine web e ciclo completo con agenti simulati | 2-3 settimane | necessaria |
+| **M2** | Primo agente reale su modello locale | 2-4 settimane | necessaria |
+| **M3** | Squadra autonoma: 8 ore senza interventi | 4-6 settimane | necessaria, **MVP** |
+| **M4** | Ciclo dream: lezioni, skill, controlli, prompt | 4-6 settimane | necessaria |
+| **M5** | Adapter LoRA | da stimare dopo M4 | opzionale |
+| **M6** | Engine nativo in Rust | 6-10 settimane | opzionale |
+| **M7** | MCP e A2A | da stimare dopo M4 | opzionale |
 
-### Repository unico o multiplo?
+Fino all'MVP servono 10-16 settimane. Con il ciclo dream, 14-22.
 
-Raccomandazione iniziale: **monorepo modulare**.
+**Perché l'MVP è M3.** L'idea del progetto è l'autonomia. Un ciclo che corregge scene sotto gli occhi di una persona dimostra solo la fattibilità tecnica.
 
-Motivo:
-
-- facilita refactoring rapido dei contratti;
-- mantiene sincronizzati engine e agent layer;
-- semplifica sviluppo individuale;
-- permette test end-to-end locali;
-- evita overhead organizzativo prematuro.
-
-Quando separare in repository distinti:
-
-- quando `engine-core` ha API stabili;
-- quando esiste una suite di test completa;
-- quando agent-runtime può essere sostituito senza modifiche all'engine;
-- quando nasce una necessità di distribuzione separata.
+**Che cosa si può fare senza la workstation.** M0 e M1 si sviluppano su qualsiasi computer, perché non serve un modello AI. Le misure di VRAM e tutto ciò che riguarda M2 e successive richiedono la macchina Windows con la GPU.
 
 ---
 
-## 3. Fase 0 — Preparazione e baseline
+## 2. M0: contratti e verificatore
 
-**Durata stimata:** 1-2 settimane  
-**Obiettivo:** definire ambiente, metriche e contratti minimi.
+**Obiettivo:** poter dire con certezza, senza AI e senza rendering, se una scena è corretta.
 
-### Deliverable
+**Attività**
 
-- repository iniziale;
-- schema `Scene`, `Entity`, `SceneDelta`, `CriticResult`;
-- script per rilevare VRAM e processi GPU;
-- ADR iniziali;
-- dataset sintetico di 10 scene base;
-- benchmark manuale documentato.
+1. Creare la struttura del repository.
+2. Scrivere i JSON Schema di `04_contratti_dati.md` con esempi validi e non validi.
+3. Implementare hash dello stato, applicazione dei delta e skill `place_on_surface`.
+4. Implementare i controlli `schema`, `bounds`, `class`, `support`, `penetration`, `scale`, con l'origine dei difetti.
+5. Creare il catalogo con una ventina di classi: dimensioni e appoggi ammessi.
+6. Creare il set sintetico: 20 scene di base, ognuna in versione corretta e con errori inseriti in modo programmato. Dieci servono a calibrare le tolleranze, dieci solo a verificare.
+7. Scrivere lo strumento di misura della VRAM e registrare la base a riposo sulla workstation.
+8. Dedicare al massimo due giorni alla prova Blender prevista dall'ADR-011.
 
-### Task
+**Casi minimi**
 
-1. Creare monorepo.
-2. Definire cartella `contracts/`.
-3. Scrivere JSON Schema per scene graph e delta.
-4. Scrivere casi minimi:
-   - cubo su piano;
-   - sfera sospesa;
-   - due cubi compenetrati;
-   - luce errata;
-   - scala incoerente.
-5. Definire metriche MVP:
-   - VRAM peak;
-   - tempo render;
-   - tempo critic;
-   - validità JSON;
-   - retry count.
+- cubo su piano, corretto;
+- sfera sospesa;
+- due cubi compenetrati;
+- sedia alta tre metri;
+- lampadario fissato al soffitto, che deve risultare **corretto**;
+- sedia sospesa dichiarata con `support: none`, che deve risultare **errata**;
+- scena con due errori, corretti uno alla volta;
+- classe sconosciuta, che deve dare `pass_with_unknowns`;
+- riferimento a un'entità inesistente;
+- delta con base superata.
 
-### Exit criteria
+Il caso "luce errata" della versione 1.0 passa a M2: dipende dal giudizio visivo.
 
-- gli schema validano esempi positivi e rifiutano esempi errati;
-- esiste una baseline VRAM a sistema vuoto;
-- esiste un formato univoco per snapshot metadata.
+**Criteri di uscita**
 
----
-
-## 4. Fase 1 — MVP web headless
-
-**Durata stimata:** 3-5 settimane  
-**Obiettivo:** dimostrare il loop `render -> observe -> correct` senza engine nativo.
-
-### Stack
-
-- Node.js;
-- Three.js o Babylon.js;
-- Playwright/Chromium headless;
-- SQLite;
-- JSON files.
-
-### Deliverable
-
-- renderer headless;
-- scene graph minimale;
-- applicatore delta;
-- snapshot RGB/depth/wireframe;
-- critic adapter;
-- retry loop;
-- salvataggio SQLite;
-- report benchmark.
-
-### Task tecnici
-
-1. Implementare `scene-loader`.
-2. Implementare `apply-delta`.
-3. Implementare render RGB.
-4. Implementare depth pass.
-5. Implementare wireframe pass.
-6. Comporre snapshot diagnostico.
-7. Salvare metadata:
-   - camera;
-   - bounding boxes;
-   - entity IDs;
-   - depth range;
-   - hash scena.
-8. Scrivere `critic-runner`.
-9. Scrivere `correction-loop` con massimo 3 retry.
-10. Salvare ogni tentativo in SQLite.
-
-### Exit criteria
-
-- il sistema corregge almeno 3 classi di errori sintetici:
-  - oggetto sospeso;
-  - oggetto compenetrato;
-  - scala manifestamente errata;
-- almeno 50 task batch completati senza crash;
-- snapshot e metadata sono riproducibili;
-- nessun componente supera budget VRAM stabilito.
-
-### Rischi
-
-| Rischio | Mitigazione |
-|---|---|
-| Chromium consuma troppa memoria | scene minime, batch seriale, chiusura processi |
-| depth/wireframe non coerenti | test visivi manuali iniziali |
-| critic multimodale instabile | casi sintetici semplici, metadata espliciti |
+- verificatore corretto sul 100% delle dieci scene di verifica, senza falsi allarmi;
+- hash identici su Windows e Linux;
+- applicare due volte lo stesso delta alla stessa base dà lo stesso hash;
+- base della VRAM registrata.
 
 ---
 
-## 5. Fase 2 — Contratti stabili e test suite
+## 3. M1: engine web con agenti simulati
 
-**Durata stimata:** 2-3 settimane  
-**Obiettivo:** stabilizzare l'interfaccia tra agenti ed engine prima della riscrittura nativa.
+**Obiettivo:** far girare l'intero ciclo con risposte programmate al posto del modello, per separare i problemi del sistema da quelli dell'AI.
 
-### Deliverable
+**Attività**
 
-- versione 1 degli schema;
-- test suite contract-based;
-- fixture scene;
-- validator CLI;
-- dataset viewer minimale.
+1. Renderer Three.js headless con le passate `rgb`, `depth`, `entity_id`.
+2. Tre viste per snapshot, due generate dall'engine.
+3. Controllo `visibility` e skill `resolve_penetration`.
+4. Database SQLite e registro degli eventi.
+5. Profilo `mock`: un Architect che sbaglia in modo programmato e poi corregge, un Critic che approva o rifiuta a comando.
+6. Regole `R1`-`R7`, gestione dei ruoli che non rispondono e regole `K1`-`K8`, ognuna coperta da un test.
+7. Ripetizione di un'esecuzione a partire dal registro.
 
-### Task
+**Criteri di uscita**
 
-1. Bloccare `SceneGraph v0.1`.
-2. Bloccare `SceneDelta v0.1`.
-3. Bloccare `CriticResult v0.1`.
-4. Creare `contracts validate` CLI.
-5. Creare test fixture.
-6. Aggiungere hash deterministico stato scena.
-7. Scrivere guida per nuove skill geometriche.
-
-### Exit criteria
-
-- ogni delta è validabile senza caricare il renderer;
-- ogni critic result è machine-readable;
-- ogni snapshot ha metadata coerente;
-- il loop può essere testato in modalità offline.
+- tutte le regole esercitate almeno una volta dai test;
+- 200 compiti simulati consecutivi senza crash;
+- ripetizione del registro con stato finale identico;
+- interruzione forzata a metà e ripresa senza perdita di dati;
+- renderer entro 0,8 GB di VRAM sulla workstation.
 
 ---
 
-## 6. Fase 3 — Engine nativo `engine-core`
+## 4. M2: primo agente reale
 
-**Durata stimata:** 6-10 settimane  
-**Obiettivo:** sostituire il renderer web con core nativo performante e controllabile.
+**Obiettivo:** un solo agente, con il verificatore, che costruisce e corregge scene. È il termine di paragone per tutto ciò che segue.
 
-### Stack consigliato
+**Attività**
 
-- Rust;
-- wgpu/wgpu-native;
-- SQLite;
-- serde/JSON inizialmente;
-- FlatBuffers o Cap'n Proto in seconda iterazione.
+1. Collegare il server locale con uscite vincolate allo schema.
+2. Confrontare `local_main` e `local_alt` sugli stessi compiti.
+3. Etichettare a mano circa 100 snapshot per luce, occlusione, composizione e aderenza alla richiesta.
+4. Misurare l'accordo del Critic su quel set, con una e con tre viste, con e senza `entity_id`.
+5. Misurare VRAM, RAM e tempi per contesti da 8k, 16k e 32k.
+6. Creare le suite `train`, `validation` e `holdout`, più la lista fissa di circa 30 compiti per i confronti.
 
-### Deliverable
+**Criteri di uscita**
 
-- executable `engine-core`;
-- scene loader;
-- renderer RGB/depth/wireframe;
-- raycast/constraint module;
-- snapshot exporter;
-- benchmark VRAM/latency;
-- compatibility layer con `agent-runtime`.
-
-### Task tecnici
-
-1. Creare scaffold Rust.
-2. Integrare `wgpu`.
-3. Implementare rendering primitive.
-4. Implementare camera deterministica.
-5. Implementare depth pass.
-6. Implementare wireframe pass.
-7. Implementare export snapshot.
-8. Implementare collisioni/raycast minimi.
-9. Implementare API locale.
-10. Confrontare output con MVP web.
-
-### Exit criteria
-
-- riproduce almeno 80% dei casi MVP;
-- batch 1.000 scene senza crash;
-- picco VRAM misurato e documentato;
-- latenza inferiore al prototipo web;
-- nessuna dipendenza da browser.
+- picco VRAM entro 10,5 GB;
+- almeno 80% dei delta applicabili al primo tentativo;
+- prestazioni del singolo agente registrate, con la loro variabilità;
+- decisione documentata sul modello e sulle viste;
+- decisione documentata sul Critic: se il suo accordo con le etichette non supera quello di chi risponde sempre "approvato", diventa consultivo.
 
 ---
 
-## 7. Fase 4 — Agent runtime locale ottimizzato
+## 5. M3: squadra autonoma (MVP)
 
-**Durata stimata:** 4-8 settimane  
-**Obiettivo:** eseguire agenti locali entro i 12 GB VRAM.
+**Obiettivo:** dare una missione la sera e trovare al mattino un risultato verificato e spiegato.
 
-### Deliverable
+**Attività**
 
-- inference profile manager;
-- prompt registry;
-- role switching;
-- critic JSON-only;
-- context LOD;
-- monitor VRAM;
-- fallback policy.
+1. Mandato, coda di mandati e report.
+2. Ruoli Director, Architect e Critic con viste e permessi distinti.
+3. Kernel completo: budget, compiti parcheggiati, cambio di strategia, arresto ordinato.
+4. Decisioni strategiche con alternative registrate.
+5. Controllo `stability` con simulazione Rapier.
+6. Processi e account separati.
+7. Prove di guasto: modello che non risponde, disco pieno, uscita non valida, memoria insufficiente.
+8. Confronto tra squadra e singolo agente sulla lista fissa, a parità di budget.
 
-### Task
+**Criteri di uscita: definizione dell'MVP**
 
-1. Definire profili modello:
-   - Local-S;
-   - Local-M;
-   - Hybrid.
-2. Implementare prompt registry.
-3. Implementare parsing robusto JSON output.
-4. Implementare context summarization.
-5. Implementare modello singolo caricato alla volta.
-6. Misurare KV cache per contesti diversi.
-7. Implementare retry con backoff e rollback.
-8. Integrare monitor VRAM.
+- da una missione di una frase il sistema definisce da solo compiti e criteri;
+- 8 ore di esecuzione continua, anche con più mandati in coda, zero interventi, zero crash;
+- almeno 70% dei compiti della lista fissa accettati senza riserva;
+- al massimo 5 accettazioni sbagliate su 100 riviste a campione;
+- ogni decisione ricostruibile dal registro;
+- confronto squadra contro singolo agente pubblicato nel report, **qualunque sia l'esito**.
 
-### Exit criteria
-
-- actor e critic possono operare serialmente su stessa workstation;
-- il sistema non supera budget VRAM;
-- output non valido sotto soglia concordata;
-- fallback testuale disponibile se critic multimodale fallisce.
+Se la squadra non batte il singolo agente, si tiene la configurazione più semplice e si riduce il numero di ruoli. L'autonomia resta: cambia solo chi la esercita.
 
 ---
 
-## 8. Fase 5 — Skill geometriche e Context LOD
+## 6. M4: ciclo dream
 
-**Durata stimata:** 3-6 settimane  
-**Obiettivo:** togliere calcoli geometrici fragili dal modello e portarli nel motore.
+**Obiettivo:** il sistema migliora da un'esecuzione all'altra, in modo misurabile.
 
-### Skill prioritarie
+**Attività**
 
-1. `place_on_surface(entity, surface)`
-2. `align_to_grid(entity, grid_size)`
-3. `resolve_intersection(entity_a, entity_b)`
-4. `fit_inside(entity, volume)`
-5. `look_at(entity, target)`
-6. `summarize_scene_focus(focus_entity)`
+1. Misurare di nuovo la variabilità, con la configurazione uscita da M3.
+2. Dreamer: diagnosi degli errori e lezioni.
+3. Libreria di skill composte da operazioni del contratto.
+4. Controlli dichiarativi proposti dagli agenti.
+5. Challenger contro il verificatore.
+6. Evoluzione dei prompt.
+7. Promozione, scarto e ritorno indietro automatici.
 
-### Exit criteria
+**Criteri di uscita**
 
-- riduzione retry medi;
-- meno errori di floating/clipping;
-- scene più grandi senza saturare context window;
-- output actor più semplice e stabile.
-
----
-
-## 9. Fase 6 — MCP locale
-
-**Durata stimata:** 2-4 settimane  
-**Obiettivo:** esporre engine e dataset come tool/resources standard senza inserirli nel path real-time.
-
-### Esposizione MCP
-
-- lista scene;
-- lista asset;
-- lettura metadata;
-- invocazione validator;
-- consultazione telemetry;
-- documentazione contratti;
-- esecuzione benchmark.
-
-### Exit criteria
-
-- un client MCP può scoprire tool e risorse;
-- nessun frame diagnostico passa obbligatoriamente da MCP;
-- MCP è disattivabile senza rompere il loop principale.
+- tre cicli consecutivi eseguiti senza interventi;
+- almeno una promozione avvenuta con le regole `P1` o `P2`;
+- dal primo all'ultimo ciclo, risultato su `holdout` migliorato oltre la soglia di rumore;
+- nessun caso della suite deterministica con esito cambiato;
+- ritorno alla versione precedente provato davvero, non solo previsto.
 
 ---
 
-## 10. Fase 7 — Dataset e regressione
+## 7. Milestone opzionali
 
-**Durata stimata:** 4-8 settimane  
-**Obiettivo:** preparare i dati prima di qualsiasi training.
+Ognuna parte solo se la sua condizione è soddisfatta.
 
-### Deliverable
+### M5: adapter LoRA
 
-- dataset validator;
-- train/validation/test split;
-- regression scenes;
-- metriche critic;
-- confusion matrix errori;
-- rollback adapter design.
+**Condizione:** lezioni, skill e prompt non migliorano più, e ci sono almeno 1.000 transizioni accettate, varie, e un numero paragonabile di tentativi falliti.
 
-### Task
+- Engine e inferenza spenti durante il training.
+- Batch 1, gradient accumulation, gradient checkpointing, sequenze limitate.
+- Prima di iniziare, verificare che il modello scelto sia addestrabile entro 12 GB.
+- **Uscita:** stesso criterio di promozione del ciclo dream, con adapter disattivabile.
 
-1. Raccogliere 1.000+ transizioni approvate.
-2. Classificare errori:
-   - clipping;
-   - floating;
-   - scale;
-   - occlusion;
-   - lighting;
-   - wrong asset.
-3. Creare benchmark statico.
-4. Creare golden outputs.
-5. Misurare critic baseline.
-6. Definire soglia minima per accettare training.
+### M6: engine nativo
 
-### Exit criteria
+**Condizione:** una delle soglie dell'ADR-003.
 
-- dataset coerente;
-- benchmark riproducibile;
-- metriche automatiche disponibili;
-- training giustificato da dati, non da intuizione.
+- **Uscita:** supera la stessa suite di conformità dell'engine web e risolve il problema che ha motivato il passaggio.
+
+### M7: MCP e A2A
+
+**Condizione:** esiste un caso d'uso concreto, per esempio leggere le scene da un altro strumento o richiedere asset esterni.
+
+- **Uscita:** funzioni disattivabili senza effetti sul ciclo principale, contenuti ricevuti trattati come dati non fidati.
 
 ---
 
-## 11. Fase 8 — Training LoRA/QLoRA sperimentale
+## 8. Rischi principali
 
-**Durata stimata:** 4-10 settimane  
-**Obiettivo:** migliorare critic/actor su errori specifici dell'engine.
-
-### Prerequisiti
-
-- dataset validato;
-- modello piccolo compatibile con VRAM;
-- script di training isolato;
-- engine spento durante training;
-- rollback automatico.
-
-### Configurazione iniziale
-
-- batch size 1;
-- gradient accumulation;
-- gradient checkpointing;
-- LoRA su layer testuali/connettore;
-- vision encoder frozen se multimodale;
-- sequence length limitata.
-
-### Exit criteria
-
-- miglioramento misurabile su validation set;
-- nessun peggioramento oltre soglia su regression set;
-- adapter disattivabile;
-- training riproducibile.
-
----
-
-## 12. Fase 9 — A2A e asset federation
-
-**Durata stimata:** 3-6 settimane  
-**Obiettivo:** consentire al Director di delegare asset o sottotask ad agenti esterni.
-
-### Use case iniziali
-
-- generazione texture;
-- creazione musica;
-- refinement mesh;
-- concept art;
-- validazione esterna.
-
-### Exit criteria
-
-- Agent Card pubblicabile;
-- autenticazione/policy minima;
-- asset ingestion controllata;
-- scansione file ricevuti;
-- A2A disattivabile senza compromettere MVP locale.
-
----
-
-## 13. Piano di milestone sintetico
-
-| Milestone | Risultato | Go/No-Go |
+| Rischio | Segnale | Risposta |
 |---|---|---|
-| M0 | contratti + baseline | schema e metriche esistono |
-| M1 | MVP web loop | correzione errori sintetici |
-| M2 | contratti stabili | test offline completi |
-| M3 | engine nativo | batch 1.000 scene stabile |
-| M4 | runtime locale | sotto budget VRAM |
-| M5 | skill geometriche | retry medi ridotti |
-| M6 | MCP | discovery/tooling funzionante |
-| M7 | dataset | 1.000 transizioni validate |
-| M8 | LoRA | miglioramento misurabile |
-| M9 | A2A | federazione opzionale |
+| Il modello locale è troppo debole per pianificare | molti compiti parcheggiati in M2 | più skill, compiti più piccoli, altro modello |
+| Il Critic non è affidabile | basso accordo in M2 | ruolo consultivo, più controlli misurabili |
+| La squadra costa più di quanto rende | confronto in M3 | meno ruoli |
+| Il sistema impara a ingannare i controlli | `validation` sale, `holdout` no | scarto, nuovi casi dal Challenger |
+| La VRAM non basta | crescita della memoria condivisa | contesto ridotto, profilo leggero |
+| Chromium instabile su esecuzioni lunghe | crash in M1 o M3 | riavvio periodico del renderer, poi M6 |
+| Il progetto si allarga | lavoro su M5, M6 o M7 prima di M3 | rileggere §9 |
 
 ---
 
-## 14. Priorità assolute
+## 9. Ordine delle priorità
 
-1. Non iniziare dal training.
-2. Non iniziare dallo zero-copy GPU.
-3. Non iniziare da A2A.
-4. Non costruire subito un editor completo.
-5. Costruire prima il ciclo verificabile più piccolo possibile.
+1. Verificatore prima del critic visivo.
+2. Agente simulato prima del modello vero.
+3. Un agente prima della squadra.
+4. Autonomia prima dell'apprendimento.
+5. Lezioni e prompt prima del training.
+6. Misure prima di qualsiasi riscrittura.
 
 ---
 
-## 15. Definition of Done dell'MVP
+## 10. Corrispondenza con la versione 1.0
 
-L'MVP è completo quando:
-
-- una scena viene caricata;
-- l'Actor genera un delta valido;
-- l'engine applica il delta;
-- lo snapshot diagnostico viene prodotto;
-- il Critic approva o rifiuta con JSON valido;
-- in caso di rifiuto l'Actor corregge;
-- la transizione finale viene salvata in SQLite;
-- tutto gira su Windows nella workstation target senza superare il budget memoria.
+| Fase 1.0 | Dove è finita |
+|---|---|
+| 0 Preparazione | M0, con il verificatore aggiunto |
+| 1 MVP web | M1 e M2 |
+| 2 Contratti stabili | M0, poi versionamento continuo |
+| 3 Engine nativo | M6, ora opzionale |
+| 4 Agent runtime locale | M2 e M3 |
+| 5 Skill geometriche | anticipate a M0 e M1 |
+| 6 MCP | M7, opzionale |
+| 7 Dataset e regressione | suite in M2, dati raccolti da M1 in poi |
+| 8 Training LoRA | M5, opzionale |
+| 9 A2A | M7, opzionale |

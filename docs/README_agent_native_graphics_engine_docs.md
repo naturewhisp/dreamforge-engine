@@ -1,19 +1,15 @@
-# Pacchetto documenti — Agent-Native & Dream-Driven Graphics Engine
+# Documentazione di DreamForge Engine
 
-Questo pacchetto contiene tre documenti Markdown pronti per lo sviluppo:
+**Versione:** 2.0, 2026-12-27
 
-1. `01_specifica_tecnica_agent_native_graphics_engine.md`  
-   Specifica tecnica completa e ristrutturata.
+| Documento | Contenuto | Da leggere quando |
+|---|---|---|
+| [`01` Specifica tecnica](01_specifica_tecnica_agent_native_graphics_engine.md) | che cosa si costruisce, come decidono gli agenti, architettura | per primo |
+| [`02` Roadmap](02_roadmap_implementazione_agent_native_graphics_engine.md) | milestone e criteri di uscita | per sapere che cosa fare adesso |
+| [`03` ADR](03_adr_decisioni_architetturali.md) | decisioni, motivi e alternative | prima di cambiare una scelta |
+| [`04` Contratti dati](04_contratti_dati.md) | formati, regole, tabelle | quando si scrive codice |
+| [`05` Ricerca e fonti](05_ricerca_e_fonti.md) | prove usate e loro solidità | per verificare un'affermazione |
 
-2. `02_roadmap_implementazione_agent_native_graphics_engine.md`  
-   Roadmap implementativa per milestone, con deliverable, task, rischi ed exit criteria.
+Le regole per chi lavora sul repository, persone o agenti di sviluppo, sono in [`AGENTS.md`](../AGENTS.md).
 
-3. `03_adr_decisioni_architetturali.md`  
-   Decisioni architetturali chiave in formato ADR.
-
-Decisione principale: il progetto va gestito come un unico programma di sviluppo in monorepo modulare, con due sottoprogetti interni distinti:
-
-- `engine-core`: motore grafico/fisico deterministico, testabile senza AI;
-- `agent-runtime`: orchestrazione agentica, critic, actor, dataset, training e protocolli.
-
-Il vincolo Windows + 12 GB VRAM + 64 GB RAM è assunto come requisito fondante della progettazione.
+Se due documenti si contraddicono, vale quest'ordine: ADR, contratti, specifica, roadmap. La contraddizione va comunque corretta.

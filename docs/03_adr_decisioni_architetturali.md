@@ -1,240 +1,229 @@
-# ADR — Decisioni Architetturali
-# Agent-Native & Dream-Driven Graphics Engine
+# ADR: decisioni architetturali
+# DreamForge Engine
 
-**Versione:** 1.0  
-**Data:** 2026-06-03
+**Versione:** 2.0
+**Data:** 2026-12-27
 
----
+Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27. Quelli da 009 in poi sono nuovi.
 
-## ADR-001 — Monorepo modulare invece di progetto monolitico o repository separati
+**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato tutte le decisioni elencate.
 
-### Stato
-
-Accettata.
-
-### Contesto
-
-Il progetto combina un motore grafico deterministico e un runtime agentico sperimentale. I due domini hanno cicli di sviluppo diversi ma dipendono da contratti comuni.
-
-### Decisione
-
-Usare un monorepo modulare:
-
-```text
-engine-core/
-agent-runtime/
-contracts/
-tools/
-docs/
-datasets/
-benchmarks/
-```
-
-### Conseguenze
-
-Positive:
-
-- refactoring rapido;
-- test end-to-end semplici;
-- sviluppo individuale più fluido;
-- contratti sempre sincronizzati.
-
-Negative:
-
-- rischio accoppiamento eccessivo;
-- disciplina necessaria per mantenere l'engine indipendente dagli agenti.
-
-### Regola
-
-`engine-core` non deve importare codice da `agent-runtime`.
+| ADR | Titolo | Stato |
+|---|---|---|
+| 001 | Monorepo modulare | Accettata |
+| 002 | Implementazione web prima di quella nativa | Accettata |
+| 003 | Engine nativo in Rust solo se le misure lo giustificano | Accettata, modifica la 1.0 |
+| 004 | MCP fuori dal percorso real-time | Accettata, aggiornata |
+| 005 | A2A solo dopo l'MVP | Accettata, aggiornata |
+| 006 | Zero-copy GPU non richiesto | Accettata |
+| 007 | Uscite strutturate, niente chain-of-thought | Accettata, estesa |
+| 008 | Training LoRA dopo dati e suite | Accettata, aggiornata |
+| 009 | Autonomia completa entro un mandato | Accettata |
+| 010 | Il verificatore deterministico è l'arbitro | Accettata |
+| 011 | Engine proprio, non Blender o Godot | Accettata, con prova in M0 |
+| 012 | Lavagna e kernel, niente dialogo tra agenti | Accettata |
+| 013 | Un modello, più ruoli, nessun voto | Accettata |
+| 014 | Apprendimento a livelli con suite riservata | Accettata |
 
 ---
 
-## ADR-002 — MVP web headless prima del motore nativo
+## ADR-001: monorepo modulare
 
-### Stato
+**Stato:** Accettata.
 
-Accettata.
+**Contesto.** Engine e agenti hanno cicli di sviluppo diversi, ma condividono i contratti.
 
-### Contesto
+**Decisione.** Un solo repository con `contracts/`, `engine-core/`, `agent-runtime/`, `examples/`, `benchmarks/`, `tools/`, `docs/`.
 
-Scrivere subito un engine nativo rischia di spostare lo sforzo su rendering, GPU e tooling prima di validare il loop agentico.
+**Conseguenze.** Refactoring rapido e contratti sempre allineati. Serve disciplina: `engine-core` non importa mai codice da `agent-runtime`, e un test automatico lo controlla.
 
-### Decisione
-
-Implementare prima un prototipo con Node.js, Three.js/Babylon.js e Playwright/Chromium headless.
-
-### Conseguenze
-
-Positive:
-
-- feedback rapido;
-- debugging visivo semplice;
-- validazione dei contratti;
-- dataset iniziale generabile subito.
-
-Negative:
-
-- overhead browser;
-- performance non rappresentative;
-- gestione memoria meno controllata.
-
-### Exit rule
-
-Passare al nativo solo dopo che il loop `render -> observe -> correct` funziona su errori sintetici.
+**Revisione 2026-12.** Allineato l'elenco delle cartelle, che differiva tra ADR, roadmap e `AGENTS.md`.
 
 ---
 
-## ADR-003 — Rust + wgpu per `engine-core`
+## ADR-002: implementazione web prima di quella nativa
 
-### Stato
+**Stato:** Accettata.
 
-Accettata provvisoriamente.
+**Contesto.** Partire da un motore nativo sposta lo sforzo su GPU e strumenti prima di sapere se il ciclo agentico funziona.
 
-### Contesto
+**Decisione.** TypeScript, Three.js, Chromium headless con Playwright e Rapier in versione deterministica, in `engine-core/web/`.
 
-Il motore nativo richiede portabilità GPU, controllo memoria, testabilità e buon ecosistema.
+**Conseguenze.** Sviluppo rapido e facile da ispezionare. In cambio si accettano il peso del browser e un controllo minore sulla memoria.
 
-### Decisione
-
-Usare Rust e `wgpu`/`wgpu-native`.
-
-### Alternative considerate
-
-- C++: massima flessibilità, maggiore rischio memory-safety.
-- Zig: interessante, ecosistema grafico meno maturo.
-- C#: produttivo, ma meno ideale per core GPU/engine a basso livello in questo scenario.
-
-### Conseguenze
-
-Positive:
-
-- memory safety;
-- ecosistema `wgpu`;
-- test e tooling robusti;
-- buona integrazione con serialization.
-
-Negative:
-
-- curva di apprendimento;
-- interop AI/GPU avanzata potenzialmente più complessa.
+**Revisione 2026-12.** Scelto Three.js, prima in alternativa a Babylon.js: serve una sola libreria e per primitive e passate diagnostiche entrambe basterebbero. Aggiunto Rapier.
 
 ---
 
-## ADR-004 — MCP fuori dal path real-time
+## ADR-003: engine nativo solo se le misure lo giustificano
 
-### Stato
+**Stato:** Accettata. Modifica la versione 1.0, che prevedeva comunque il passaggio a Rust.
 
-Accettata.
+**Contesto.** L'engine nativo costa 6-10 settimane. Ogni passo del ciclo include una o più chiamate al modello, che durano secondi; una scena di poche primitive a 512 x 512 dovrebbe richiederne una frazione. È un'ipotesi ragionevole, non ancora misurata.
 
-### Contesto
+**Decisione.** Si passa a Rust con `wgpu` se, dopo M3, è vera almeno una condizione (*valori iniziali*):
 
-MCP è utile per tool discovery, risorse e integrazioni LLM, ma non per trasporto frame o loop ad alta frequenza.
+- rendering e verifica occupano più del 20% del tempo medio di un ciclo, su almeno 200 compiti;
+- il renderer web supera stabilmente 0,8 GB di VRAM;
+- Chromium è causa di instabilità non risolvibile con riavvii periodici;
+- il progetto richiede una distribuzione senza browser.
 
-### Decisione
+**Alternative.** C++ (più rischi sulla memoria), Zig (ecosistema grafico meno maturo), C# (meno adatto a basso livello).
 
-Usare MCP come control plane:
+**Conseguenze.** Si risparmiano settimane se il problema non esiste. Il rischio di riscrittura è contenuto da contratti stabili, suite di conformità e uso di Rapier in entrambe le versioni.
 
-- asset discovery;
-- scene discovery;
-- dataset resources;
-- log;
-- benchmark;
-- documentazione contratti.
-
-### Conseguenze
-
-Il loop principale userà IPC locale/file/shared memory, non MCP.
+**Nota.** In Rust si usa direttamente `wgpu`. `wgpu-native`, citato nella 1.0, ne è l'interfaccia per il linguaggio C.
 
 ---
 
-## ADR-005 — A2A solo post-MVP
+## ADR-004: MCP fuori dal percorso real-time
 
-### Stato
+**Stato:** Accettata, aggiornata.
 
-Accettata.
+**Decisione.** MCP è facoltativo e serve a esporre scene, documentazione e telemetria ad altri strumenti. Il ciclo principale usa chiamate dirette o stdio.
 
-### Contesto
+**Revisione 2026-12.**
 
-A2A abilita interoperabilità tra agenti, ma introduce rete, sicurezza, policy, autenticazione e asset ingestion.
-
-### Decisione
-
-Rimandare A2A a una fase successiva. L'MVP deve funzionare completamente offline/localmente.
-
-### Conseguenze
-
-Il sistema resta sviluppabile e testabile su macchina singola.
+- Riferimento aggiornato alla revisione 2026-07-28, senza sessioni né handshake [F19].
+- Definito "real-time": solo rendering e simulazione dentro l'engine.
+- HTTP su loopback è ammesso tra kernel e server del modello.
 
 ---
 
-## ADR-006 — Zero-copy GPU non requisito MVP
+## ADR-005: A2A solo dopo l'MVP
 
-### Stato
+**Stato:** Accettata, aggiornata.
 
-Accettata.
+**Decisione.** La federazione con agenti esterni è rimandata a M7. Fino ad allora il sistema funziona completamente offline.
 
-### Contesto
+**Revisione 2026-12.** A2A ha ora una versione 1.0 stabile [F20], quindi cade il rischio di un protocollo immaturo. Restano validi gli altri motivi: rete, autenticazione e contenuti non fidati dentro un sistema senza supervisione.
 
-Il passaggio diretto di texture GPU al runtime AI è tecnicamente complesso e dipende da runtime, API grafiche, sincronizzazione e supporto interop.
-
-### Decisione
-
-Usare livelli progressivi:
-
-1. PNG/file o buffer CPU;
-2. memoria condivisa CPU;
-3. staging GPU controllato;
-4. external memory interop solo come ricerca avanzata.
-
-### Conseguenze
-
-L'MVP sarà meno efficiente ma molto più realizzabile.
+La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 ---
 
-## ADR-007 — Niente chain-of-thought nel prompt del critic
+## ADR-006: zero-copy GPU non richiesto
 
-### Stato
+**Stato:** Accettata.
 
-Accettata.
+**Decisione.** Le immagini passano come PNG su disco o buffer in RAM. La condivisione diretta di memoria GPU resta ricerca.
 
-### Contesto
-
-Il critic deve produrre output utilizzabile da codice. Richiedere ragionamento verboso aumenta instabilità, parsing fragile e dipendenza da testo non operativo.
-
-### Decisione
-
-Il critic produce solo JSON strutturato con check, errori e azioni correttive.
-
-### Conseguenze
-
-- parsing più robusto;
-- minor token usage;
-- migliore automazione;
-- audit più semplice.
+**Conseguenze.** Con pochi snapshot per ciclo e chiamate al modello di secondi, il costo della copia è trascurabile. Da riconsiderare solo se le misure dicono altro.
 
 ---
 
-## ADR-008 — Training LoRA/QLoRA dopo dataset e regressione
+## ADR-007: uscite strutturate, niente chain-of-thought
 
-### Stato
+**Stato:** Accettata, estesa a tutti i ruoli.
 
-Accettata.
+**Decisione.** Ogni ruolo produce JSON vincolato al proprio schema, con motivazioni brevi. Il ragionamento interno del modello, se attivo, non viene salvato né passato ad altri ruoli.
 
-### Contesto
+**Conseguenze.** Uscite utilizzabili dal codice e meno token. Il Critic non vede l'intento dichiarato dall'Architect, quindi non ne viene influenzato.
 
-Senza dataset validato, il training rischia di consolidare rumore.
+**Da misurare in M2.** Se attivare il ragionamento interno prima dell'uscita vincolata migliora i risultati abbastanza da giustificarne il tempo.
 
-### Decisione
+---
 
-Training solo dopo:
+## ADR-008: training LoRA dopo dati e suite
 
-- 1.000+ transizioni approvate;
-- benchmark regressione;
-- metriche critic;
-- rollback adapter.
+**Stato:** Accettata, aggiornata.
 
-### Conseguenze
+**Decisione.** Il training parte solo se sono soddisfatte le condizioni di M5. Le etichette di correttezza geometrica vengono dal verificatore, non dal Critic.
 
-Il progetto privilegia dati e misurabilità rispetto a training prematuro.
+**Revisione 2026-12.** Corretta la numerazione: la specifica 1.0 diceva "fase 4", la roadmap "fase 8". Aggiunto il requisito che lezioni, skill e prompt abbiano smesso di migliorare.
+
+**Motivo.** Se il modello etichetta i propri esempi, il training rinforza i suoi errori.
+
+---
+
+## ADR-009: autonomia completa entro un mandato
+
+**Stato:** Accettata. Deriva dall'obiettivo dichiarato del progetto.
+
+**Contesto.** Il progetto vuole agenti che cooperano e decidono da soli. I documenti 1.0 descrivevano i ruoli, ma non chi decide, come si chiudono i disaccordi e che cosa succede quando un compito non riesce.
+
+**Decisione.**
+
+- La persona scrive un mandato, può osservare e fermare, legge il report. Non approva passi.
+- Autonomia significa che ciascun agente svolge da solo il proprio compito, nel proprio ruolo e con le proprie regole. I vincoli ne fanno parte, non la riducono.
+- Tutte le decisioni entro il mandato spettano agli agenti, comprese interpretazione della missione, priorità e rinunce.
+- Nessuno stato del sistema prevede l'attesa di una persona: ciò che non si risolve viene parcheggiato.
+- Kernel, verificatore, suite riservata, mandato e budget sono inaccessibili agli agenti.
+
+**Alternative.**
+
+- *Approvazione umana dei passi critici:* più prudente, ma contraddice l'obiettivo e ferma il lavoro.
+- *Autonomia anche su verificatore e kernel:* esclusa, perché la manipolazione del valutatore è un rischio documentato [F9].
+
+**Conseguenze.** Servono budget, arresti automatici, registro completo e controllo a campione dopo l'esecuzione. Gli errori non intercettati dai controlli restano nel risultato fino alla revisione: è il costo dell'autonomia, e la metrica sulle accettazioni sbagliate serve a tenerlo sotto controllo.
+
+---
+
+## ADR-010: il verificatore deterministico è l'arbitro
+
+**Stato:** Accettata.
+
+**Contesto.** Nella 1.0 la specifica indicava il motore come arbitro di verità, mentre diagramma e definizione di MVP affidavano l'approvazione al critic visivo.
+
+**Decisione.** Il verificatore geometrico ha diritto di veto e lavora prima del Critic. Il veto riguarda i difetti nuovi, peggiorati o che il compito doveva risolvere; quelli ereditati diventano compiti. Il Critic valuta solo luce, occlusione, composizione e aderenza alla richiesta. I rilievi geometrici non sono ammessi dal suo schema.
+
+**Motivi.** Le grandezze geometriche si calcolano con precisione. I valutatori basati su VLM si sono mostrati instabili nelle scene complesse [F6]. Critic fisico e critic visivo insieme funzionano meglio di ciascuno da solo [F5].
+
+**Conseguenze.** Serve dichiarare l'appoggio previsto di ogni oggetto e un catalogo di classi, con dimensioni e appoggi ammessi. Il catalogo impedisce all'Architect di aggirare il controllo con una dichiarazione di comodo; una classe sconosciuta si accetta solo con riserva. Ciò che non è esprimibile come regola resta esposto agli errori del Critic.
+
+---
+
+## ADR-011: engine proprio, non Blender o Godot
+
+**Stato:** Accettata, con una prova comparativa in M0 che può farla riaprire.
+
+**Contesto.** La 1.0 non spiegava perché non usare un motore esistente. Nel frattempo sono nati diversi strumenti per far lavorare agenti in 3D, tra cui un server MCP ufficiale per Blender e motori headless pensati per gli agenti [F21].
+
+**Decisione.** Un engine minimo proprio, limitato a primitive, delta, verifica e snapshot.
+
+| Opzione | A favore | Contro |
+|---|---|---|
+| Engine minimo su Three.js e Rapier | controllo completo di stato, hash e permessi, dipendenze leggere | va scritto e mantenuto |
+| Blender headless | maturo, rendering eccellente, molti strumenti | avvio e installazione pesanti, stato ampio e difficile da ridurre a un hash, automazione basata su codice Python |
+| Godot headless | motore completo, licenza MIT | orientato ai giochi, formato di scena da adattare |
+| Motori 3D nuovi per agenti | obiettivo simile | giovani, interfacce instabili |
+
+**Prova da fare.** Implementare in Blender lo stesso caso "sedia sospesa": delta, verifica, snapshot, hash. Se risulta più semplice e i requisiti di riproducibilità reggono, questa decisione va rivista.
+
+**Conseguenze.** L'esportazione in glTF permette comunque di usare Blender per immagini finali di qualità.
+
+---
+
+## ADR-012: lavagna e kernel, niente dialogo tra agenti
+
+**Stato:** Accettata.
+
+**Decisione.** Gli agenti cooperano attraverso uno stato condiviso in SQLite. Leggono viste filtrate e consegnano proposte. Un kernel deterministico valida, decide secondo regole scritte ed è l'unico a scrivere.
+
+**Motivi.** Stato sempre valido, tutto rigiocabile, meno testo scambiato tra agenti. Un'architettura di questo tipo ha superato due alternative in un ambiente interattivo [F3]. Il coordinamento centrale contiene la propagazione degli errori meglio di agenti indipendenti [F1].
+
+**Limiti.** Il risultato di [F3] viene da un solo studio, con un solo modello e un ambiente diverso dal nostro. Il kernel è inoltre un punto critico: va tenuto piccolo e molto testato.
+
+---
+
+## ADR-013: un modello, più ruoli, nessun voto
+
+**Stato:** Accettata.
+
+**Decisione.** Tutti i ruoli usano a turno lo stesso modello locale. Le decisioni non si prendono a maggioranza. La variante con un solo agente resta sempre disponibile come confronto.
+
+**Motivi.** 12 GB non bastano per due modelli capaci insieme. Agenti che condividono modello e prove commettono errori correlati, e discutere tra loro non porta prove indipendenti [F8]. Nei compiti sequenziali il coordinamento può peggiorare il risultato [F1].
+
+**Conseguenze.** I ruoli devono guadagnarsi il posto con i dati di M3. Un secondo parere utile richiede un modello di un'altra famiglia, caricato a blocchi.
+
+---
+
+## ADR-014: apprendimento a livelli con suite riservata
+
+**Stato:** Accettata.
+
+**Decisione.** Il ciclo dream prova i miglioramenti in ordine di costo: lezioni, skill, controlli, prompt, infine LoRA. Nulla diventa attivo senza superare le regole di promozione della specifica (§7.4), che tengono conto della variabilità dell'inferenza. Le skill sono composizioni di operazioni del contratto, non codice.
+
+**Motivi.** L'evoluzione dei prompt può superare l'apprendimento per rinforzo con molte meno prove [F12]. I sistemi che si modificano da soli possono perdere sicurezza anche quando i dati usati sono innocui [F10], quindi serve un controllo che non possano vedere.
+
+**Conseguenze.** Miglioramenti più lenti, ma reversibili e dimostrabili. La suite riservata va rinnovata nel tempo.
