@@ -26,6 +26,7 @@
     "benchmarks/**/*.ts"
   ],
   "exclude": [
-    "engine-core/web/app"
+    "engine-core/web/app",
+    "engine-core/web/test/page.test.ts"
   ]
 }

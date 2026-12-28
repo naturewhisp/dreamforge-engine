@@ -31,6 +31,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 019 | Un solo processo per il modello, E4B Q6_K come ripiego | Accettata |
 | 020 | Prove con persone a regole fissate prima | Accettata |
 | 021 | Il registro degli eventi è l'unica fonte | Accettata |
+| 022 | Il Critic guarda la partita, non solo la scena | Proposta |
 
 ---
 
@@ -341,3 +342,20 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 **Conseguenze.** Riprendere e ripetere usano lo stesso codice del funzionamento normale. Cambiare il formato di un evento richiede di saper leggere anche quello vecchio. `node:sqlite` è ancora indicato come sperimentale da Node 22: se cambiasse, l'accesso è tutto in `store.ts`.
 
+---
+
+## ADR-022: il Critic guarda la partita, non solo la scena
+
+**Stato:** Proposta il 2026-12-28. Il principio è del responsabile del progetto: osservare il risultato, notare i difetti e correggerli è il centro di DreamForge. Resta da confermare il modo.
+
+**Contesto.** Filmando la partita simulata di "Tetti al tramonto" e riguardandola sono emersi tre difetti che nessun controllo segnalava: il giocatore ignorava le monete, il finale arrivava senza una conclusione, una scritta non si leggeva. I primi due si vedono solo nel tempo. Oggi il Critic riceve immagini ferme, del livello alla partenza e senza la grafica del gioco: nessuno dei tre gli sarebbe apparso.
+
+**Decisione proposta.**
+
+- Oltre alle viste ferme, il Critic riceve una **striscia di fotogrammi della partita**: il giro completo del giocatore simulato, con la grafica vera del gioco. Fotogrammi alla partenza, a ogni salto, a ogni moneta, alla fine e negli istanti dopo la fine.
+- Ogni fotogramma riporta secondo ed evento, e ogni rilievo cita il secondo in cui si vede il difetto.
+- **Un difetto osservato diventa una prova.** Quando si può misurare, dopo la correzione resta un controllo automatico. È ciò che è stato fatto con questi tre.
+
+**Alternative.** Un modello che accetta video: nessuno dei candidati di M2 è stato provato così, e la memoria è già al limite. Restare alle immagini ferme: più semplice, ma cieco a ritmo, attese e finale.
+
+**Conseguenze.** Più immagini vuol dire più contesto e più tempo per ogni giudizio. In M2 si misura quanti fotogrammi stanno nel budget e se migliorano l'accordo con le etichette umane. Se non lo migliorano, la striscia si toglie.

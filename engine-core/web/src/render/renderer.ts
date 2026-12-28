@@ -45,7 +45,7 @@ export class SnapshotRenderer {
   async open(): Promise<void> {
     if (this.page) return;
     this.script ??= await bundle();
-    this.browser = await launch();
+    this.browser = await launchBrowser();
     this.starts++;
     this.page = await this.browser.newPage({ viewport: { width: SNAPSHOT_SIZE, height: SNAPSHOT_SIZE }, deviceScaleFactor: 1 });
     await this.page.setContent('<!DOCTYPE html><title>snapshot</title><style>body{margin:0}</style>');
@@ -119,7 +119,7 @@ async function bundle(): Promise<string> {
   return outputFiles[0]!.text;
 }
 
-async function launch(): Promise<Browser> {
+export async function launchBrowser(): Promise<Browser> {
   // Con una scheda grafica si usa quella; senza, il disegno passa al processore invece di fallire.
   const options: LaunchOptions = { headless: true, args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] };
   const chosen = process.env['DREAMFORGE_BROWSER'];

@@ -6,11 +6,20 @@ import { createControls } from './controls.ts';
 import { Sound } from './sound.ts';
 import { View } from './view.ts';
 
-interface Version { label: string; iteration: number; total: number; aspects: Record<string, number>; duration_s: number; level_hash: string; level: Level; tape: [x: number, z: number, jump: number, ticks: number][] }
+type Tape = [x: number, z: number, jump: number, ticks: number][];
+interface Version {
+  label: string; iteration: number; total: number; aspects: Record<string, number>; level_hash: string; level: Level;
+  /** La strada più breve, che ignora le monete. */
+  tape: Tape; duration_s: number;
+  /** Il giro completo, con le monete: è la partita che si guarda. */
+  tour: { tape: Tape; duration_s: number; collected: number };
+}
 const VERSIONS = versions as unknown as Version[];
 const ASPECTS: [string, string][] = [['difficulty', 'Difficoltà'], ['variety', 'Varietà'], ['pacing', 'Ritmo'], ['exploration', 'Deviazioni'], ['readability', 'Leggibilità']];
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+/** Quanto dura la festa prima del pannello, in secondi. */
+const PARTY = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.8 : 4;
 const number = (value: number, digits = 1) => value.toFixed(digits).replace('.', ',');
 
 function start(saved: { version?: number }): void {
@@ -33,7 +42,8 @@ function start(saved: { version?: number }): void {
   /** Registra la partita di una persona. Resta in memoria finché non decide di salvarla. */
   let recorder: PlayRecorder | null = null;
   let lastPlay: PlayRecord | null = null;
-  let mode: 'menu' | 'playing' = 'menu';
+  let mode: 'menu' | 'playing' | 'party' = 'menu';
+  let party = 0;
   let lastDrag = -10;
 
   const load = () => {
@@ -85,7 +95,7 @@ function start(saved: { version?: number }): void {
 
   const begin = (simulated: boolean) => {
     load();
-    tape = simulated ? VERSIONS[selected]!.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
+    tape = simulated ? VERSIONS[selected]!.tour.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
     recorder = simulated ? null : new PlayRecorder(VERSIONS[selected]!.level.level_id, VERSIONS[selected]!.level_hash);
     $('ghost').hidden = !simulated;
     $('panel').hidden = true;
@@ -98,9 +108,10 @@ function start(saved: { version?: number }): void {
     const { tick, deaths, collected } = sim.state;
     const { collectible_ids } = sim.level.rules;
     const seconds = number(tick / TICK_RATE);
-    const result = `${collected.length} ${collected.length === 1 ? 'moneta' : 'monete'} su ${collectible_ids.length}, ${deaths} ${deaths === 1 ? 'caduta' : 'cadute'}.`;
-    if (tape) openMenu('Si può fare', `Il giocatore simulato arriva alla lanterna in ${seconds} secondi, senza cadere. Tocca a te.`);
-    else openMenu('Lanterna raggiunta', `${seconds} secondi, ${result} Il giocatore simulato ci mette ${number(VERSIONS[selected]!.duration_s)} secondi.`);
+    const { duration_s, tour } = VERSIONS[selected]!;
+    const coins = `${collected.length} ${collected.length === 1 ? 'moneta' : 'monete'} su ${collectible_ids.length}`;
+    if (tape) openMenu('Si può fare', `Il giocatore simulato arriva alla lanterna in ${seconds} secondi${collectible_ids.length > 0 ? `, con ${coins}` : ''} e senza cadere. Tocca a te.`);
+    else openMenu('Lanterna raggiunta', `${seconds} secondi, ${coins}, ${deaths} ${deaths === 1 ? 'caduta' : 'cadute'}. Il giocatore simulato ci mette ${number(duration_s)} secondi${tour.collected > 0 ? `, ${number(tour.duration_s)} con tutte le monete` : ''}.`);
   };
 
   const readInput = (): Input => {
@@ -139,20 +150,28 @@ function start(saved: { version?: number }): void {
         for (const event of sim.events) {
           sound.play(event);
           if (event === 'land' || event === 'collect' || event === 'death') view.burst(event);
-          if (event === 'complete') finish();
+          if (event === 'complete') {
+            mode = 'party';
+            party = PARTY;
+            view.celebrate();
+          }
         }
       }
       const { tick, deaths, collected } = sim.state;
       $('time').textContent = `${number(tick / TICK_RATE)} s`;
       $('coins').textContent = `${collected.length}/${sim.level.rules.collectible_ids.length} monete`;
       $('falls').textContent = `${deaths} ${deaths === 1 ? 'caduta' : 'cadute'}`;
-    } else view.yaw += dt * 0.12;
+    } else if (mode === 'party') {
+      party -= dt;
+      if (party <= 0) finish();
+    }
+    if (mode !== 'playing') view.yaw += dt * (mode === 'party' ? 0.4 : 0.12);
     const drag = controls.takeDrag();
     if (mode === 'playing' && (drag.x !== 0 || drag.y !== 0)) {
       view.turn(drag.x, drag.y);
       lastDrag = now / 1000;
     }
-    view.render(sim, mode === 'playing' ? before : sim.state, Math.min(1, pending * TICK_RATE), now / 1000, dt, now / 1000 - lastDrag > 1.2);
+    view.render(sim, mode === 'playing' ? before : sim.state, Math.min(1, pending * TICK_RATE), now / 1000, dt, mode === 'playing' && now / 1000 - lastDrag > 1.2);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

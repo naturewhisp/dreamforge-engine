@@ -125,6 +125,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 4. Misurare l'accordo del Critic su quel set, con una e con tre viste, con e senza `entity_id`.
 5. Misurare VRAM, RAM e tempi per contesti da 8k, 16k e 32k, **con le immagini**: è la parte che le misure di Aura non coprono.
 6. Creare le suite `train`, `validation` e `holdout`, più la lista fissa di circa 30 compiti per i confronti.
+7. Dare al Critic una striscia di fotogrammi della partita simulata, e misurare se con quella trova difetti che dalle viste ferme non vede (ADR-022, proposta). I tre difetti del 2026-12-28 sono il primo caso di prova.
 
 **Criteri di uscita**
 

@@ -41,10 +41,14 @@ export interface PlaytestReport {
   reachable: string[];
   /** Superfici fisse raggiungibili da cui non si arriva più al traguardo. */
   dead_ends: string[];
+  /** `reachable`: si prende e si torna con i piedi per terra, senza perdere una vita. */
   collectibles: { id: string; reachable: boolean; on_path: boolean }[];
 }
 
 export interface PlaytestOptions { seed?: number; trials?: number }
+
+/** Una partita da guardare: prende più monete possibile, arriva al traguardo e non cade mai. */
+export interface Tour { tape: Input[]; duration_s: number; collected: string[] }
 
 type Point = [x: number, z: number];
 
@@ -76,11 +80,27 @@ const STEP_HEIGHT = 0.2;
 const MAX_ATTEMPT_TICKS = 6 * TICK_RATE;
 const MAX_GAP = 7;
 const TAKEOFFS = [0.15, 0.45, 0.9];
+/** Fin dove si va a cercare una moneta, e a che distanza da lei si prova a saltare. */
+const COIN_REACH = 4;
+const COIN_JUMPS = [0.3, 0.9, 1.8, 3, -1];
 
 export function playtest(level: Level, { seed = 1, trials = 24 }: PlaytestOptions = {}): PlaytestReport {
   const sim = new GameSimulation(level);
   try {
     return new Playtester(level, sim, seed, trials).run();
+  } finally {
+    sim.dispose();
+  }
+}
+
+/**
+ * La strada breve dimostra che il livello si può finire, ma ignora le deviazioni. Il giro completo
+ * le mostra: tra quelli con più monete sceglie il più rapido. `null` se il livello non si può finire.
+ */
+export function tour(level: Level): Tour | null {
+  const sim = new GameSimulation(level);
+  try {
+    return new Playtester(level, sim, 1, 0).tour();
   } finally {
     sim.dispose();
   }
@@ -139,12 +159,76 @@ class Playtester {
 
   // Esplorazione: dalla superficie raggiunta prima si provano tutte le vicine.
 
-  private explore(): Map<string, Visit> {
-    const visits = new Map<string, Visit>();
+  private begin(): Visit | null {
     for (let tick = 0; tick < 10; tick++) this.sim.step(IDLE);
     const first = this.sim.state.ground ? this.surfaces.get(this.sim.state.ground) : undefined;
+    return first ? { surface: first, state: this.sim.save(), tape: Array(10).fill(IDLE), path: [first.id], steps: [] } : null;
+  }
+
+  /** Come `explore`, ma essere in un posto con una moneta in più è un posto diverso. */
+  tour(): Tour | null {
+    const first = this.begin();
+    if (!first) return null;
+    const goalSurface = this.goal.support.type === 'none' ? undefined : this.goal.support.target_id;
+    const total = this.level.rules.collectible_ids.length;
+    const seen = new Set<string>();
+    let best: Tour | null = null;
+    const queue = [first];
+    while (queue.length > 0) {
+      queue.sort((a, b) => a.tape.length - b.tape.length);
+      const visit = queue.shift()!;
+      const { collected } = visit.state;
+      const place = [visit.surface.id, ...[...collected].sort()].join(' ');
+      if (seen.has(place)) continue;
+      seen.add(place);
+      if (visit.surface.id === goalSurface) {
+        this.sim.restore(visit.state);
+        const finish = this.goToGoal(visit.surface);
+        const taken = [...this.sim.state.collected].sort();
+        if (finish && (!best || taken.length > best.collected.length)) {
+          const tape = [...visit.tape, ...finish];
+          best = { tape, duration_s: tape.length / TICK_RATE, collected: taken };
+          if (taken.length === total) return best;
+        }
+      }
+      for (const id of this.level.rules.collectible_ids) {
+        const found = collected.includes(id) ? null : this.pickUp(id, visit);
+        if (found) queue.push(found);
+      }
+      for (const to of this.surfaces.values()) {
+        const found = to.id !== visit.surface.id && this.isNear(visit.surface, to) ? this.findTechnique(visit, to) : null;
+        if (found) queue.push(found);
+      }
+    }
+    return best;
+  }
+
+  /** Prende una moneta vicina e torna con i piedi per terra. `null` se non si può, o se costa una caduta. */
+  private pickUp(id: string, visit: Visit): Visit | null {
+    const { position } = this.level.scene.entities.find((entity) => entity.id === id)!.transform;
+    if (rectGap(position, [0, 0], this.centerOf(visit.surface, visit.state.tick), visit.surface.half) > COIN_REACH) return null;
+    const { sim } = this;
+    const { deaths } = visit.state;
+    for (const jumpAt of COIN_JUMPS) {
+      const inputs = this.collect(id, position, visit, jumpAt);
+      while (inputs && !sim.state.grounded && inputs.length < MAX_ATTEMPT_TICKS && sim.state.deaths === deaths) {
+        const input = this.steer(this.landingPoint(visit.surface, 0, null), false, PERFECT, false);
+        sim.step(input);
+        inputs.push(input);
+      }
+      const surface = sim.state.grounded && sim.state.ground ? this.surfaces.get(sim.state.ground) : undefined;
+      if (inputs && surface && sim.state.deaths === deaths && sim.state.status === 'playing') {
+        return { surface, state: sim.save(), tape: [...visit.tape, ...inputs], path: visit.path, steps: visit.steps };
+      }
+    }
+    return null;
+  }
+
+  private explore(): Map<string, Visit> {
+    const visits = new Map<string, Visit>();
+    const first = this.begin();
     if (!first) return visits;
-    const queue: Visit[] = [{ surface: first, state: this.sim.save(), tape: Array(10).fill(IDLE), path: [first.id], steps: [] }];
+    const queue = [first];
     while (queue.length > 0) {
       queue.sort((a, b) => a.tape.length - b.tape.length);
       const visit = queue.shift()!;
@@ -382,26 +466,28 @@ class Playtester {
       const { position } = this.level.scene.entities.find((entity) => entity.id === id)!.transform;
       const nearby = [...visits.values()]
         .map((visit) => ({ visit, distance: rectGap(position, [0, 0], this.centerOf(visit.surface, visit.state.tick), visit.surface.half) }))
-        .filter(({ distance }) => distance <= 4)
+        .filter(({ distance }) => distance <= COIN_REACH)
         .sort((a, b) => a.distance - b.distance)
         .slice(0, 4);
-      return { id, reachable: nearby.some(({ visit }) => this.canCollect(id, position, visit)), on_path: false };
+      return { id, reachable: nearby.some(({ visit }) => this.pickUp(id, visit) !== null), on_path: false };
     });
   }
 
-  private canCollect(id: string, [x, , z]: Vec3, { surface, state }: Visit): boolean {
-    for (const jumpAt of [0.3, 0.9, 1.8, 3, -1]) {
-      this.sim.restore(state);
-      for (let tick = 0; tick < MAX_ATTEMPT_TICKS / 2; tick++) {
-        const { sim } = this;
-        const [px, , pz] = sim.feet;
-        const jump = sim.state.grounded && (this.hazardAhead([x, z]) || Math.hypot(x - px, z - pz) <= jumpAt || this.edgeDistance(surface, [x, z]) < 0.2);
-        sim.step(this.steer([x, z], jump, PERFECT, sim.state.grounded));
-        if (sim.state.collected.includes(id)) return true;
-        if (sim.state.deaths > state.deaths || sim.state.status === 'completed') break;
-      }
+  /** Corre verso la moneta e salta a `jumpAt` metri da lei. Restituisce i comandi, o `null` se non la tocca. */
+  private collect(id: string, [x, , z]: Vec3, { surface, state }: Visit, jumpAt: number): Input[] | null {
+    const { sim } = this;
+    sim.restore(state);
+    const inputs: Input[] = [];
+    while (inputs.length < MAX_ATTEMPT_TICKS / 2) {
+      const [px, , pz] = sim.feet;
+      const jump = sim.state.grounded && (this.hazardAhead([x, z]) || Math.hypot(x - px, z - pz) <= jumpAt || this.edgeDistance(surface, [x, z]) < 0.2);
+      const input = this.steer([x, z], jump, PERFECT, sim.state.grounded);
+      sim.step(input);
+      inputs.push(input);
+      if (sim.state.collected.includes(id)) return inputs;
+      if (sim.state.deaths > state.deaths || sim.state.status === 'completed') return null;
     }
-    return false;
+    return null;
   }
 
   // Superfici

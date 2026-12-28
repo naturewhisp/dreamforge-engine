@@ -13,7 +13,8 @@
     "moduleResolution": "bundler"
   },
   "include": [
-    "./**/*.ts"
+    "./**/*.ts",
+    "../test/page.test.ts"
   ],
   "exclude": []
 }

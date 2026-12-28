@@ -10,7 +10,7 @@ export { checkLevel } from './game/level.ts';
 export { applyLevelDelta, applyLevelOperations, levelHash, type ApplyLevelResult, type LevelDeltaError } from './game/level_delta.ts';
 export { PlayRecorder, type PlayRecord } from './game/play_record.ts';
 export { replayPlay, type PlayReview } from './game/play_review.ts';
-export { playtest, type EdgeReport, type PlaytestReport } from './game/playtest.ts';
+export { playtest, tour, type EdgeReport, type PlaytestReport, type Tour } from './game/playtest.ts';
 export { ASPECTS, evaluateLevel, targetDifficulty, type Aspect, type EvaluateOptions, type Scorecard } from './game/scorecard.ts';
 export { GameSimulation, IDLE, PLAYER, RULES_VERSION, TICK_RATE, type GameState, type Input } from './game/simulation.ts';
 export type { ExpandedOperations, GameConcept, Level, LevelDelta, LevelRules, Mover, RuleOperation } from './game/types.ts';

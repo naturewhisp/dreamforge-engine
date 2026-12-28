@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { playtest } from '../../src/game/playtest.ts';
+import { playtest, tour, type Tour } from '../../src/game/playtest.ts';
 import { GameSimulation } from '../../src/game/simulation.ts';
 import type { Level, Mover } from '../../src/game/types.ts';
 import type { Vec3 } from '../../src/types.ts';
@@ -123,4 +123,38 @@ test('sale anche su un blocco appoggiato in mezzo alla superficie di partenza', 
 test('vede una fossa anche se il suo punto più vicino sta sotto i piedi', () => {
   const report = playtest(levelWith([block('platform_00', [0, -0.5, 0], [4, 1, 4]), block('pit_01', [0, -5, 0], [9, 1, 9])], { goalAt: [1, 1] }));
   assert.deepEqual(report.dead_ends, ['pit_01']);
+});
+
+// Giro completo: tutte le monete, non solo la strada più breve.
+
+/** Rigioca un giro da zero: è l'unica prova che conta. */
+const replayed = (level: Level, { tape }: Tour) => {
+  const sim = new GameSimulation(level);
+  for (const input of tape) sim.step(input);
+  const { status, deaths, collected } = sim.state;
+  sim.dispose();
+  return { status, deaths, collected: [...collected].sort() };
+};
+const withCoins = (coins: Vec3[], ...extra: ReturnType<typeof block>[]) => levelWith([...road(), ...extra], { goalAt: [12, 0], coins });
+
+test('il giro completo devia per le monete e torna sulla strada, senza cadere', () => {
+  const level = withCoins([[6, 0.8, 6], [12, 0.8, -6]], block('platform_08', [6, -0.5, 6], [3, 1, 3]), block('platform_09', [12, -0.5, -6], [3, 1, 3]));
+  assert.deepEqual(playtest(level).collectibles.map(({ on_path }) => on_path), [false, false], 'la strada breve le ignora');
+  const full = tour(level)!;
+  assert.deepEqual(full.collected, ['coin_0', 'coin_1']);
+  assert.deepEqual(replayed(level, full), { status: 'completed', deaths: 0, collected: ['coin_0', 'coin_1'] });
+});
+
+test('una moneta irraggiungibile, o che costa la vita, resta dov’è', () => {
+  // La seconda sta nel vuoto: la si tocca solo cadendo.
+  const level = withCoins([[6, 9, 0], [6, 0.6, 4.6], [6, 1.8, 0]]);
+  assert.deepEqual(playtest(level).collectibles.map(({ reachable }) => reachable), [false, false, true]);
+  const full = tour(level)!;
+  assert.deepEqual(full.collected, ['coin_2']);
+  assert.deepEqual(replayed(level, full), { status: 'completed', deaths: 0, collected: ['coin_2'] });
+});
+
+test('senza monete il giro completo è la strada breve; senza strada non c’è giro', () => {
+  assert.equal(tour(withCoins([]))!.duration_s, playtest(withCoins([])).duration_s);
+  assert.equal(tour(gap(9)), null);
 });

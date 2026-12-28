@@ -59,3 +59,16 @@ Misure fatte nell'ambiente di sviluppo cloud: 2 processori, 7 GB di RAM, nessuna
 - Gli errori simulati sono una stima di quelli umani. Su telefono è probabile che sia più difficile di quanto misurato.
 - Si possono trovare scorciatoie: i voti si riferiscono alla strada più veloce, non a quella pensata da chi progetta.
 - La pagina pesa circa 5 MB, quasi tutti della libreria di fisica.
+
+## 6. Riguardando la partita
+
+Il 2026-12-28 la partita simulata è stata filmata e riguardata. Difetti trovati e corretti, ognuno con un test che lo segnalerebbe di nuovo:
+
+| Difetto | Correzione | Test |
+|---|---|---|
+| Il giocatore simulato ignorava le monete: 0 su 3 | la partita da guardare è il **giro completo** (`tour`): 3 monete in 31,5 secondi, contro i 25,4 della strada breve | `game/published.test.ts` |
+| Il finale mostrava subito il pannello | quattro secondi di festa, poi il pannello | `page.test.ts` |
+| Pulsante "Suono" acceso illeggibile, contrasto 1,8 a 1 | testo scuro su giallo | `page.test.ts` |
+| Una moneta raggiungibile solo perdendo una vita contava come raggiungibile (trovato correggendo il primo) | conta solo se si torna con i piedi per terra | `game/playtest.test.ts` |
+
+I voti delle tre versioni pubblicate non cambiano. Il giocatore simulato conosce pochi modi di saltare: in 4 delle 28 versioni accettate non riesce a prendere tutte le monete in una sola partita, anche se le raggiunge una per una.

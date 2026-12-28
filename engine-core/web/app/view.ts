@@ -5,6 +5,8 @@ import type { Level } from '../src/game/types.ts';
 import type { Entity } from '../src/types.ts';
 
 const HAZE = 0xf2a283;
+/** Lanterne di carta che si alzano quando si arriva al traguardo. */
+const SKY_LANTERNS = 90;
 const FACADE_HEIGHT = 34;
 const PALETTE = { roof: 0xd9643f, roofLight: 0xf08a5a, ledge: 0x2f8f8b, mover: 0xffc247, hazard: 0x5b1236, coin: 0xffc93c, cream: 0xfff3e2, coat: 0xd9365e, ink: 0x3b1530 };
 const FACADES = [0x8a3f5c, 0x7b4570, 0x9c4a55, 0x6d3f6e];
@@ -70,6 +72,9 @@ export class View {
   private readonly movers = new Map<string, THREE.Object3D>();
   private readonly coins = new Map<string, THREE.Object3D>();
   private lantern: THREE.Object3D | null = null;
+  private readonly skyLanterns: THREE.InstancedMesh;
+  /** Secondi dall'inizio della festa, o `null` se si sta giocando. */
+  private party: number | null = null;
   private facing = 0;
   private squash = 1;
   private readonly focus = new THREE.Vector3();
@@ -112,6 +117,14 @@ export class View {
       this.puffs.push({ mesh, velocity: new THREE.Vector3(), life: 0 });
       this.scene.add(mesh);
     }
+    // Un lume chiaro in basso e carta più scura in alto, senza luci vere: sono troppe.
+    const paper = new THREE.CylinderGeometry(0.34, 0.24, 0.62, 10);
+    const glow = Float32Array.from({ length: paper.attributes['position']!.count }, (_, index) => (paper.attributes['position']!.getY(index) > 0 ? 0 : 1));
+    paper.setAttribute('color', new THREE.BufferAttribute(Float32Array.from([...glow].flatMap((low) => [1, low ? 0.86 : 0.42, low ? 0.5 : 0.16])), 3));
+    this.skyLanterns = new THREE.InstancedMesh(paper, new THREE.MeshBasicMaterial({ vertexColors: true }), SKY_LANTERNS);
+    this.skyLanterns.frustumCulled = false;
+    this.skyLanterns.visible = false;
+    this.scene.add(this.skyLanterns);
     const resize = () => {
       this.renderer.setSize(innerWidth, innerHeight, false);
       this.camera.aspect = innerWidth / innerHeight;
@@ -150,6 +163,27 @@ export class View {
     this.player.add(this.body);
   }
 
+  /** La festa al traguardo: il personaggio salta, la telecamera gira, la città accende le lanterne. */
+  celebrate(): void {
+    this.party = 0;
+    this.skyLanterns.visible = true;
+    this.burst('collect');
+  }
+
+  private raiseLanterns(seconds: number): void {
+    const [matrix, random] = [new THREE.Matrix4(), scatter(21)];
+    const { x, y, z } = this.lantern!.position;
+    for (let index = 0; index < SKY_LANTERNS; index++) {
+      const [angle, distance, delay, speed, size] = [random() * Math.PI * 2, 4 + 34 * Math.sqrt(random()), random() * 1.8, 1.8 + random() * 2, 0.8 + random() * 0.7];
+      const age = Math.max(0, seconds - delay);
+      const sway = Math.sin(seconds * 1.3 + index) * 0.35;
+      // Partono sotto i tetti: prima di alzarsi non si vedono.
+      matrix.makeScale(size, size, size).setPosition(x + Math.cos(angle) * distance + sway, y - 9 + age * speed * 2.4, z + Math.sin(angle) * distance);
+      this.skyLanterns.setMatrixAt(index, matrix);
+    }
+    this.skyLanterns.instanceMatrix.needsUpdate = true;
+  }
+
   /** Costruisce il livello, al posto di quello precedente. */
   load(level: Level): void {
     this.world.traverse((part) => { if (part instanceof THREE.Mesh) part.geometry.dispose(); });
@@ -184,6 +218,8 @@ export class View {
     this.facing = this.yaw;
     this.pitch = 0;
     this.focus.set(...rules.player_spawn);
+    this.party = null;
+    this.skyLanterns.visible = false;
   }
 
   private buildRoof(entity: Entity, index: number): THREE.Object3D {
@@ -308,8 +344,10 @@ export class View {
     const { state } = sim;
     const jumped = Math.hypot(state.position[0] - before.position[0], state.position[2] - before.position[2]) > 1;
     const mix = (axis: 0 | 1 | 2) => (jumped ? state.position[axis] : before.position[axis] + (state.position[axis] - before.position[axis]) * blend);
+    if (this.party !== null) this.party += dt;
+    const joy = this.party === null ? 0 : Math.abs(Math.sin(this.party * 5.2));
     const feet = mix(1) - PLAYER.height / 2 - 0.02;
-    this.player.position.set(mix(0), feet, mix(2));
+    this.player.position.set(mix(0), feet + joy * 0.7, mix(2));
 
     const tick = before.tick + (state.tick - before.tick) * blend;
     for (const [id, piece] of this.movers) {
@@ -321,10 +359,12 @@ export class View {
       coin.rotation.y = seconds * 2.4;
       coin.position.y = (coin.userData['home'] as THREE.Vector3).y + Math.sin(seconds * 3) * 0.08;
     }
-    if (this.lantern) this.lantern.children[1]!.scale.setScalar(1 + Math.sin(seconds * 2.5) * 0.05);
+    if (this.lantern) this.lantern.children[1]!.scale.setScalar(1 + Math.sin(seconds * 2.5) * 0.05 + (this.party === null ? 0 : 0.35 * Math.min(1, this.party * 2)));
+    if (this.party !== null) this.raiseLanterns(this.party);
 
     const [vx, vy, vz] = state.velocity;
-    const pace = Math.hypot(vx, vz);
+    // Alla festa la partita è ferma, ma la velocità resta quella dell'ultimo passo.
+    const pace = this.party === null ? Math.hypot(vx, vz) : 0;
     if (pace > 0.4) this.facing += turnTo(this.facing, Math.atan2(vz, vx)) * Math.min(1, dt * 14);
     // Se chi gioca non tocca la vista, la telecamera si riallinea da sola alla corsa.
     if (pace > 2 && steering) {
@@ -332,6 +372,7 @@ export class View {
       if (Math.abs(difference) < 2.3) this.yaw += difference * Math.min(1, dt * 1.7);
     }
     this.squash += (1 - this.squash) * Math.min(1, dt * 11);
+    if (this.party !== null) this.facing += dt * 5.2;
     const stretch = state.grounded ? this.squash : 1 + Math.min(0.16, Math.abs(vy) * 0.014);
     this.body.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
     this.body.rotation.set(0, -this.facing, 0);
@@ -362,8 +403,10 @@ export class View {
     this.focus.x += (this.player.position.x - this.focus.x) * Math.min(1, dt * 12);
     this.focus.z += (this.player.position.z - this.focus.z) * Math.min(1, dt * 12);
     this.focus.y += (feet - this.focus.y) * Math.min(1, dt * (feet < this.focus.y ? 7 : 3.5));
-    const tilt = 0.475 + this.pitch;
-    const distance = 7.9;
+    // Durante la festa la telecamera si abbassa e si allontana, per far entrare il cielo.
+    const ease = this.party === null ? 0 : 1 - Math.exp(-this.party * 1.6);
+    const tilt = 0.475 + this.pitch - ease * 0.4;
+    const distance = 7.9 + ease * 2.6;
     this.camera.position.set(this.focus.x - Math.cos(this.yaw) * Math.cos(tilt) * distance, this.focus.y + 0.6 + Math.sin(tilt) * distance, this.focus.z - Math.sin(this.yaw) * Math.cos(tilt) * distance);
     this.camera.lookAt(this.focus.x + Math.cos(this.yaw) * 2.5, this.focus.y + 0.9, this.focus.z + Math.sin(this.yaw) * 2.5);
     this.sky.position.copy(this.camera.position);
