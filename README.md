@@ -45,6 +45,12 @@ Per rivedere le partite salvate dalla pagina del gioco:
 npm run plays -- examples/games/rooftops/versions.json partita.json
 ```
 
+Per filmare la partita del giocatore simulato (con `ffmpeg` installato salva anche il video):
+
+```text
+npm run film -- examples/games/rooftops/versions.json --out runs/film --video
+```
+
 Il comando `verify` esamina una sedia sospesa a 35 cm da terra e la respinge. Per correggerla e controllare di nuovo:
 
 ```text

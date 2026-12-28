@@ -1,6 +1,6 @@
 import versions from '../../../examples/games/rooftops/versions.json' with { type: 'json' };
 import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
-import { GameSimulation, TICK_RATE, type GameState, type Input } from '../src/game/simulation.ts';
+import { GameSimulation, TICK_RATE, type GameEvent, type GameState, type Input } from '../src/game/simulation.ts';
 import type { Level } from '../src/game/types.ts';
 import { createControls } from './controls.ts';
 import { Sound } from './sound.ts';
@@ -14,7 +14,8 @@ interface Version {
   /** Il giro completo, con le monete: è la partita che si guarda. */
   tour: { tape: Tape; duration_s: number; collected: number };
 }
-const VERSIONS = versions as unknown as Version[];
+/** Chi filma può far girare la pagina su un livello qualunque, al posto di quelli pubblicati. */
+const VERSIONS = ((globalThis as { dreamforgeVersions?: unknown }).dreamforgeVersions ?? versions) as Version[];
 const ASPECTS: [string, string][] = [['difficulty', 'Difficoltà'], ['variety', 'Varietà'], ['pacing', 'Ritmo'], ['exploration', 'Deviazioni'], ['readability', 'Leggibilità']];
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -37,6 +38,8 @@ function start(saved: { version?: number }): void {
   let selected = Math.min(saved.version ?? VERSIONS.length - 1, VERSIONS.length - 1);
   let sim: GameSimulation;
   let before: GameState;
+  /** Che cosa è successo in questa partita, e quando. */
+  let happened: { tick: number; event: GameEvent }[] = [];
   /** Comandi del giocatore simulato, quando gioca lui. */
   let tape: Input[] | null = null;
   /** Registra la partita di una persona. Resta in memoria finché non decide di salvarla. */
@@ -95,6 +98,7 @@ function start(saved: { version?: number }): void {
 
   const begin = (simulated: boolean) => {
     load();
+    happened = [];
     tape = simulated ? VERSIONS[selected]!.tour.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
     recorder = simulated ? null : new PlayRecorder(VERSIONS[selected]!.level.level_id, VERSIONS[selected]!.level_hash);
     $('ghost').hidden = !simulated;
@@ -149,6 +153,7 @@ function start(saved: { version?: number }): void {
         sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : recorder!.push(readInput()));
         for (const event of sim.events) {
           sound.play(event);
+          happened.push({ tick: sim.state.tick, event });
           if (event === 'land' || event === 'collect' || event === 'death') view.burst(event);
           if (event === 'complete') {
             mode = 'party';
@@ -178,7 +183,7 @@ function start(saved: { version?: number }): void {
 
   const hot = (globalThis as { claude?: { hot?: { snapshot?: (save: () => unknown) => void } } }).claude?.hot;
   hot?.snapshot?.(() => ({ version: selected }));
-  Object.assign(globalThis, { dreamforge: { state: () => sim.state, mode: () => mode } });
+  Object.assign(globalThis, { dreamforge: { state: () => sim.state, mode: () => mode, film: () => ({ mode, tick: sim.state.tick, events: happened }) } });
 }
 
 const hot = (globalThis as { claude?: { hot?: { ready?: (run: (data: unknown) => void) => void; data?: unknown } } }).claude?.hot;

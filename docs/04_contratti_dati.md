@@ -277,6 +277,19 @@ Lo snapshot è una cartella con immagini separate più un file di metadati.
 
 ---
 
+### 4.1 Filmato di una partita
+
+*Formato provvisorio: diventa un contratto quando lo userà il Critic, in M2.* `npm run film` scrive una cartella con:
+
+| File | Contenuto |
+|---|---|
+| `film.json` | livello e suo hash, versione delle regole, durata, esito, elenco dei fotogrammi |
+| un `.jpg` per ogni istante che conta | 960 x 528, con secondo ed evento anche nel nome |
+| `sound.wav` | audio del gioco, 16 kHz, un canale, lungo quanto il filmato |
+| `play.mp4` | filmato intero, solo con `--video` e se c'è `ffmpeg` |
+
+Eventi possibili: `start`, `jump`, `collect`, `death`, `complete`, `after` (due istanti dopo l'arrivo), `end` (partita non finita). La partita filmata è una registrazione di comandi, quindi vale anche per le partite di persone e per quelle andate male.
+
 ## 5. VerificationReport
 
 Lo produce il verificatore dell'engine. È deterministico e non usa modelli AI. Lavora in due modi:

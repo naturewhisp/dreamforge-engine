@@ -6,7 +6,7 @@
 
 Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27. Quelli da 009 in poi sono nuovi.
 
-**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato le decisioni da 001 a 021.
+**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato le decisioni da 001 a 021, il 2026-12-28 la 022.
 
 | ADR | Titolo | Stato |
 |---|---|---|
@@ -31,7 +31,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 019 | Un solo processo per il modello, E4B Q6_K come ripiego | Accettata |
 | 020 | Prove con persone a regole fissate prima | Accettata |
 | 021 | Il registro degli eventi è l'unica fonte | Accettata |
-| 022 | Il Critic guarda la partita, non solo la scena | Proposta |
+| 022 | Il Critic guarda la partita, non solo la scena | Accettata |
+| 023 | Si salvano le ricette, si impara dalle sorprese | Proposta |
 
 ---
 
@@ -346,16 +347,60 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 ## ADR-022: il Critic guarda la partita, non solo la scena
 
-**Stato:** Proposta il 2026-12-28. Il principio è del responsabile del progetto: osservare il risultato, notare i difetti e correggerli è il centro di DreamForge. Resta da confermare il modo.
+**Stato:** Accettata il 2026-12-28.
 
-**Contesto.** Filmando la partita simulata di "Tetti al tramonto" e riguardandola sono emersi tre difetti che nessun controllo segnalava: il giocatore ignorava le monete, il finale arrivava senza una conclusione, una scritta non si leggeva. I primi due si vedono solo nel tempo. Oggi il Critic riceve immagini ferme, del livello alla partenza e senza la grafica del gioco: nessuno dei tre gli sarebbe apparso.
+**Contesto.** Osservare il risultato, notare i difetti e correggerli è il centro di DreamForge. Filmando la partita simulata di "Tetti al tramonto" e riguardandola sono emersi tre difetti che nessun controllo segnalava: il giocatore ignorava le monete, il finale arrivava senza una conclusione, una scritta non si leggeva. I primi due si vedono solo nel tempo. Finora il Critic riceveva immagini ferme, del livello alla partenza e senza la grafica del gioco: nessuno dei tre gli sarebbe apparso.
+
+**Decisione.**
+
+- Oltre alle viste ferme, il Critic riceve una **striscia della partita**: fotogrammi e audio del giro completo, con la grafica e i suoni veri del gioco. La produce `npm run film`.
+- I fotogrammi non sono a intervalli fissi ma negli istanti che contano: partenza, ogni salto, ogni moneta, cadute, arrivo, e due dopo l'arrivo. Ognuno riporta secondo ed evento, e ogni rilievo cita il secondo in cui si vede il difetto.
+- **Un difetto osservato diventa una prova.** Quando si può misurare, dopo la correzione resta un controllo automatico. È ciò che è stato fatto con questi tre.
+
+**Perché non dare al modello il video e basta.** Gemma 4 12B, già scelto come `local_main`, accetta video e audio e li legge con `llama.cpp` [F25]. Ma del video guarda un fotogramma al secondo, per 60 secondi al massimo, e ascolta fino a 30 secondi [F25]. Un salto dura circa 0,75 secondi: ne vedrebbe al massimo un istante a caso, e di un salto su quattro niente. La striscia usa lo stesso modello e gli stessi ingressi, ma gli istanti li scegliamo noi.
+
+**Costo stimato.** Una partita di 31 secondi dà 32 fotogrammi da 960 x 528, cioè 220 quadretti l'uno: circa 7.000 token, più 900 per l'audio. Sta nel contesto da 16k. *Valori da misurare in M2*, insieme alla memoria.
+
+**Conseguenze.** In M2 si confrontano quattro ingressi sugli stessi difetti: viste ferme, video intero, striscia muta, striscia con audio. Se la striscia non migliora l'accordo con le etichette umane, si toglie. Un audio più lungo di 30 secondi va diviso.
+
+---
+
+## ADR-023: si salvano le ricette, si impara dalle sorprese
+
+**Stato:** Proposta il 2026-12-28.
+
+**Contesto.** L'idea è del responsabile del progetto: conservare tutto ciò che serve a imparare le interazioni fisiche e, in generale, ciò che un modello linguistico non sa già. Ci sono due domande: che cosa salvare, e come sapere che cosa il modello non sa.
+
+**Che cosa salvare.** La simulazione è ripetibile al bit, quindi basta la ricetta: livello, comandi, versione delle regole, semi. Tutto il resto si rigenera. Misure sulla partita di 31 secondi:
+
+| Che cosa | Spazio | Si rigenera? |
+|---|---:|---|
+| Ricetta compressa | 3 kB | è l'originale |
+| Traccia di ogni istante: posizioni, velocità, contatti, eventi | 405 kB, 67 kB compressa | sì, in un quarto di secondo |
+| Filmato 960 x 528 con audio | 8,4 MB | sì |
+
+**Che cosa il modello non sa.** Non si può elencare prima, ma si può misurare: **prima di simulare gli si chiede una previsione**. Se la previsione è giusta, quella conoscenza c'è già. Se è sbagliata, è un'esperienza da tenere.
 
 **Decisione proposta.**
 
-- Oltre alle viste ferme, il Critic riceve una **striscia di fotogrammi della partita**: il giro completo del giocatore simulato, con la grafica vera del gioco. Fotogrammi alla partenza, a ogni salto, a ogni moneta, alla fine e negli istanti dopo la fine.
-- Ogni fotogramma riporta secondo ed evento, e ogni rilievo cita il secondo in cui si vede il difetto.
-- **Un difetto osservato diventa una prova.** Quando si può misurare, dopo la correzione resta un controllo automatico. È ciò che è stato fatto con questi tre.
+1. Ogni prova registra previsione, risultato misurato e differenza. La previsione è un numero o un evento, mai un giudizio.
+2. Si tengono solo le **sorprese**, cioè gli errori oltre la soglia di rumore.
+3. Da ogni sorpresa il motore ricava i **controfattuali**: cambia una sola grandezza alla volta e rimisura. Esempio vero, 300 prove per casella, 6.600 prove in 5 secondi:
 
-**Alternative.** Un modello che accetta video: nessuno dei candidati di M2 è stato provato così, e la memoria è già al limite. Restare alle immagini ferme: più semplice, ma cieco a ritmo, attese e finale.
+| Vuoto da saltare | 3,5 m | 4,0 m | 4,5 m | 5,0 m |
+|---|---:|---:|---:|---:|
+| In piano | 100% | 86% | 61% | 22% |
+| Con un metro in salita | 82% | 47% | impossibile | impossibile |
 
-**Conseguenze.** Più immagini vuol dire più contesto e più tempo per ogni giudizio. In M2 si misura quanti fotogrammi stanno nel budget e se migliorano l'accordo con le etichette umane. Se non lo migliorano, la striscia si toglie.
+4. I numeri diventano tabelle da consultare, le strategie diventano lezioni e skill (M4). L'addestramento resta in M5, con queste sorprese come materiale.
+
+**Perché può funzionare.** Un modello da 30 miliardi di parametri, addestrato solo su 14.597 scene simulate con risposte lette dal simulatore, è passato dal 40,7% al 47,6% in una prova di ragionamento fisico su materiale reale, senza etichette umane [F26]. È un guadagno vero ma parziale, su un modello più grande del nostro.
+
+**Limiti.**
+
+- Si impara la fisica **di questo gioco**: la gravità è 24 m/s², non 9,8. Ogni esperienza porta con sé la versione delle regole, e non va spacciata per conoscenza del mondo reale.
+- Gli errori del giocatore simulato sono una stima di quelli umani. Servono le partite di persone.
+- Il simulatore non sa se un livello è divertente. Quello lo insegnano solo le persone.
+- Le esperienze nate da `validation` e `holdout` restano fuori dal materiale di studio.
+
+**Alternative.** Salvare tutti i filmati: migliaia di volte più spazio per la stessa informazione, e un video non contiene velocità e contatti. Addestrare subito sui video: costoso su 12 GB, e insegna ciò che si vede, non perché succede.

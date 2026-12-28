@@ -30,6 +30,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.
 - `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro, con `--no-images` lavora senza browser.
 - `npm run plays -- <livello> <partita>...`: rigioca le partite di persone e dice dove cadono.
+- `npm run film -- <livello o versions.json> --out <cartella>`: filma una partita e ne ricava fotogrammi e audio per chi deve giudicarla. Con `--video` salva anche il filmato, con `--play <partita>` filma quella di una persona.
 - `npm run build:game`: costruisce la pagina giocabile in `dist/rooftops/`.
 
 Il codice TypeScript gira direttamente con Node, senza compilazione. Identificatori in inglese, commenti e messaggi in italiano.
@@ -93,6 +94,7 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - livelli casuali senza errori, se tocca simulazione o giocatore simulato;
 - suite di conformità, se tocca l'engine;
 - scena di esempio riproducibile, se tocca il rendering;
+- una partita filmata e riguardata, se tocca ciò che si vede o si sente nel gioco (ADR-022);
 - misura di VRAM e RAM, se tocca rendering, inferenza o snapshot;
 - ripetizione di un registro esistente con stato finale identico, se tocca kernel o delta;
 - documenti aggiornati, se cambia un contratto o una decisione.

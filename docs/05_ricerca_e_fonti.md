@@ -52,6 +52,8 @@ Nessun articolo è stato letto per intero riga per riga. Prima di basare una sce
 | F16 | [Rapier: determinismo in JavaScript](https://rapier.rs/docs/user_guides/javascript/determinism) e [in Rust](https://www.rapier.rs/docs/user_guides/rust/determinism) | Determinismo tra piattaforme con pacchetto o opzione dedicati. Seno e coseno di JavaScript non lo garantiscono | E |
 | F17 | [llama.cpp server](https://sources.debian.org/src/llama.cpp/6641%2Bdfsg-3/tools/server/README.md), segnalazioni [19466](https://github.com/ggml-org/llama.cpp/issues/19466) e [21690](https://github.com/ggml-org/llama.cpp/issues/21690) | Supporta immagini e JSON vincolato. Segnalati problemi con cache e modelli visivi e con la RAM di Gemma 4. Stato attuale non verificato | E |
 | F18 | [Forum NVIDIA su WDDM](https://forums.developer.nvidia.com/t/gpu-memory-usage-shows-n-a/169140) e [nota Microsoft sui contatori](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/gpu-process-memory-counters-report-wrong-value) | Memoria per processo non disponibile in `nvidia-smi`. Contatori di Windows imprecisi su alcune versioni | E |
+| F25 | [Scheda di Gemma 4](https://ai.google.dev/gemma/docs/core/model_card_4) e [Gemma con llama.cpp](https://ai.google.dev/gemma/docs/integrations/llamacpp) | Audio fino a 30 secondi, solo su E2B, E4B e 12B. Video fino a 60 secondi, a un fotogramma al secondo. Google dichiara funzionanti immagini, audio e video in `llama.cpp`; la [pagina di `llama.cpp`](https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md) consultata non elenca però la 12B: da provare | E |
+| F26 | [Synthetic Physics as Supervision, ICML 2026](https://icml.cc/virtual/2026/72626) | Qwen3-VL-30B addestrato su 14.597 scene simulate: da 40,7% a 47,6% su PhysBench, 27 sottoprove migliorate su 39 | E, solo riassunto |
 | F19 | [Specifica MCP](https://modelcontextprotocol.io/specification/) e [riepilogo delle novità 2026-07-28](https://github.com/microsoft/mcp-for-beginners/blob/main/01-CoreConcepts/mcp-2026-07-28.md) | Protocollo senza sessioni né handshake. Sampling, Roots e Logging deprecati | P la prima, E la seconda |
 | F20 | [Annuncio A2A 1.0](https://raw.githubusercontent.com/a2aproject/A2A/main/docs/announcing-1.0.md) | Prima versione stabile, con Agent Card firmate | E |
 
@@ -77,4 +79,4 @@ Misure e metodi già provati, letti il 2026-12-27. Sono prove dirette, ma di una
 
 ## 7. Quando aggiornare
 
-Rivedere F15, F17, F19 e F22 all'inizio di M2. Gli altri documenti citano solo le sigle, quindi basta correggere qui il collegamento e controllare i punti che citano la fonte.
+Rivedere F15, F17, F19, F22 e F25 all'inizio di M2. Gli altri documenti citano solo le sigle, quindi basta correggere qui il collegamento e controllare i punti che citano la fonte.
