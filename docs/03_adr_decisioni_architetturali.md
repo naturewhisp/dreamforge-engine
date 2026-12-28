@@ -33,8 +33,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 021 | Il registro degli eventi è l'unica fonte | Accettata |
 | 022 | Il Critic guarda la partita, non solo la scena | Accettata |
 | 023 | Si salvano le ricette, si impara dalle sorprese | Accettata |
-| 024 | Il gusto è una previsione da verificare con le persone | Proposta |
-| 025 | Il sogno propone, il risveglio verifica | Proposta |
+| 024 | Il gusto è una previsione da verificare con le persone | Accettata |
+| 025 | Il sogno propone, il risveglio verifica | Accettata |
 
 ---
 
@@ -422,7 +422,7 @@ La previsione costa 6 microsecondi invece di 29 millisecondi: circa 5.000 volte 
 
 ## ADR-024: il gusto è una previsione da verificare con le persone
 
-**Stato:** Proposta il 2026-12-28.
+**Stato:** Accettata il 2026-12-28.
 
 **Contesto.** L'idea è del responsabile del progetto: un modello non prova emozioni, ma è stato addestrato su ciò che le persone hanno scritto, quindi può valutare se una situazione è divertente, o imparare a farlo. Come il design grafico si studia a scuola e il marketing misura i gusti, anche questa valutazione può diventare una disciplina. Finora il progetto diceva soltanto che il divertimento lo decidono le persone: vero, ma lasciava tutto alla fine.
 
@@ -436,7 +436,7 @@ La previsione costa 6 microsecondi invece di 29 millisecondi: circa 5.000 volte 
 
 La lettura è una sola: un modello **non sa** giudicare il divertimento di un gioco nuovo, ma **può imparare** se gli si danno esempi di quel gioco giudicati da persone.
 
-**Decisione proposta.**
+**Decisione.**
 
 1. **Tre voci, mai mescolate.** Il motore misura gli *ingredienti*: tensione, respiri, premi, novità, secondo per secondo. Il modello *prevede* che cosa risponderebbero le persone. Le persone *decidono*.
 2. **Si chiede una previsione, non un parere.** Non «è divertente?», ma «su dieci persone, quante direbbero 4 o 5, e in quale secondo si annoierebbero?». La previsione si scrive prima che qualcuno giochi, e non si tocca più.
@@ -462,13 +462,13 @@ La lettura è una sola: un modello **non sa** giudicare il divertimento di un gi
 
 **Alternative.** Lasciare tutto alle persone: corretto ma lento, e gli agenti lavorano di notte senza un'indicazione. Fidarsi del modello: le prove dicono di no.
 
-**Primo passo.** Un pilota con una persona: previsioni sigillate in `benchmarks/taste/pilot_001.json`, ingredienti misurati con `tools/spikes/experience_curve.ts`. I risultati delle misure stanno nel file sigillato, per non influenzare chi gioca. Se la proposta è accettata, nel protocollo `08` entra la previsione sigillata del Critic prima dell'apertura, e le domande si allineano alle dimensioni.
+**Primo passo.** Un pilota con una persona: previsioni sigillate in `benchmarks/taste/pilot_001.json`, ingredienti misurati con `tools/spikes/experience_curve.ts`. I risultati delle misure stanno nel file sigillato, per non influenzare chi gioca. Nel protocollo `08` entrano la previsione sigillata del Critic, prima dell'apertura, e la dimensione a cui risponde ogni domanda.
 
 ---
 
 ## ADR-025: il sogno propone, il risveglio verifica
 
-**Stato:** Proposta il 2026-12-28.
+**Stato:** Accettata il 2026-12-28.
 
 **Contesto.** Il responsabile del progetto ha chiarito che il sogno in DreamForge è un'analogia voluta e sostanziale: di giorno si crea, di notte si sogna ciò che si è creato, se ne analizzano i difetti, si valutano soluzioni e si impara per il giorno dopo. La specifica descriveva la notte quasi solo come un controllo di qualità: diagnosi, lezione, prova. Mancava proprio la parte del sogno: rivivere e immaginare.
 
@@ -488,7 +488,7 @@ La lettura è una sola: un modello **non sa** giudicare il divertimento di un gi
 
 Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si è mai visto, senza peggiorare il resto. Il guadagno però varia molto, e la prova riguarda una rete minuscola e un solo tipo di problema: dice che l'idea merita, non che funzionerà uguale con le lezioni degli agenti.
 
-**Decisione proposta.**
+**Decisione.**
 
 1. **Tre modi di sognare:** rivivere, variare, immaginare (specifica, §7.1).
 2. **Prima le sorprese.** Si rivive ciò che di giorno è andato diversamente dal previsto, non tutto.

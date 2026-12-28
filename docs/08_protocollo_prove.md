@@ -1,7 +1,7 @@
 # Protocollo delle prove con persone
 
-**Versione:** 1.0, 2026-12-27
-**Stato:** confermato dal responsabile il 2026-12-27. La prova è ancora **chiusa**: si apre in M2, quando c'è un livello progettato da un agente. Fino ad allora domande e soglie si possono ancora correggere, dopo no.
+**Versione:** 1.1, 2026-12-28 (previsione sigillata e due domande in più, ADR-024; soglie invariate)
+**Stato:** soglie confermate dal responsabile il 2026-12-27. La prova è ancora **chiusa**: si apre in M2, quando c'è un livello progettato da un agente. Fino ad allora domande e soglie si possono ancora correggere, dopo no.
 
 Metodo ripreso da Cymatica [F24]. Motivi nell'ADR-020 e nella specifica, §5.8.
 
@@ -30,10 +30,11 @@ I semi stanno in `benchmarks/human_trial.json`. Finché `open` vale `false`, i c
 
 1. Il responsabile mette `open` a `true` con un commit.
 2. Si generano i tre livelli con la configurazione da valutare e si annota il commit.
-3. Ogni persona gioca due minuti di riscaldamento, poi A, B e C in ordine diverso dalle altre. Può smettere quando vuole.
-4. A fine partita preme **Salva l'ultima partita**. Il file contiene solo comandi e risultati, nessun dato personale, e resta sul suo dispositivo finché non lo consegna.
-5. Risponde alle domande del §4 dopo ogni livello, prima di vedere i voti automatici.
-6. `npm run plays -- <livelli> <partite>` rigioca ogni file. Una partita che non si ripete identica è esclusa, e si dice perché.
+3. **Previsione sigillata.** Il Critic scrive in `benchmarks/taste/` che cosa risponderanno le persone a ogni domanda e in quale secondo si annoieranno. Si fa un commit prima della prima partita, e il file non si tocca più. Chi gioca non lo legge.
+4. Ogni persona gioca due minuti di riscaldamento, poi A, B e C in ordine diverso dalle altre. Può smettere quando vuole.
+5. A fine partita preme **Salva l'ultima partita**. Il file contiene solo comandi e risultati, nessun dato personale, e resta sul suo dispositivo finché non lo consegna.
+6. Risponde alle domande del §4 dopo ogni livello, prima di vedere i voti automatici.
+7. `npm run plays -- <livelli> <partite>` rigioca ogni file. Una partita che non si ripete identica è esclusa, e si dice perché.
 
 Servono almeno cinque persone. Chi ha sviluppato il livello può giocare, ma non conta.
 
@@ -41,14 +42,18 @@ Servono almeno cinque persone. Chi ha sviluppato il livello può giocare, ma non
 
 «Non so» è ammesso, ma non conta come risposta favorevole.
 
-| | Domanda | Risposte |
-|---|---|---|
-| 1 | Quando sei caduto, avevi capito perché? | sempre, quasi sempre, a volte, mai, nessuna caduta |
-| 2 | Ti sei mai trovato bloccato, senza poter più andare avanti? | no; sì, dove |
-| 3 | I comandi hanno fatto quello che volevi? | sì, in parte, no |
-| 4 | Sapevi sempre dove andare? | sì, quasi sempre, no |
-| 5 | È diventato più difficile andando avanti? | sì, no |
-| 6 | Quanto ti sei divertito? | da 1 a 5 |
+| | Domanda | Risposte | Dimensione |
+|---|---|---|---|
+| 1 | Quando sei caduto, avevi capito perché? | sempre, quasi sempre, a volte, mai, nessuna caduta | chiarezza |
+| 2 | Ti sei mai trovato bloccato, senza poter più andare avanti? | no; sì, dove | correttezza |
+| 3 | I comandi hanno fatto quello che volevi? | sì, in parte, no | controllo |
+| 4 | Sapevi sempre dove andare? | sì, quasi sempre, no | obiettivi |
+| 5 | È diventato più difficile andando avanti? | sì, no | sfida |
+| 6 | Quanto ti sei divertito? | da 1 a 5 | divertimento |
+| 7 | C'è un punto in cui ti sei annoiato o innervosito? | no; sì, dove e quale dei due | ritmo |
+| 8 | Ne giocheresti un altro così? | da 1 a 5 | curiosità |
+
+Le dimensioni si ispirano al miniPXI [F31], ma le domande sono nostre: non hanno la convalida del questionario originale.
 
 ## 5. Soglie
 
@@ -60,12 +65,13 @@ Confermate prima di vedere qualsiasi partita. La prova è superata se valgono tu
 - domanda 3: nessun «no»;
 - domanda 4: almeno «quasi sempre» per quattro persone su cinque, in ogni livello.
 
-Sono solo informative: la domanda 5, la domanda 6 e il confronto tra le cadute vere e quelle previste per ogni passaggio.
+Sono solo informative: le domande 5, 6, 7 e 8, e il confronto tra le cadute vere e quelle previste per ogni passaggio.
 
 Con cinque persone un risultato buono non dimostra che vada bene per tutti: esclude i difetti più evidenti.
 
 ## 6. Dopo
 
 - I risultati si pubblicano comunque, anche se la prova non è superata.
+- La previsione del Critic si confronta con le risposte, domanda per domanda, e con chi risponde sempre allo stesso modo. Solo dove vince, il suo giudizio smette di essere consultivo.
 - Le soglie non si toccano. Se risultano sbagliate si cambiano per la prova successiva, con il motivo.
 - Una prova si ripete su semi nuovi.

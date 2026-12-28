@@ -462,7 +462,7 @@ La definizione è del responsabile del progetto, e l'analogia con il sogno è vo
 
 Il **giorno** è una missione: esecuzioni di tipo `mission`. La **notte** è un'esecuzione di tipo `dream`, che parte quando il lavoro è finito e non dipende dall'orologio. Su una sola GPU la separazione è anche pratica: di notte il modello non serve a nessun altro.
 
-Come nel sonno, sognare non è solo ricordare (ADR-025, proposta):
+Come nel sonno, sognare non è solo ricordare (ADR-025):
 
 | Modo di sognare | Che cosa fa | A che cosa serve |
 |---|---|---|
