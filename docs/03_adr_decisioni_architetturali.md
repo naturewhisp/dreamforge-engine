@@ -33,6 +33,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 021 | Il registro degli eventi è l'unica fonte | Accettata |
 | 022 | Il Critic guarda la partita, non solo la scena | Accettata |
 | 023 | Si salvano le ricette, si impara dalle sorprese | Accettata |
+| 024 | Il gusto è una previsione da verificare con le persone | Proposta |
 
 ---
 
@@ -415,3 +416,49 @@ La previsione costa 6 microsecondi invece di 29 millisecondi: circa 5.000 volte 
 - Le esperienze nate da `validation` e `holdout` restano fuori dal materiale di studio.
 
 **Alternative.** Salvare tutti i filmati: migliaia di volte più spazio per la stessa informazione, e un video non contiene velocità e contatti. Addestrare subito sui video: costoso su 12 GB, e insegna ciò che si vede, non perché succede.
+
+---
+
+## ADR-024: il gusto è una previsione da verificare con le persone
+
+**Stato:** Proposta il 2026-12-28.
+
+**Contesto.** L'idea è del responsabile del progetto: un modello non prova emozioni, ma è stato addestrato su ciò che le persone hanno scritto, quindi può valutare se una situazione è divertente, o imparare a farlo. Come il design grafico si studia a scuola e il marketing misura i gusti, anche questa valutazione può diventare una disciplina. Finora il progetto diceva soltanto che il divertimento lo decidono le persone: vero, ma lasciava tutto alla fine.
+
+**Che cosa dicono le prove.** Non vanno tutte nella stessa direzione.
+
+| A favore | Contro |
+|---|---|
+| GPT-4 ha previsto 469 effetti di 70 esperimenti sociali quanto un gruppo di esperti umani [F29] | Sovrastima sistematicamente quanto sono grandi gli effetti [F29] |
+| Consumatori simulati hanno ordinato i prodotti in modo simile a 9.300 risposte vere, circa al 90% del massimo ottenibile [F30] | Dipende da come si pongono le domande: in una variante si scende al 50% [F30] |
+| Con esempi giudicati dello stesso gioco, due modelli visivi da 8 miliardi di parametri arrivano al 71-75% nel riconoscere i momenti coinvolgenti [F28] | Senza esempi fanno il 57%, **peggio di chi risponde sempre allo stesso modo** (67%). Scambiano la confusione visiva per coinvolgimento, e quando sono molto sicuri sbagliano di più [F28] |
+
+La lettura è una sola: un modello **non sa** giudicare il divertimento di un gioco nuovo, ma **può imparare** se gli si danno esempi di quel gioco giudicati da persone.
+
+**Decisione proposta.**
+
+1. **Tre voci, mai mescolate.** Il motore misura gli *ingredienti*: tensione, respiri, premi, novità, secondo per secondo. Il modello *prevede* che cosa risponderebbero le persone. Le persone *decidono*.
+2. **Si chiede una previsione, non un parere.** Non «è divertente?», ma «su dieci persone, quante direbbero 4 o 5, e in quale secondo si annoierebbero?». La previsione si scrive prima che qualcuno giochi, e non si tocca più.
+3. **Si giudica per dimensioni.** Si parte da quelle di un questionario già convalidato per i videogiochi, il miniPXI [F31]: chiarezza degli obiettivi, controllo, sfida, riscontro sui progressi, piacere visivo e sonoro, padronanza, curiosità, immersione, autonomia, significato, divertimento.
+4. **Il modello guadagna voce.** In ogni dimensione il suo giudizio è consultivo, finché su persone e livelli mai visti non batte chi risponde sempre allo stesso modo. Dove non ci riesce, resta consultivo.
+5. **Ogni risposta di una persona diventa un esempio** da mostrare al modello la volta dopo. Le sorprese valgono più delle conferme, come nell'ADR-023.
+
+**Vale anche per il resto della sfera umana.** Lo schema è lo stesso; cambiano gli ingredienti e chi insegna la materia:
+
+| Ambito | Ingredienti misurabili | Previsione da verificare |
+|---|---|---|
+| Divertimento | tensione, premi, novità, respiri | voto e punto in cui ci si annoia |
+| Aspetto | contrasto, gerarchia, numero di colori | che cosa si nota per primo |
+| Suono | volume, tempi, somiglianza tra effetti | quale evento si riconosce a occhi chiusi |
+| Chiarezza | visibilità della meta, cadute nello stesso punto | dove ci si perde |
+| Richiamo, come nel marketing | nessuno | quale di due immagini fa venire voglia di giocare |
+
+**Limiti.**
+
+- I modelli prevedono medie, non persone: gemelli digitali costruiti da centinaia di risposte somigliano poco al singolo [F32]. Il gusto di una persona si impara solo da lei.
+- Poche partite non bastano per una scienza. I primi numeri servono a provare il metodo.
+- Si punta a far divertire, non a trattenere. **Il tempo passato a giocare e il ritorno compulsivo non sono obiettivi**, neanche se fossero facili da misurare.
+
+**Alternative.** Lasciare tutto alle persone: corretto ma lento, e gli agenti lavorano di notte senza un'indicazione. Fidarsi del modello: le prove dicono di no.
+
+**Primo passo.** Un pilota con una persona: previsioni sigillate in `benchmarks/taste/pilot_001.json`, ingredienti misurati con `tools/spikes/experience_curve.ts`. I risultati delle misure stanno nel file sigillato, per non influenzare chi gioca. Se la proposta è accettata, nel protocollo `08` entra la previsione sigillata del Critic prima dell'apertura, e le domande si allineano alle dimensioni.

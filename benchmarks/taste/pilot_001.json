@@ -1,0 +1,33 @@
+{
+  "avviso": "Previsione sigillata: chi deve giocare non la legga prima di aver risposto.",
+  "pilot_id": "taste_pilot_001",
+  "written_at": "2026-12-28",
+  "predictor": "claude-opus-5-6, nel ruolo di chi sviluppa, non del Critic",
+  "levels": "examples/games/rooftops/versions.json",
+  "scope": "Prova del metodo, non una misura: una sola persona, che conosce il progetto e vede i voti nel menu. Anche chi prevede conosce i livelli.",
+  "measured_first": {
+    "tool": "tools/spikes/experience_curve.ts",
+    "Prima": { "tension": [0, 0, 0, 0, 0, 0], "kinds": 1, "longest_without_reward_s": 9.4, "longest_without_novelty_s": 8.0 },
+    "A metà": { "tension": [0, 0, 13, 13, 0, 0, 0], "kinds": 2, "longest_without_reward_s": 5.9, "longest_without_novelty_s": 9.8 },
+    "Ultima": { "tension": [0, 0, 5, 5, 18, 7, 35, 32, 28, 33, 40, 63, 27, 63, 32], "kinds": 5, "longest_without_reward_s": 13.9, "longest_without_novelty_s": 19.8 }
+  },
+  "predictions": {
+    "Prima": { "fun_1_5": { "expected": 1.8, "distribution": [0.35, 0.5, 0.13, 0.02, 0] }, "challenge": "troppo facile", "curiosity_1_5": 1.5, "play_again": 0.1 },
+    "A metà": { "fun_1_5": { "expected": 2.9, "distribution": [0.05, 0.27, 0.45, 0.2, 0.03] }, "challenge": "facile", "curiosity_1_5": 2.8, "play_again": 0.35 },
+    "Ultima": { "fun_1_5": { "expected": 3.6, "distribution": [0.03, 0.12, 0.29, 0.39, 0.17] }, "challenge": "difficile nella seconda metà", "curiosity_1_5": 3.4, "play_again": 0.6 }
+  },
+  "ranking": ["Ultima", "A metà", "Prima"],
+  "ranking_confidence": 0.75,
+  "where_it_breaks": {
+    "claim": "Nell'ultima versione il punto debole è la seconda metà, circa dal secondo 18 alla lanterna.",
+    "why": "Dopo la terza moneta, a 17,5 s, non ci sono più premi fino all'arrivo e l'ultima novità è a 11,7 s, mentre la tensione arriva al massimo. Si chiede sempre di più senza dare niente in cambio.",
+    "words_i_expect": ["ripetitivo", "lungo", "frustrante", "sempre spuntoni"],
+    "confidence": 0.6
+  },
+  "if_right_try": "Spostare una moneta dopo il secondo 20 e introdurre una novità nella seconda metà, poi rimisurare con altre persone.",
+  "how_it_is_scored": {
+    "fun": "errore assoluto tra valore atteso e risposta, confrontato con chi risponde sempre 3",
+    "ranking": "coppie ordinate allo stesso modo, su tre",
+    "where_it_breaks": "giusta solo se la persona indica da sola la seconda metà"
+  }
+}

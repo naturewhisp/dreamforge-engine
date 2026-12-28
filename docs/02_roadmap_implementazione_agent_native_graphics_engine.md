@@ -127,6 +127,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 6. Creare le suite `train`, `validation` e `holdout`, più la lista fissa di circa 30 compiti per i confronti.
 7. Far guardare e ascoltare la partita al Critic (ADR-022). Il registratore è pronto: `npm run film`. Resta da confrontare viste ferme, video intero, striscia muta e striscia con audio. Primo caso di prova: i tre difetti del 2026-12-28, ancora presenti nella pagina del commit `c62ef5a`.
 8. Far prevedere all'agente l'esito di ogni prova prima di simularla, e registrare l'errore (ADR-023). Costa un campo in più e raccoglie il materiale per M4 fin dalla prima notte.
+9. Far prevedere al Critic, prima della prova con persone, che cosa risponderanno e in quale punto si annoieranno (ADR-024, proposta).
 
 **Criteri di uscita**
 
