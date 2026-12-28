@@ -34,6 +34,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 022 | Il Critic guarda la partita, non solo la scena | Accettata |
 | 023 | Si salvano le ricette, si impara dalle sorprese | Accettata |
 | 024 | Il gusto è una previsione da verificare con le persone | Proposta |
+| 025 | Il sogno propone, il risveglio verifica | Proposta |
 
 ---
 
@@ -462,3 +463,45 @@ La lettura è una sola: un modello **non sa** giudicare il divertimento di un gi
 **Alternative.** Lasciare tutto alle persone: corretto ma lento, e gli agenti lavorano di notte senza un'indicazione. Fidarsi del modello: le prove dicono di no.
 
 **Primo passo.** Un pilota con una persona: previsioni sigillate in `benchmarks/taste/pilot_001.json`, ingredienti misurati con `tools/spikes/experience_curve.ts`. I risultati delle misure stanno nel file sigillato, per non influenzare chi gioca. Se la proposta è accettata, nel protocollo `08` entra la previsione sigillata del Critic prima dell'apertura, e le domande si allineano alle dimensioni.
+
+---
+
+## ADR-025: il sogno propone, il risveglio verifica
+
+**Stato:** Proposta il 2026-12-28.
+
+**Contesto.** Il responsabile del progetto ha chiarito che il sogno in DreamForge è un'analogia voluta e sostanziale: di giorno si crea, di notte si sogna ciò che si è creato, se ne analizzano i difetti, si valutano soluzioni e si impara per il giorno dopo. La specifica descriveva la notte quasi solo come un controllo di qualità: diagnosi, lezione, prova. Mancava proprio la parte del sogno: rivivere e immaginare.
+
+**Che cosa dicono le fonti.**
+
+- Un agente può imparare **dentro il proprio sogno**, cioè in un mondo generato dalla sua rete, e poi usare ciò che ha imparato in quello vero [F33].
+- Se il sogno è troppo facile, impara a barare. In quell'esperimento, 2.086 punti nel sogno sono diventati 193 nel gioco vero, meno di chi muove a caso (210). Con un sogno più incerto i punti sognati scendono a 918 e quelli veri salgono a 1.092 [F33].
+- Un'ipotesi delle neuroscienze sostiene che i sogni siano strani **perché** servono a generalizzare, cioè a non imparare a memoria la giornata [F34]. È un'ipotesi, non un fatto accertato.
+- Nei ratti il cervello non ripassa tutto allo stesso modo: conta quanto un'esperienza è stata nuova e quanto è durata, e ciò che è già familiare si ripassa meno [F35].
+
+**La prova nel nostro gioco.** Stessa piccola rete dell'ADR-023, sempre 1.500 salti di studio. In un caso sono tutti normali; nell'altro 150 sono sogni strani, esagerati in ogni direzione, **esclusa la zona dell'esame**. Quattro ripetizioni con semi diversi, stesso esame da 300 salti per tipo:
+
+| Errore medio | Solo salti normali | Con un decimo di sogni strani |
+|---|---:|---:|
+| Salti dello stesso tipo | 2,1 punti | 2,1 punti |
+| Salti di un tipo mai visto | 19,4 punti (da 17,6 a 20,5) | 11,0 punti (da 7,0 a 17,0) |
+
+Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si è mai visto, senza peggiorare il resto. Il guadagno però varia molto, e la prova riguarda una rete minuscola e un solo tipo di problema: dice che l'idea merita, non che funzionerà uguale con le lezioni degli agenti.
+
+**Decisione proposta.**
+
+1. **Tre modi di sognare:** rivivere, variare, immaginare (specifica, §7.1).
+2. **Prima le sorprese.** Si rivive ciò che di giorno è andato diversamente dal previsto, non tutto.
+3. **Una quota di sogni strani**, un decimo come *valore iniziale*: situazioni che nessuno ha chiesto, da livelli estremi a concept improbabili. Quelli fisici li risolve il motore, quindi la risposta è vera anche se la situazione è assurda.
+4. **Il sogno propone, il risveglio verifica.** Nulla di sognato entra nella memoria attiva senza passare dal motore e dalle regole di promozione. Vale il doppio se a sognare è una rete, che può illudersi.
+5. **La notte si giudica dal giorno dopo:** a parità di tentativi, i livelli nuovi devono venire meglio. È già il traguardo di M4.
+
+**La sfera umana.** Di notte gli agenti possono immaginare come reagirebbero le persone (ADR-024), ma nessun motore può confermarlo. Quelle ipotesi restano in attesa finché qualcuno gioca.
+
+**Limiti.**
+
+- L'analogia guida le scelte, non le dimostra: ogni parte resta solo se le misure dicono che serve.
+- Finché non c'è M5 il modello non cambia: impara la memoria attorno a lui, non la rete.
+- I sogni non toccano `holdout` e non finiscono nel materiale di studio senza la loro etichetta.
+
+**Alternative.** Imparare durante il giorno: ogni lezione entrerebbe senza prova, e sulla stessa GPU rallenterebbe il lavoro. Rivivere soltanto: più semplice, ma insegna a rifare meglio la giornata passata, non ad affrontarne una nuova.

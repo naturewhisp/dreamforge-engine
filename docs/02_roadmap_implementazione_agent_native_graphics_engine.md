@@ -180,7 +180,7 @@ Se la squadra non batte il singolo agente, si tiene la configurazione più sempl
 **Attività**
 
 1. Misurare di nuovo la variabilità, con la configurazione uscita da M3.
-2. Dreamer: diagnosi degli errori e lezioni.
+2. Dreamer: rivivere le sorprese del giorno, variarle, immaginare soluzioni (ADR-025, proposta); diagnosi degli errori e lezioni. Si confronta la notte con e senza sogni strani, e si tengono solo se servono.
 3. Libreria di skill composte da operazioni del contratto.
 4. Controlli dichiarativi proposti dagli agenti.
 5. Challenger contro il verificatore.

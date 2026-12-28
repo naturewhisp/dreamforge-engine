@@ -20,7 +20,7 @@ Il sistema ha quattro parti:
 1. **un motore deterministico**, che applica modifiche, simula il gioco, misura e disegna;
 2. **un giocatore simulato**, che dimostra che il livello si può finire e misura quanto è difficile;
 3. **una squadra di agenti**, che cura ogni aspetto del design;
-4. **un ciclo "dream"**, che a esecuzione ferma migliora il modo di lavorare degli agenti.
+4. **un ciclo "dream"**: di giorno la squadra crea, di notte rivive ciò che ha creato e impara per il giorno dopo (§7).
 
 ### 1.1 Il principio centrale
 
@@ -454,17 +454,35 @@ Il modello gira in un server locale, inizialmente `llama.cpp`, che supporta imma
 
 ## 7. Il ciclo dream
 
-### 7.1 Che cosa significa "dream-driven"
+### 7.1 Il giorno e la notte
 
-A esecuzione ferma il sistema riprende ciò che è successo, lo rielabora e prova a migliorare. L'idea di un consolidamento offline della memoria degli agenti è oggi una linea di ricerca attiva, con primi prodotti [F13]. Qui è un processo preciso, con ingressi, uscite e un criterio di accettazione.
+La definizione è del responsabile del progetto, e l'analogia con il sogno è voluta e sostanziale:
+
+> Di "giorno" crea. Di "notte" sogna quello che ha creato, ne analizza i difetti, valuta nuove soluzioni e impara, acquisendo nuova conoscenza che applicherà nel "giorno" seguente.
+
+Il **giorno** è una missione: esecuzioni di tipo `mission`. La **notte** è un'esecuzione di tipo `dream`, che parte quando il lavoro è finito e non dipende dall'orologio. Su una sola GPU la separazione è anche pratica: di notte il modello non serve a nessun altro.
+
+Come nel sonno, sognare non è solo ricordare (ADR-025, proposta):
+
+| Modo di sognare | Che cosa fa | A che cosa serve |
+|---|---|---|
+| Rivivere | rigioca dalla ricetta le partite del giorno, a cominciare dalle sorprese | trovare il difetto e la sua causa |
+| Variare | cambia una cosa alla volta e rimisura | capire **perché** è andata così |
+| Immaginare | prova soluzioni e situazioni mai incontrate, anche strane | non imparare a memoria soltanto la giornata |
+
+> Il sogno propone, il risveglio verifica.
+
+Ciò che nasce di notte è un'ipotesi. Diventa conoscenza solo se il motore e le suite la confermano (§7.4). La nuova conoscenza sta nella memoria, nelle skill, nei controlli e nei prompt: i pesi del modello cambiano solo con M5.
+
+L'idea di un consolidamento offline della memoria degli agenti è oggi una linea di ricerca attiva, con primi prodotti [F13].
 
 ### 7.2 Fasi
 
 Il ciclo dream è un'esecuzione a sé, con un proprio budget nel mandato e un tetto agli usi di `holdout`.
 
-1. **Raccolta:** compiti parcheggiati, accettati con riserva e casi con più tentativi.
-2. **Diagnosi:** il Dreamer raggruppa gli errori per causa.
-3. **Proposta:** una lezione, una skill, un controllo o un prompt candidato.
+1. **Raccolta:** le sorprese del giorno (ADR-023), i compiti parcheggiati o accettati con riserva e i casi con più tentativi.
+2. **Diagnosi:** il Dreamer rivive le partite, le varia e raggruppa gli errori per causa.
+3. **Proposta:** immagina soluzioni nuove e ne ricava una lezione, una skill, un controllo o un prompt candidato.
 4. **Prova:** il candidato gira sulla suite di validazione, contro la configurazione attuale.
 5. **Verifica riservata:** se migliora, gira sulla suite `holdout`.
 6. **Promozione o scarto:** decide il kernel. La versione precedente resta disponibile per il ritorno indietro.

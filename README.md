@@ -4,6 +4,8 @@ Uno studio di agenti AI che progetta livelli 3D giocabili. Scrivi una frase; gli
 
 > Gli agenti decidono tutto ciò che è decidibile. Il motore stabilisce ciò che è vero.
 
+**Perché "Dream".** Di giorno la squadra crea. Di notte sogna quello che ha creato, ne analizza i difetti, valuta nuove soluzioni e impara, per applicarlo il giorno dopo. Il giorno funziona già in parte; la notte arriva con M4.
+
 **Stato:** il primo livello è giocabile. Per ora lo progetta un programma senza AI, che farà da termine di paragone; il primo agente vero arriva con M2 ([a che punto siamo](docs/09_risultati_m1b.md)).
 
 ## Provarlo
