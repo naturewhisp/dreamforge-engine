@@ -394,6 +394,17 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 4. I numeri diventano tabelle da consultare, le strategie diventano lezioni e skill (M4). L'addestramento resta in M5, con queste sorprese come materiale.
 
+**L'ispirazione: i modelli del mondo.** Il responsabile del progetto si ispira ai modelli del mondo di Demis Hassabis: uno genera ambienti, un agente ci agisce dentro, e il ciclo si ripete [F27]. DreamForge ha la stessa forma, con una differenza: il mondo non lo immagina una rete, lo calcola un motore. È molto più piccolo e meno vario, ma le sue regole non cambiano a metà partita, e ogni risposta è vera per costruzione.
+
+Le due cose si possono unire: una rete **immagina**, il motore **verifica**. Prova eseguita il 2026-12-28 (`tools/spikes/jump_world_model.ts`): una rete minuscola guarda 1.500 salti simulati e impara a prevedere quanti riescono.
+
+| Salti dell'esame, 300 per tipo | Errore medio | Tirando sempre la media |
+|---|---:|---:|
+| Nuovi, ma dello stesso tipo | 2,6 punti | 21,6 punti |
+| Di un tipo mai visto: più larghi, o molto in discesa | 21,2 punti | 44,0 punti |
+
+La previsione costa 6 microsecondi invece di 29 millisecondi: circa 5.000 volte meno. Fuori da ciò che ha visto però si illude: in 4 casi su 300 dà per buono un salto impossibile. Perciò può solo **ordinare le idee da provare**, mai accettarle. E dove sbaglia indica quali esperienze mancano: è lo stesso principio delle sorprese.
+
 **Perché può funzionare.** Un modello da 30 miliardi di parametri, addestrato solo su 14.597 scene simulate con risposte lette dal simulatore, è passato dal 40,7% al 47,6% in una prova di ragionamento fisico su materiale reale, senza etichette umane [F26]. È un guadagno vero ma parziale, su un modello più grande del nostro.
 
 **Limiti.**
