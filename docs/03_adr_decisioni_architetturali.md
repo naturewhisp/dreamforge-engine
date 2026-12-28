@@ -6,7 +6,7 @@
 
 Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27. Quelli da 009 in poi sono nuovi.
 
-**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato le decisioni da 001 a 021, il 2026-12-28 la 022.
+**Stati:** *Accettata*, *Proposta* (da confermare), *Sostituita*. Il 2026-12-27 il responsabile del progetto ha confermato le decisioni da 001 a 021, il 2026-12-28 la 022 e la 023.
 
 | ADR | Titolo | Stato |
 |---|---|---|
@@ -32,7 +32,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 020 | Prove con persone a regole fissate prima | Accettata |
 | 021 | Il registro degli eventi è l'unica fonte | Accettata |
 | 022 | Il Critic guarda la partita, non solo la scena | Accettata |
-| 023 | Si salvano le ricette, si impara dalle sorprese | Proposta |
+| 023 | Si salvano le ricette, si impara dalle sorprese | Accettata |
 
 ---
 
@@ -367,7 +367,7 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 ## ADR-023: si salvano le ricette, si impara dalle sorprese
 
-**Stato:** Proposta il 2026-12-28.
+**Stato:** Accettata il 2026-12-28.
 
 **Contesto.** L'idea è del responsabile del progetto: conservare tutto ciò che serve a imparare le interazioni fisiche e, in generale, ciò che un modello linguistico non sa già. Ci sono due domande: che cosa salvare, e come sapere che cosa il modello non sa.
 
@@ -381,7 +381,7 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 **Che cosa il modello non sa.** Non si può elencare prima, ma si può misurare: **prima di simulare gli si chiede una previsione**. Se la previsione è giusta, quella conoscenza c'è già. Se è sbagliata, è un'esperienza da tenere.
 
-**Decisione proposta.**
+**Decisione.**
 
 1. Ogni prova registra previsione, risultato misurato e differenza. La previsione è un numero o un evento, mai un giudizio.
 2. Si tengono solo le **sorprese**, cioè gli errori oltre la soglia di rumore.
