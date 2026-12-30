@@ -32,7 +32,7 @@ test('si fotografa solo ciò che il Critic deve vedere, e lui riceve immagini e 
   await Kernel.start({ ...options(store, { roles: { critic } }), photographer: pictures }, run()).run();
   assert.ok(seen.length > 0);
   assert.equal(types(store).filter((type) => type === 'snapshot_taken').length, seen.length);
-  assert.deepEqual(Object.keys(seen[0]!).sort(), ['attempt_id', 'concept', 'directory', 'goal', 'snapshot']);
+  assert.deepEqual(Object.keys(seen[0]!).sort(), ['attempt_id', 'concept', 'directory', 'goal', 'rules', 'snapshot']);
   assert.equal(seen[0]!.snapshot!.snapshot_id, `snap_${seen[0]!.attempt_id}`);
   assert.deepEqual(replay(store, 'run_0001', quickEvaluate).differences, []);
 });

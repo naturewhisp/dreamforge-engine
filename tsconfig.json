@@ -26,6 +26,7 @@
     "benchmarks/**/*.ts",
     "knowledge/**/*.ts",
     "method/**/*.ts",
+    "adapters/**/*.ts",
     "examples/**/*.ts"
   ],
   "exclude": [

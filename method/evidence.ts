@@ -1,5 +1,6 @@
 /**
  * Scommesse contro la risposta banale: il modo in cui il metodo controlla i propri strumenti mentre li usa (ADR-033).
+ * Qui non si sa che cosa si sta costruendo, e non si deve sapere (ADR-035).
  *
  * Ogni strumento parte con un capitale di 1 e a ogni dato lo punta. Se ha ragione la risposta banale, il capitale in
  * media non cresce: quindi arrivare a 20 per caso succede al massimo una volta su venti, **anche guardando dopo ogni
@@ -68,11 +69,30 @@ export function rateBet(success: boolean, threshold: number, side: 'sopra' | 'so
   return success ? believed / threshold : (1 - believed) / (1 - threshold);
 }
 
-/** Differenza che ci interessa distinguere: con 0,03 punti di voto la puntata vale già tre quarti. */
-const SCALE = 30;
+/**
+ * Confronto tra due modi di fare la stessa cosa. La risposta banale: vantaggi e svantaggi si equivalgono.
+ *
+ * Quanto è grande una differenza lo dicono quelle viste prima, quindi va bene qualunque unità: punti, secondi, euro. La
+ * prima volta non si sa ancora e si punta solo sul segno. Usare soltanto il passato è ciò che tiene valida la scommessa.
+ */
+export class Comparison {
+  private squares = 0;
+  private count = 0;
 
-/** Sfidante contro attuale, sulla stessa partenza. La risposta banale: vantaggi e svantaggi si equivalgono. */
-export const pairedBet = (difference: number): number => 1 + Math.tanh(SCALE * difference);
+  add(difference: number): { bet: number; against: number } {
+    const usual = this.count === 0 ? null : Math.sqrt(this.squares / this.count);
+    const lean = usual === null ? 0.5 * Math.sign(difference) : usual === 0 ? 0 : Math.tanh(difference / usual);
+    this.squares += difference ** 2;
+    this.count++;
+    return { bet: 1 + lean, against: 1 - lean };
+  }
+}
+
+/** Lo strumento dà una probabilità a un fatto; la risposta banale è la frequenza solita. */
+export function probabilityBet(said: number, usual: number, happened: boolean): number {
+  const believed = (1 - DOUBT) * said + DOUBT * usual;
+  return happened ? believed / usual : (1 - believed) / (1 - usual);
+}
 
 export type Verdict = 'in prova' | 'convalidato' | 'smentito' | 'peggiorato';
 export const state = (capital: number): Verdict => (capital >= DECISIVE ? 'convalidato' : capital <= 1 / DECISIVE ? 'smentito' : 'in prova');

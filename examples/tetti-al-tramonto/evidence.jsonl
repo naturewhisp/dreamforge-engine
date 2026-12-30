@@ -1,0 +1,16 @@
+{"instrument":"simulato-dove","source":"pilota 002, A","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.061,"platform_04":0.232,"platform_05":0.08,"platform_06":0.544,"platform_07":0.47,"platform_08":0.402,"platform_09":0.506,"platform_10":0.671,"platform_11":0.47,"platform_12":0.435,"platform_13":0.821,"platform_14":0.506},"happened":["platform_03","platform_05","platform_11"]}
+{"instrument":"simulato-dove","source":"pilota 002, B","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.061,"platform_04":0.232,"platform_05":0.08,"platform_06":0.544,"platform_07":0.47,"platform_08":0.402,"platform_09":0.506,"platform_10":0.671,"platform_11":1.711,"platform_12":0.371,"platform_13":1.711,"platform_14":0.47},"happened":["platform_03"]}
+{"instrument":"simulato-dove","source":"pilota 002, C","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.061,"platform_04":0.232,"platform_05":0.119,"platform_06":0.584,"platform_07":0.506,"platform_08":0.371,"platform_09":0.506,"platform_10":0.671,"platform_11":0.47,"platform_12":0.506,"platform_13":1.068,"platform_14":0.008},"happened":["platform_03","platform_05"]}
+{"instrument":"simulato-dove","source":"partita 003","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.008,"platform_04":0.284,"platform_05":0.119,"platform_06":0.584,"platform_07":0.506,"platform_08":0.371,"platform_09":0.506,"platform_10":0.671,"platform_11":0.435,"platform_12":0.506,"platform_13":1.14,"platform_14":0.008},"happened":["platform_05","platform_10","platform_14"]}
+{"instrument":"ripetibile","source":"play_myabfq5h","ok":true}
+{"instrument":"simulato-dove","source":"play_myabfq5h","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.061,"platform_04":0.232,"platform_05":0.08,"platform_06":0.544,"platform_07":0.47,"platform_08":0.402,"platform_09":0.506,"platform_10":0.671,"platform_11":1.711,"platform_12":0.371,"platform_13":1.711,"platform_14":0.47},"happened":["platform_03"]}
+{"instrument":"voto-ordine","source":"pilota 001","guess":{"Prima":34,"A metà":60,"Da sola":89},"truth":{"Prima":1,"A metà":2,"Da sola":4}}
+{"instrument":"modello-ordine","source":"pilota 001","guess":{"Prima":1.8,"A metà":2.9,"Da sola":3.6},"truth":{"Prima":1,"A metà":2,"Da sola":4}}
+{"instrument":"voto-ordine","source":"pilota 002, alla cieca","guess":{"A":91,"B":89,"C":89},"truth":{"A":4,"B":4,"C":5}}
+{"instrument":"modello-ordine","source":"pilota 002, alla cieca","guess":{"A":3.8,"B":3.5,"C":4.5},"truth":{"A":4,"B":4,"C":5}}
+{"instrument":"che-cosa","source":"classifica: Ultima, A metà, Prima","right":true}
+{"instrument":"che-cosa","source":"il punto debole è la seconda metà dell'ultima","right":true}
+{"instrument":"perche","source":"perché è ripetitiva e senza premi","right":false}
+{"instrument":"che-cosa","source":"alla cieca vince la versione con più ostacoli","right":true}
+{"instrument":"perche","source":"perché riempie i vuoti","right":false}
+{"instrument":"perche","source":"la piattaforma mobile innervosisce perché dipende dal momento di arrivo","right":false}

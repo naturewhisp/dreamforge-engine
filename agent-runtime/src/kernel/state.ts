@@ -5,7 +5,11 @@ import type { Severity } from './rules.ts';
 
 export type EndReason = 'completed' | 'budget' | 'unreachable' | 'stopped' | 'error';
 export type Profile = 'main' | 'reduced' | 'light';
-export interface Settings { critic: 'binding' | 'advisory' }
+export interface Settings {
+  critic: 'binding' | 'advisory';
+  /** Quanto terreno si può perdere in un aspetto. Manca nei registri scritti prima dell'ADR-035. */
+  tolerance?: number;
+}
 /** Con che cosa si misura: regole di gioco, verificatore, numero di prove, modello. Cambiarlo a metà mescola voti diversi. */
 export type Setup = Record<string, string | number>;
 export interface Task { task_id: string; goal: string; focus: Aspect; boldness: number; defect: Defect | null }
@@ -18,7 +22,7 @@ export type KernelEvent =
   | { type: 'run_started'; mandate: Mandate; concept: GameConcept; settings: Settings; level_hash: StateHash; evaluation: Summary; setup?: Setup }
   | { type: 'run_paused' }
   /** `evaluation` c'è solo se si riprende con misure diverse: il livello corrente è stato rimisurato. */
-  | { type: 'run_resumed'; setup?: Setup; evaluation?: Summary }
+  | { type: 'run_resumed'; setup?: Setup; evaluation?: Summary; settings?: Settings }
   | { type: 'run_ended'; reason: EndReason }
   | { type: 'decision'; decision: Decision }
   | { type: 'strategy_changed'; strategy: string }
@@ -100,6 +104,7 @@ export function reduce(state: RunState | null, event: KernelEvent): RunState {
     case 'run_paused': break;
     case 'run_resumed':
       if (event.setup) state.setup = event.setup;
+      if (event.settings) state.settings = event.settings;
       if (event.evaluation) {
         // I voti di prima non si confrontano con quelli nuovi: si riparte dal livello corrente, rimisurato.
         state.evaluation = event.evaluation;

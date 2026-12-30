@@ -3,7 +3,7 @@
  * disco o modelli, quindi la ripetizione del registro può rifare ogni scelta e confrontarla.
  */
 import { applyLevelDelta, type Decision, type ExpandedOperations, type Level } from '@dreamforge/engine-web';
-import { judge, MIN_GAIN } from '../ratchet.ts';
+import { judge, MIN_GAIN, REGRESSION_TOLERANCE } from '../ratchet.ts';
 import type { DirectorChoice } from '../roles/types.ts';
 import type { Defect, Evaluate, Summary } from './evaluate.ts';
 import { bestCandidate, closeAttempt, type AttemptFacts, type RunFacts, type RunRule } from './rules.ts';
@@ -74,7 +74,7 @@ export function checkAttempt(state: RunState, base: Level, { delta, problem }: A
     return { ok: false, error: `${result.error.code}: ${details || result.error.message}` };
   }
   const seen = task!.seen.includes(result.state_hash);
-  const evaluation = seen ? state.evaluation : evaluate({ level: result.level, base, concept, max_entities: mandate.limits.max_entities_per_scene, defect: task!.defect });
+  const evaluation = seen ? state.evaluation : evaluate({ level: result.level, base, concept, max_entities: mandate.limits.max_entities_per_scene, defect: task!.defect, current: state.evaluation });
   return { ok: true, state_hash: result.state_hash, seen, expanded: result.expanded, evaluation };
 }
 
@@ -82,7 +82,7 @@ function factsOf({ evaluation, best, task, attempt, settings }: RunState): Attem
   const { checked, critique } = attempt!;
   const facts: AttemptFacts = { applied: false, seen: false, blocked: false, judgement: 'Q4_no_gain', unknowns: false, review: 'pending', critic: settings.critic };
   if (!checked?.ok) return facts;
-  const { rule } = judge(evaluation, checked.evaluation, best, { gain: task!.defect ? 0 : MIN_GAIN });
+  const { rule } = judge(evaluation, checked.evaluation, best, { gain: task!.defect ? 0 : MIN_GAIN, tolerance: settings.tolerance ?? REGRESSION_TOLERANCE });
   return {
     ...facts, applied: true, seen: checked.seen, blocked: checked.evaluation.blocked_by.length > 0,
     judgement: rule === 'Q2_blocked' ? 'Q4_no_gain' : rule, unknowns: checked.evaluation.verification === 'pass_with_unknowns',

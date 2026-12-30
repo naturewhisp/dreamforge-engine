@@ -1,0 +1,35 @@
+{
+  "project": "La memoria dello studio",
+  "collect": ["node", "knowledge/collect.ts"],
+  "instruments": [
+    {
+      "id": "concetti",
+      "name": "Cercare anche per concetti trova prima la risposta",
+      "bet": "confronto",
+      "against": "cercare solo per parole",
+      "unit": ["domanda", "domande"],
+      "version": 1,
+      "then": {
+        "in prova": "I concetti restano accesi, ma non se ne aggiungono altri senza domande nuove.",
+        "convalidato": "Conviene curare i concetti a ogni documento nuovo.",
+        "smentito": "Si spengono i concetti: più semplice, e trova prima.",
+        "peggiorato": "I documenti sono cambiati più dei concetti: si rivedono."
+      }
+    },
+    {
+      "id": "prime-sei",
+      "name": "La risposta è tra le prime sei più di una volta su due",
+      "bet": "quota",
+      "threshold": 0.5,
+      "against": "una volta su due",
+      "unit": ["domanda", "domande"],
+      "version": 1,
+      "then": {
+        "in prova": "Chi cerca riprova con altre parole prima di concludere che una cosa non c’è.",
+        "convalidato": "Una ricerca sola di solito basta.",
+        "smentito": "La ricerca non regge: si prova quella per somiglianza (ADR-027).",
+        "peggiorato": "La memoria è cresciuta oltre ciò che questa ricerca sa gestire."
+      }
+    }
+  ]
+}

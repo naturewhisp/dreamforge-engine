@@ -44,6 +44,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 032 | Il metodo si corregge dopo la prova su sé stesso | Accettata |
 | 033 | Il metodo si controlla mentre si usa | Accettata |
 | 034 | Fermare e riprendere una sessione di agenti | Accettata |
+| 035 | Metodo generale, regole proprie di ogni progetto | **Proposta** |
 
 ---
 
@@ -807,7 +808,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 5. **Tra i finalisti sceglie una persona, non il voto.** Il ciclo parte da più punti e porta tre livelli diversi, non tre versioni dello stesso.
 6. **Si confronta sempre con gli stessi dadi.** Il ciclo resta com'è: rimisurare ogni vincitore con prove nuove, che sembrava più rigoroso, peggiora i livelli.
 
-**Poi deciso con l'ADR-033:** `Q3` con tolleranza 0,10 invece di 0,02.
+**Poi deciso con gli ADR 033 e 035:** `Q3` con tolleranza 0,10 invece di 0,02, solo per il progetto in cui ha vinto la gara.
 
 **Regola generale.** Ogni strumento che dà un giudizio, anche nostro e anche senza AI, prima di essere creduto deve battere la risposta banale. Al giocatore simulato non l'avevamo mai chiesto.
 
@@ -835,7 +836,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 5. **Le regole gareggiano mentre si lavora.** Ogni progetto parte comunque da più punti (ADR-032): alcune partenze usano la sfidante. Così provare una regola non costa lavoro in più.
 6. **L'autodiagnosi gira le manopole, non tocca l'esame.** Risposte banali, asticelle, casi noti e suite riservate cambiano solo con una decisione scritta, come questa.
 
-**La prima gara si è già chiusa**, mentre si scriveva questo documento. `Q3` che perdona fino a 0,10 in un aspetto, invece di 0,02, vince dopo 7 partenze: 6 volte su 7, in media 3,8 punti in più, 8,7 a 1. Nelle cinque partenze misurate aspetto per aspetto nessuno ci perde più di un punto in media, e il guadagno viene soprattutto dal ritmo (da 55 a 68), non dalla difficoltà, che è la misura di cui non ci fidiamo. **Con questa decisione la tolleranza è passata a 0,10.** L'ADR-032 chiedeva una ventina di partenze, ma prima di sapere quante ne servono per una manopola che si può rimettere com'era.
+**La prima gara si è già chiusa**, mentre si scriveva questo documento. `Q3` che perdona fino a 0,10 in un aspetto, invece di 0,02, vince dopo 7 partenze: 6 volte su 7, in media 3,8 punti in più, 8,7 a 1. Nelle cinque partenze misurate aspetto per aspetto nessuno ci perde più di un punto in media, e il guadagno viene soprattutto dal ritmo (da 55 a 68), non dalla difficoltà, che è la misura di cui non ci fidiamo. **Con questa decisione la tolleranza è passata a 0,10.** *(Corretto dall'ADR-035: vale per «Tetti al tramonto», dove la gara è stata vinta, non per tutti.)* L'ADR-032 chiedeva una ventina di partenze, ma prima di sapere quante ne servono per una manopola che si può rimettere com'era.
 
 **Che cosa non fa.** Non inventa strumenti né sfidanti nuovi: quello è il lavoro della notte. Non decide che cosa è divertente.
 
@@ -882,3 +883,37 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 **Limiti.** Provato con ruoli simulati. Il blocco della cartella non è affidabile su dischi di rete. Un disco che si rovina non si ripara: per i lavori lunghi conviene copiare `studio.sqlite` durante una pausa.
 
 **Alternative.** Uno strumento pronto per flussi durevoli: risolverebbe anche casi che non abbiamo, ma è un servizio in più da installare, contro il lavoro in locale con un solo processo. Salvare lo stato intero ogni tanto: più semplice, ma si perde ciò che è successo in mezzo.
+
+---
+
+## ADR-035: metodo generale, regole proprie di ogni progetto
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Due osservazioni del responsabile del progetto: il metodo non deve restare legato a questo gioco, ma adattarsi a qualsiasi cosa; ha senso invece un insieme di regole specifiche per un progetto. Aveva ragione su tutte e due, e l'errore era già stato fatto: la tolleranza di `Q3` era stata cambiata **per tutti** dopo una gara vinta **su un gioco solo**, contro l'ADR-028, che chiede di aver aiutato un secondo progetto. L'autodiagnosi, scritta poche ore prima, parlava di tetti e cadute.
+
+**Decisione.** Tre strati, ognuno con il suo posto:
+
+| Strato | Che cosa contiene | Dove | Chi lo cambia |
+|---|---|---|---|
+| **Metodo** | come si giudica, si gareggia, si riprende | `method/` | una decisione scritta |
+| **Adattatore** | come tradurre un mestiere per il metodo | `adapters/`, o accanto al progetto | chi conosce il mestiere |
+| **Progetto** | i suoi strumenti, le sue prove, **le sue regole** | la cartella del progetto | chi ci lavora, con prove |
+
+1. **Il metodo non sa che cosa si costruisce.** Conosce sei forme di prova: dove, ordine, quota, confronto, probabilità, regola. Una prova automatica controlla che non dipenda da nessun altro pezzo e che non nomini nessun mestiere.
+2. **Le scale si adattano ai dati.** Un confronto in punti, secondi o euro dà lo stesso verdetto. Una gara chiama un comando qualunque, in qualunque lingua, che scrive un numero.
+3. **Ogni progetto ha le sue regole**, in `rules.json`. Sono vincoli (fermano), guide (le leggono i ruoli indicati) o manopole (danno il valore di un parametro). Ognuna dice **da dove viene e che cosa la smentirebbe**.
+4. **Un'ipotesi non può essere un vincolo.** Comincia come guida, e chi la legge sa che è un'ipotesi (ADR-032).
+5. **Gli insiemi si ereditano:** un progetto può partire da quello del suo genere, correggerlo o spegnere una regola, scrivendo perché. Vince chi è più vicino al progetto.
+6. **L'esame non è una manopola:** asticelle, risposte banali e casi noti non si possono cambiare da un `rules.json`.
+7. **Se le regole cambiano durante una pausa, la ripresa se ne accorge** e chiede che cosa fare (ADR-034).
+
+**Lezione e regola.** Una lezione spiega e discute; una regola è la sua forma breve, che un agente può seguire e il kernel può controllare. Da una lezione possono nascere zero, una o più regole.
+
+**Prova.** Lo stesso nucleo lavora oggi su due mestieri senza niente in comune: il gioco, e la ricerca nella documentazione dello studio, dove i concetti battono le sole parole 18 a 1. Le sue prove automatiche usano un forno. Le regole di «Tetti al tramonto» segnalano da sole, nella versione «Da sola», proprio i due difetti indicati da chi ha giocato, e nessuno nella versione «Con te»: è una verifica che sono scritte bene, non che siano giuste, perché vengono da quelle stesse partite.
+
+**Che cosa resta legato ai livelli di gioco.** Il **kernel**: compiti, tentativi, registro, pausa e ripresa sono generali nella forma, ma i tipi sono quelli di un livello, i cinque aspetti sono fissi e la modifica è un delta di scena. Non è stato toccato perché un'interfaccia disegnata su un caso solo sarebbe indovinata. Si separa quando arriva il secondo mestiere vero da far costruire agli agenti, non solo da giudicare. I punti da staccare sono sei: impronta, applicazione di una modifica, misura, elenco degli aspetti, fotografie, contratti dei ruoli.
+
+**Limiti.** Le guide oggi le leggono ruoli simulati, che le ignorano: si vedrà in M2 quanto un modello le segue. Una regola in più è anche contesto in più da leggere: se crescono, vanno sfoltite.
+
+**Alternative.** Un metodo diverso per ogni progetto: si ricomincerebbe ogni volta da capo, e i verdetti non si potrebbero confrontare. Regole soltanto a parole, nella documentazione: più libere, ma nessuno si accorge quando non vengono rispettate.

@@ -17,6 +17,8 @@ export interface ArchitectRequest {
   seed: number;
   /** Numero del tentativo nell'intera esecuzione. */
   serial: number;
+  /** Le regole del progetto che riguardano questo ruolo. */
+  rules: string[];
 }
 export type Architect = (request: ArchitectRequest, signal: AbortSignal) => LevelDelta | Promise<LevelDelta>;
 
@@ -29,6 +31,7 @@ export interface CriticRequest {
   snapshot: Snapshot | null;
   /** Cartella che contiene i file dello snapshot. */
   directory: string | null;
+  rules: string[];
 }
 export type Critic = (request: CriticRequest, signal: AbortSignal) => CritiqueReport | Promise<CritiqueReport>;
 
@@ -38,6 +41,7 @@ export interface DirectorView {
   strategy: string;
   tasks_opened: number;
   parked_in_row: number;
+  rules: string[];
 }
 export interface DirectorTask { goal: string; focus: Aspect; boldness: number }
 export interface DirectorChoice { strategy: string; discarded: string[]; rationale: string }

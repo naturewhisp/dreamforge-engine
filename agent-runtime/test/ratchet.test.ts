@@ -14,7 +14,7 @@ test('respinge ciò che è bloccato, anche se il voto è migliore', () => {
 });
 
 test('respinge un guadagno ottenuto sacrificando un altro aspetto', () => {
-  assert.equal(judge(card(0.5, 0.5), card(0.9, 0.35), best).rule, 'Q3_regression');
+  assert.equal(judge(card(0.5, 0.5), card(0.9, 0.4), best).rule, 'Q3_regression');
 });
 
 test('respinge un guadagno irrilevante', () => {
@@ -23,7 +23,7 @@ test('respinge un guadagno irrilevante', () => {
 
 test('tanti piccoli passi indietro non sommano una perdita', () => {
   // Il confronto è con il massimo mai raggiunto, non solo con l'ultima versione.
-  assert.equal(judge(card(0.7, 0.42), card(0.9, 0.38), { a: 0.7, b: 0.5 }).rule, 'Q3_regression');
+  assert.equal(judge(card(0.7, 0.485), card(0.9, 0.47), { a: 0.7, b: 0.5 }).rule, 'Q3_regression');
 });
 
 test('improve parte dall’aspetto più debole e non torna mai indietro', () => {

@@ -1,0 +1,107 @@
+{
+  "project": "Tetti al tramonto",
+  "collect": ["node", "adapters/levels/collect.ts"],
+  "instruments": [
+    {
+      "id": "simulato-dove",
+      "name": "Il giocatore simulato sa dove si cade",
+      "bet": "dove",
+      "against": "si cade ugualmente dappertutto",
+      "unit": ["partita", "partite"],
+      "version": 1,
+      "then": {
+        "in prova": "Le sue percentuali non giustificano da sole una modifica.",
+        "convalidato": "Le sue percentuali si possono usare per decidere dove intervenire.",
+        "smentito": "Dimostra solo che un livello si può finire. Va ritarato sulle partite vere, poi ricomincia come versione nuova.",
+        "peggiorato": "Non descrive più chi gioca adesso: si torna a non fidarsi e si ritara."
+      }
+    },
+    {
+      "id": "voto-ordine",
+      "name": "Il voto automatico ordina i livelli come chi gioca",
+      "bet": "ordine",
+      "against": "un ordine a caso",
+      "unit": ["prova", "prove"],
+      "version": 1,
+      "then": {
+        "in prova": "Guida il ciclo, ma tra i livelli finali sceglie una persona.",
+        "convalidato": "Può scegliere da solo tra i livelli finali.",
+        "smentito": "Il ciclo insegue la cosa sbagliata: si rivedono gli aspetti prima di progettare altro.",
+        "peggiorato": "Il ciclo ha imparato ad accontentare il voto e non chi gioca: si rivedono gli aspetti."
+      }
+    },
+    {
+      "id": "modello-ordine",
+      "name": "Il modello prevede quale livello piacerà di più",
+      "bet": "ordine",
+      "against": "un ordine a caso",
+      "unit": ["prova", "prove"],
+      "version": 1,
+      "then": {
+        "in prova": "Resta consultivo.",
+        "convalidato": "Può scartare da solo i livelli peggiori prima di mostrarli.",
+        "smentito": "Non si ascolta su questo.",
+        "peggiorato": "Torna consultivo."
+      }
+    },
+    {
+      "id": "che-cosa",
+      "name": "Prevediamo che cosa succederà",
+      "bet": "quota",
+      "threshold": 0.75,
+      "against": "giusto tre volte su quattro",
+      "unit": ["previsione", "previsioni"],
+      "version": 1,
+      "then": {
+        "in prova": "Le previsioni restano da verificare una per una.",
+        "convalidato": "Si può contare su che cosa succederà.",
+        "smentito": "Le previsioni non valgono il tempo di scriverle: si cambia modo di farle.",
+        "peggiorato": "Si torna a verificarle una per una."
+      }
+    },
+    {
+      "id": "perche",
+      "name": "Indoviniamo il perché",
+      "bet": "quota",
+      "threshold": 0.75,
+      "against": "giusto tre volte su quattro",
+      "unit": ["spiegazione", "spiegazioni"],
+      "version": 1,
+      "then": {
+        "in prova": "Una lezione si usa solo dopo una conferma.",
+        "convalidato": "Le lezioni si possono usare subito.",
+        "smentito": "Una lezione si usa solo dopo una conferma, e davanti a un difetto si provano due spiegazioni diverse, non una.",
+        "peggiorato": "Si torna alla conferma."
+      }
+    },
+    {
+      "id": "ripetibile",
+      "name": "Una partita rigiocata dà lo stesso risultato",
+      "bet": "regola",
+      "against": "nessuna eccezione",
+      "unit": ["partita", "partite"],
+      "version": 1,
+      "then": {
+        "in prova": "Serve almeno una partita registrata.",
+        "convalidato": "Le registrazioni si possono usare come prove.",
+        "smentito": "Il motore non è più ripetibile: ci si ferma e si cerca la causa, perché tutto il resto si appoggia qui.",
+        "peggiorato": "Come se fosse smentito."
+      }
+    }
+  ],
+  "races": [
+    {
+      "id": "q3_larga",
+      "name": "Perdonare fino a 0,10 in un aspetto, invece di 0,02",
+      "run": ["node", "adapters/levels/start.ts", "examples/tetti-al-tramonto"],
+      "first_seed": 11,
+      "current": {
+        "regression_tolerance": 0.02
+      },
+      "challenger": {
+        "regression_tolerance": 0.1
+      },
+      "closed": "Vinta il 30 dicembre 2026, adottata nella regola «tolleranza»"
+    }
+  ]
+}

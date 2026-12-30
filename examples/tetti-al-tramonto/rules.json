@@ -1,0 +1,52 @@
+{
+  "name": "Tetti al tramonto",
+  "rules": [
+    {
+      "id": "tolleranza",
+      "kind": "manopola",
+      "says": "Una versione nuova può perdere fino a 10 punti in un aspetto, se nel complesso migliora",
+      "knob": { "name": "regression_tolerance", "value": 0.1 },
+      "state": "confermata",
+      "because": "gara del 30 dicembre: meglio 6 volte su 7, in media 3,8 punti in più (races.jsonl)",
+      "refuted_if": "una gara nuova, con un progettista vero, la perde"
+    },
+    {
+      "id": "niente-tratti-vuoti",
+      "kind": "guida",
+      "says": "Non far passare più di 8 secondi senza spuntoni o piattaforme mobili",
+      "limit": { "measure": "longest_empty_s", "max": 8 },
+      "for": ["architect", "director"],
+      "state": "confermata",
+      "because": "pilota 001: noia nelle sezioni senza ostacoli. Pilota 002, alla cieca: preferita la versione che le riempie, 5 contro 4",
+      "refuted_if": "altre persone preferiscono un livello con più respiro"
+    },
+    {
+      "id": "primo-spigolo-corto",
+      "kind": "guida",
+      "says": "Il primo salto da spigolo a spigolo è di 3 metri al massimo: insegna, non punisce",
+      "limit": { "measure": "first_corner_gap_m", "max": 3 },
+      "for": ["architect"],
+      "state": "ipotesi",
+      "because": "lezione 003: di spigolo si perdona meno della metà dell'errore di mira",
+      "refuted_if": "dallo stesso dispositivo, il salto lungo riesce al primo tentativo a quasi tutti"
+    },
+    {
+      "id": "combinare",
+      "kind": "guida",
+      "says": "Prima di aggiungere una meccanica, fai incontrare due elementi che ci sono già, come una moneta e gli spuntoni",
+      "for": ["architect", "director"],
+      "state": "ipotesi",
+      "because": "lezione 001: è il motivo dato spontaneamente per la versione preferita",
+      "refuted_if": "altre persone preferiscono lo stesso livello con gli ostacoli lontani dalle monete"
+    },
+    {
+      "id": "sfida-finale",
+      "kind": "guida",
+      "says": "La sfida più dura sta alla fine, chiede il momento giusto più che la distanza, e chi cade riparte dal tetto prima",
+      "for": ["architect", "director", "critic"],
+      "state": "ipotesi",
+      "because": "lezione 004: «molto avvincente», mentre i salti lunghi nello stesso punto innervosivano",
+      "refuted_if": "chi gioca per la prima volta smette lì"
+    }
+  ]
+}

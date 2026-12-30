@@ -7,6 +7,6 @@ Thumbs.db
 /runs/
 *.sqlite
 *.sqlite-*
-studio.lock
+lavoro.lock
 fixed.json
 dist/

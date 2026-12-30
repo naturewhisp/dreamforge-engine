@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Kernel } from '../src/kernel/kernel.ts';
-import { Lease } from '../src/kernel/lease.ts';
+import { Lease } from '../../method/lease.ts';
 import { replay } from '../src/kernel/replay.ts';
 import { mockArchitect } from '../src/roles/mock.ts';
 import { concept, mandate, memoryStore, newRun, options, quickEvaluate } from './kernel_helpers.ts';
@@ -99,7 +99,7 @@ test('una cartella ha un solo padrone, e se il padrone muore si libera da sola',
   const again = Lease.take(place)!;
   assert.ok(again);
   again.release();
-  const holder = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', `const { Lease } = await import(${JSON.stringify(new URL('../src/kernel/lease.ts', import.meta.url).href)}); Lease.take(${JSON.stringify(place)}); console.log('preso'); setInterval(() => {}, 1000);`], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const holder = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', `const { Lease } = await import(${JSON.stringify(new URL('../../method/lease.ts', import.meta.url).href)}); Lease.take(${JSON.stringify(place)}); console.log('preso'); setInterval(() => {}, 1000);`], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((ready) => holder.stdout!.once('data', ready));
   assert.equal(Lease.take(place), null);
   const gone = new Promise((done) => holder.on('exit', done));

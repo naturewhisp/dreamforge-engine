@@ -51,7 +51,7 @@ Per sapere di quali strumenti del metodo ci si può fidare oggi, e per provare u
 
 ```text
 npm run method
-npm run race -- --starts 10 --jobs 4
+npm run race -- examples/tetti-al-tramonto --starts 10 --jobs 4
 ```
 
 Per filmare la partita del giocatore simulato (con `ffmpeg` installato salva anche il video):

@@ -269,7 +269,7 @@ test('alla ripresa il tempo di lavoro riparte da dov’era, e la pausa non conta
 });
 
 test('un compito accettato azzera i fallimenti, e il massimo di un aspetto non scende mai', () => {
-  const evaluation = (variety: number) => ({ ...quickEvaluate({ level: startLevel(), base: startLevel(), concept, max_entities: 200, defect: null }), aspects: { difficulty: 0.5, variety, pacing: 0.5, exploration: 0.5, readability: 0.5 } });
+  const evaluation = (variety: number) => ({ ...quickEvaluate({ level: startLevel(), base: startLevel(), concept, max_entities: 200, defect: null, current: null }), aspects: { difficulty: 0.5, variety, pacing: 0.5, exploration: 0.5, readability: 0.5 } });
   const task = (task_id: string): KernelEvent[] => [{ type: 'task_queued', task: { task_id, goal: 'Prova', focus: 'variety', boldness: 1, defect: null } }, { type: 'task_opened', task_id }];
   const events: KernelEvent[] = [
     { type: 'run_started', mandate: mandate(), concept, settings: { critic: 'binding' }, level_hash: 'sha256:0', evaluation: evaluation(0.6) },

@@ -12,7 +12,7 @@
     "agent-runtime"
   ],
   "scripts": {
-    "test": "node --disable-warning=ExperimentalWarning --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\" \"knowledge/**/*.test.ts\" \"method/**/*.test.ts\"",
+    "test": "node --disable-warning=ExperimentalWarning --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\" \"knowledge/**/*.test.ts\" \"method/**/*.test.ts\" \"adapters/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p engine-core/web/app",
     "dreamforge": "node engine-core/web/src/cli.ts",
     "conformance:generate": "node tools/conformance/generate.ts",

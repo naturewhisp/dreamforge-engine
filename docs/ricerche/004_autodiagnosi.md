@@ -58,4 +58,5 @@ Per questo le asticelle sono due: severa per chi giudica, più bassa per ciò ch
 
 - Le partite finte del collaudo cadono dove dice il loro mondo, e sono indipendenti tra loro. Quelle vere della stessa persona no.
 - Le cadute precedenti alla partita 004 sono annotate a mano dal riepilogo.
+- *Aggiornamento del 30 dicembre, sera:* la scala dei confronti ora si adatta ai dati, così vale per qualunque unità. Costa poco: +1,8 punti invece di +1,9 nella tabella qui sopra (ADR-035).
 - La soglia di 20 è una convenzione: vuol dire credere a torto meno di una volta su venti, per ogni strumento.

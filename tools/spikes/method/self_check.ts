@@ -2,7 +2,7 @@
  * Collaudo dell'autodiagnosi (prove D1-D4): si guasta di proposito uno strumento e si guarda se se ne accorge, e quando.
  * Uso: `node tools/spikes/method/self_check.ts`.
  */
-import { DECISIVE, pairedBet, placesBet, Watch } from '../../../method/evidence.ts';
+import { Comparison, DECISIVE, placesBet, Watch } from '../../../method/evidence.ts';
 
 let seed = 20261230;
 const random = (): number => { seed = (seed + 0x6d2b79f5) >>> 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
@@ -90,14 +90,15 @@ function race(policy: Policy, draw: () => number, starts = 300) {
   let [current, wrong, changes, sum] = [0, 0, 0, 0];
   let challenger = draw();
   let differences: number[] = [];
-  let watch = new Watch();
-  const next = () => { challenger = draw(); differences = []; watch = new Watch(); };
+  let [watch, comparison] = [new Watch(), new Comparison()];
+  const next = () => { challenger = draw(); differences = []; [watch, comparison] = [new Watch(), new Comparison()]; };
   for (let start = 0; start < starts; start++) {
     // Chi consegna usa sempre la regola attuale: la sfidante corre accanto.
     sum += current;
     const difference = challenger - current + normal(NOISE);
     differences.push(difference);
-    watch.add(pairedBet(difference), pairedBet(-difference));
+    const { bet, against } = comparison.add(difference);
+    watch.add(bet, against);
     const { after, stake = DECISIVE } = policy;
     const enough = after ? differences.length >= after : watch.capital >= stake || watch.rival >= stake;
     const better = after ? mean(differences) > 0 : watch.capital >= stake;
@@ -118,7 +119,7 @@ for (const [name, average, spread] of [['sfidanti quasi sempre peggiori', -0.03,
 {
   // La gara vera, con la differenza misurata in E1.
   for (const truth of [0.024, 0.01, 0, -0.05]) {
-    const runs = Array.from({ length: 3000 }, () => { const watch = new Watch(); let at = 0; while (watch.state === 'in prova' && at < 60) { const d = truth + normal(NOISE); watch.add(pairedBet(d), pairedBet(-d)); at++; } return { state: watch.state, at }; });
+    const runs = Array.from({ length: 3000 }, () => { const [watch, comparison] = [new Watch(), new Comparison()]; let at = 0; while (watch.state === 'in prova' && at < 60) { const { bet, against } = comparison.add(truth + normal(NOISE)); watch.add(bet, against); at++; } return { state: watch.state, at }; });
     const yes = runs.filter(({ state }) => state === 'convalidato');
     const no = runs.filter(({ state }) => state === 'smentito');
     console.log(`  una sfidante che vale ${truth >= 0 ? '+' : ''}${truth}: promossa ${percent(yes.length / 3000)}${yes.length > 30 ? ` (dopo ${median(yes.map(({ at }) => at))} partenze)` : ''}, scartata ${percent(no.length / 3000)}${no.length > 30 ? ` (dopo ${median(no.map(({ at }) => at))})` : ''}, indecisa dopo 60 ${percent(1 - (yes.length + no.length) / 3000)}`);

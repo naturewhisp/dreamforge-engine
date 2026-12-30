@@ -5,7 +5,9 @@
  * dall'ultimo gruppo: ciò che un ruolo aveva già risposto non va perso né richiesto di nuovo.
  */
 import { applyLevelOperations, levelHash, validateContract, type GameConcept, type Level, type Mandate, type SchemaName } from '@dreamforge/engine-web';
+import { NO_RULES, type Rules } from '../../../method/rules.ts';
 import type { Photographer } from '../photographer.ts';
+import { REGRESSION_TOLERANCE } from '../ratchet.ts';
 import { callRole, DEFAULT_LIMITS, Interrupted, type Answer, type CallLimits } from '../roles/call.ts';
 import type { DirectorView, Roles } from '../roles/types.ts';
 import { engineEvaluate, type Evaluate } from './evaluate.ts';
@@ -28,6 +30,8 @@ export interface KernelOptions {
   stopRequested?: () => boolean;
   /** Quando scatta ci si ferma subito, anche mentre un modello scrive. Si riprende con `Kernel.resume`. */
   pause?: AbortSignal;
+  /** Le regole proprie del progetto: i ruoli leggono le guide, il kernel usa le manopole. */
+  rules?: Rules;
   /** Con che cosa si misura. Chi riprende con misure diverse deve dirlo. */
   setup?: Setup;
   onEvents?: (events: KernelEvent[], state: RunState) => void;
@@ -50,7 +54,7 @@ export class Kernel {
 
   private constructor(options: KernelOptions, runId: string, level: Level) {
     this.options = {
-      evaluate: engineEvaluate(), limits: DEFAULT_LIMITS, clock: Date.now, memoryGrowing: () => false, stopRequested: () => false, onEvents: () => {}, ...options,
+      evaluate: engineEvaluate(), limits: DEFAULT_LIMITS, clock: Date.now, memoryGrowing: () => false, stopRequested: () => false, onEvents: () => {}, rules: NO_RULES, ...options,
     };
     this.runId = runId;
     this.level = level;
@@ -61,14 +65,15 @@ export class Kernel {
     return this.current!;
   }
 
-  static start(options: KernelOptions, { run_id, mandate, concept, level, settings = { critic: 'binding' } }: NewRun): Kernel {
+  static start(options: KernelOptions, { run_id, mandate, concept, level, settings: given = { critic: 'binding' } }: NewRun): Kernel {
     for (const [name, value] of [['mandate', mandate], ['game_concept', concept], ['level', level]] as [SchemaName, unknown][]) {
       const errors = validateContract(name, value);
       if (errors.length > 0) throw new Error(`${name} non valido: ${errors.map(({ path, message }) => `${path} ${message}`).join('; ')}`);
     }
     const kernel = new Kernel(options, run_id, level);
+    const settings: Settings = { tolerance: kernel.tolerance, ...given };
     // La base di confronto è il livello stesso: i suoi difetti sono ereditati, non bloccanti.
-    const evaluation = kernel.options.evaluate({ level, base: level, concept, max_entities: mandate.limits.max_entities_per_scene, defect: null });
+    const evaluation = kernel.options.evaluate({ level, base: level, concept, max_entities: mandate.limits.max_entities_per_scene, defect: null, current: null });
     if (evaluation.blocked_by.length > 0) throw new Error(`il livello di partenza non è giocabile: ${evaluation.blocked_by.join('; ')}`);
     const hash = levelHash(level);
     const first: KernelEvent = { type: 'run_started', mandate, concept, settings, level_hash: hash, evaluation, ...(options.setup ? { setup: options.setup } : {}) };
@@ -96,12 +101,16 @@ export class Kernel {
       subject: runId, outcome: 'resumed', rule_id: 'K8_resume', rationale: `Ripresa dopo l'evento ${stored.at(-1)!.seq}${changes.length > 0 ? `. Misure cambiate, si rimisura: ${changes.join('; ')}` : ''}`, task_id: null,
     });
     if (changes.length > 0) {
-      const evaluation = kernel.options.evaluate({ level: kernel.level, base: kernel.level, concept: state.concept, max_entities: state.mandate.limits.max_entities_per_scene, defect: null });
+      const evaluation = kernel.options.evaluate({ level: kernel.level, base: kernel.level, concept: state.concept, max_entities: state.mandate.limits.max_entities_per_scene, defect: null, current: null });
       if (state.task) batch.add({ type: 'task_closed', task_id: state.task.task_id, status: 'aborted', attempt_id: null });
-      batch.add({ type: 'run_resumed', setup: setup!, evaluation });
+      batch.add({ type: 'run_resumed', setup: setup!, evaluation, settings: { ...state.settings, tolerance: kernel.tolerance } });
     } else batch.add({ type: 'run_resumed', ...(setup ? { setup } : {}) });
     kernel.record(batch.events);
     return kernel;
+  }
+
+  private get tolerance(): number {
+    return this.options.rules.knob('regression_tolerance', REGRESSION_TOLERANCE);
   }
 
   /** Lavora fino alla fine o alla pausa: in pausa `ended` resta `null`. */
@@ -168,7 +177,7 @@ export class Kernel {
 
   private view(): DirectorView {
     const { concept, evaluation, strategy, counts, parked_in_row } = this.state;
-    return { concept, current: evaluation, strategy, tasks_opened: counts.tasks, parked_in_row };
+    return { concept, current: evaluation, strategy, tasks_opened: counts.tasks, parked_in_row, rules: this.options.rules.guides('director') };
   }
 
   private async askTask(): Promise<void> {
@@ -192,7 +201,7 @@ export class Kernel {
     const serial = state.counts.attempts + 1;
     const answer = await callRole((signal) => roles.architect({
       level: structuredClone(this.level), concept: state.concept, focus: task.focus, defect: task.defect, boldness: task.boldness, playtest: state.evaluation.playtest,
-      findings: [...task.findings], seed: state.mandate.seed, serial,
+      findings: [...task.findings], seed: state.mandate.seed, serial, rules: this.options.rules.guides('architect'),
     }, signal), contractProblem('level_delta'), limits, this.options.pause);
     this.record([{ type: 'attempt_proposed', attempt_id: attemptId(state), task_id: task.task_id, delta: answer.ok ? answer.value : null, problem: errorOf(answer) }]);
   }
@@ -218,7 +227,7 @@ export class Kernel {
     if (photographer && snapshot === undefined) return this.takePictures(photographer, attempt_id);
     const directory = snapshot && photographer ? photographer.folder(this.runId, attempt_id) : null;
     const answer = await callRole(
-      (signal) => roles.critic({ attempt_id, concept: state.concept, goal: state.task!.goal, snapshot: snapshot ?? null, directory }, signal),
+      (signal) => roles.critic({ attempt_id, concept: state.concept, goal: state.task!.goal, snapshot: snapshot ?? null, directory, rules: this.options.rules.guides('critic') }, signal),
       (critique) => contractProblem('critique_report')(critique) ?? (snapshot && critique.snapshot_id !== snapshot.snapshot_id ? `riguarda ${critique.snapshot_id}, non ${snapshot.snapshot_id}` : null), limits, this.options.pause,
     );
     this.record([{ type: 'attempt_reviewed', attempt_id, critique: answer.ok ? answer.value : null }]);

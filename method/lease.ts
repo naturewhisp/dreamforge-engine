@@ -17,7 +17,7 @@ export class Lease {
 
   /** `null` se la cartella è già occupata. */
   static take(directory: string): Lease | null {
-    const db = new DatabaseSync(join(directory, 'studio.lock'), { timeout: 0 });
+    const db = new DatabaseSync(join(directory, 'lavoro.lock'), { timeout: 0 });
     try {
       db.exec('BEGIN EXCLUSIVE');
       return new Lease(db);

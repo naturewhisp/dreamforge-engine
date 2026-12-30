@@ -1,7 +1,8 @@
 /**
  * Avvia lo studio su un mandato, o riprende un'esecuzione interrotta. I ruoli sono ancora simulati.
  *
- * Uso: `npm run studio -- --concept <file> --mandate <file> --out <cartella> [--starts 1] [--trials 16] [--no-images]`
+ * Uso: `npm run studio -- --concept <file> --mandate <file> --out <cartella> [--starts 1] [--trials 16] [--no-images]
+ *      [--rules <file>]`: le regole del progetto; se non si indicano si usa `rules.json` accanto al concept, se c'è
  *      `npm run studio -- ... --finish` chiude per sempre un lavoro in pausa e ne scrive il resoconto
  *      `npm run studio -- ... --accept-changes` riprende anche se regole o misure sono cambiate, rimisurando
  *      `npm run studio -- --replay --out <cartella> [--measure]`
@@ -11,8 +12,8 @@
  * (ADR-034). In pausa tutto il lavoro sta in `studio.sqlite`: si può copiare su un altro computer e riprendere lì.
  * Uscite: 0 finito, 2 errore d'uso, 3 in pausa.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { isDeepStrictEqual } from 'node:util';
 import { RULES_VERSION, VERIFIER_VERSION, type GameConcept, type Mandate } from '@dreamforge/engine-web';
@@ -20,11 +21,13 @@ import { SnapshotRenderer } from '@dreamforge/engine-web/render';
 import { compile, LEVEL_AREA } from './blueprint.ts';
 import { engineEvaluate } from './kernel/evaluate.ts';
 import { Kernel, SetupChanged, type KernelOptions } from './kernel/kernel.ts';
-import { Lease } from './kernel/lease.ts';
+import { Lease } from '../../method/lease.ts';
+import { NO_RULES, type Rules } from '../../method/rules.ts';
 import { replay } from './kernel/replay.ts';
 import { Store } from './kernel/store.ts';
 import { MockDesigner } from './mock_designer.ts';
 import { photographer } from './photographer.ts';
+import { loadProjectRules } from './project_rules.ts';
 import { remeasure, report } from './report.ts';
 import { seedProblem } from './reserved.ts';
 import { mockArchitect, mockCritic, mockDirector, openedImages } from './roles/mock.ts';
@@ -33,7 +36,7 @@ const { values } = parseArgs({
   options: {
     concept: { type: 'string' }, mandate: { type: 'string' }, out: { type: 'string' }, starts: { type: 'string', default: '1' }, trials: { type: 'string', default: '16' },
     'no-images': { type: 'boolean', default: false }, replay: { type: 'boolean', default: false }, measure: { type: 'boolean', default: false },
-    finish: { type: 'boolean', default: false }, 'accept-changes': { type: 'boolean', default: false },
+    rules: { type: 'string' }, finish: { type: 'boolean', default: false }, 'accept-changes': { type: 'boolean', default: false },
   },
 });
 const fail = (message: string): never => {
@@ -45,7 +48,15 @@ mkdirSync(out, { recursive: true });
 // Rileggere un registro mentre qualcuno ci lavora non fa danni: il padrone serve solo a chi scrive.
 const lease = values.replay ? null : Lease.take(out) ?? fail(`uno studio è già al lavoro in ${out}: aspetta che finisca, o indica un'altra cartella`);
 const store = new Store(join(out, 'studio.sqlite'));
-const evaluate = engineEvaluate({ trials: Number(values.trials) });
+const beside = values.concept ? join(dirname(values.concept), 'rules.json') : null;
+const rulesFile = values.rules ?? (beside && existsSync(beside) ? beside : null);
+let rules: Rules = NO_RULES;
+try {
+  if (rulesFile) rules = loadProjectRules(rulesFile);
+} catch (error) {
+  fail((error as Error).message);
+}
+const evaluate = engineEvaluate({ trials: Number(values.trials), rules });
 
 if (values.replay) {
   let wrong = 0;
@@ -73,6 +84,7 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) proce
   pause.abort();
 });
 
+if (rulesFile) console.log(`Regole del progetto: ${rules.list.length}, da ${rulesFile}`);
 const renderer = new SnapshotRenderer();
 if (!values['no-images']) await renderer.open().catch((error: Error) => fail(`${error.message}\nPer lavorare senza immagini aggiungi --no-images.`));
 
@@ -81,7 +93,7 @@ const options: KernelOptions = {
   // Il Critic simulato non sa giudicare, ma apre le immagini: se mancano o sono vuote se ne accorge.
   roles: { architect: mockArchitect, critic: async (request, signal) => { openedImages(request); return mockCritic()(request, signal); }, director: mockDirector },
   stopRequested: () => values.finish, pause: pause.signal,
-  setup: { rules: RULES_VERSION, verifier: VERIFIER_VERSION, trials: Number(values.trials) },
+  setup: { rules: RULES_VERSION, verifier: VERIFIER_VERSION, trials: Number(values.trials), project_rules: rules.fingerprint }, rules,
   onEvents: (events, state) => {
     for (const event of events) {
       if (event.type === 'snapshot_taken' && event.problem) console.log(`${event.attempt_id}  immagini non riuscite: ${event.problem}`);
@@ -127,7 +139,7 @@ if (pause.signal.aborted) {
 const best = finished.reduce((champion, candidate) => (candidate.final.total > champion.final.total ? candidate : champion));
 writeFileSync(join(out, 'level.json'), `${JSON.stringify(best.level, null, 1)}\n`);
 writeFileSync(join(out, 'tape.json'), `${JSON.stringify(best.final.playtest?.tape ?? [])}\n`);
-writeFileSync(join(out, 'report.md'), report(store, best.run_id, best.state, best.final));
+writeFileSync(join(out, 'report.md'), report(store, best.run_id, best.state, best.final, rules));
 console.log(`Resoconto: ${join(out, 'report.md')}`);
 store.close();
 lease!.release();

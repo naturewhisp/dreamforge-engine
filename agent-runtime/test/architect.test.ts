@@ -41,9 +41,9 @@ test('la differenza tra due livelli, applicata al primo, dà esattamente il seco
 test('il progettista simulato consegna un delta valido, e a parità di richiesta sempre lo stesso', () => {
   const level = build(MockDesigner.naive(1));
   const request = { level, concept, focus: 'pacing', defect: null, boldness: 1, seed: 3, serial: 5, playtest: null, findings: [] } as const;
-  const delta = mockArchitect({ ...request, findings: [] });
+  const delta = mockArchitect({ ...request, findings: [], rules: [] });
   assert.deepEqual(validateContract('level_delta', delta), []);
-  assert.deepEqual(delta, mockArchitect({ ...request, findings: [] }));
+  assert.deepEqual(delta, mockArchitect({ ...request, findings: [], rules: [] }));
   assert.ok(applyLevelDelta(level, delta).ok);
-  assert.notDeepEqual(delta, mockArchitect({ ...request, findings: [], serial: 6 }));
+  assert.notDeepEqual(delta, mockArchitect({ ...request, findings: [], rules: [], serial: 6 }));
 });

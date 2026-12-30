@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { orderBet, pairedBet, placesBet, rateBet, state, Watch } from '../evidence.ts';
+import { Comparison, orderBet, placesBet, probabilityBet, rateBet, state, Watch } from '../evidence.ts';
 
 /** Media di una scommessa su tutti gli esiti, quando ha ragione la risposta banale: non deve mai superare 1. */
 const permutations = <T>(items: T[]): T[][] => (items.length <= 1 ? [items] : items.flatMap((item, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest])));
@@ -32,9 +32,19 @@ test('una quota di successi: contro la soglia, nei due versi', () => {
   assert.ok(rateBet(false, 0.75, 'sotto') > 1 && rateBet(true, 0.75, 'sopra') > 1);
 });
 
-test('confronto abbinato: se vantaggi e svantaggi sono simmetrici non si guadagna', () => {
-  assert.ok(Math.abs((pairedBet(0.03) + pairedBet(-0.03)) / 2 - 1) < 1e-9);
-  assert.ok(pairedBet(0.05) > 1.5 && pairedBet(-0.05) < 0.5 && pairedBet(0) === 1);
+test('confronto: se vantaggi e svantaggi sono simmetrici non si guadagna, qualunque sia l’unità', () => {
+  // Tutte le sequenze di segni sulle stesse grandezze: è ciò che succede se nessuno dei due è migliore.
+  const sizes = [3, 1, 4, 1.5, 9];
+  const run = (signs: number[], unit: number) => { const comparison = new Comparison(); return sizes.reduce((capital, size, i) => capital * comparison.add(size * signs[i]! * unit).bet, 1); };
+  const signs = Array.from({ length: 32 }, (_, bits) => sizes.map((__, i) => ((bits >> i) & 1 ? 1 : -1)));
+  for (const unit of [1, 1e-6, 1e6]) assert.ok(Math.abs(mean(signs.map((each) => run(each, unit))) - 1) < 1e-9);
+  assert.ok(run([1, 1, 1, 1, 1], 1) > 5);
+  assert.equal(new Comparison().add(0).bet, 1);
+});
+
+test('una probabilità detta prima: se vale quella solita non si guadagna', () => {
+  assert.ok(Math.abs(0.3 * probabilityBet(0.9, 0.3, true) + 0.7 * probabilityBet(0.9, 0.3, false) - 1) < 1e-9);
+  assert.ok(probabilityBet(1, 0.5, false) > 0, 'chi è sicurissimo e sbaglia non perde tutto');
 });
 
 test('gli stati: in prova, convalidato, smentito; e chi peggiora si vede anche dopo una lunga storia buona', () => {
