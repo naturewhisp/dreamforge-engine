@@ -976,9 +976,9 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 | G4 | perdonare 0,20 o 0,10 è troppo simile | **sbagliata**: vince 0,20 dopo 12 partenze, 6,3 a 1 |
 | G5 | nessuna partenza persa | nessuna su 22 |
 
-Ventidue partenze sono circa due ore di macchina. Quelle della gara nuova, quindici, sono tornate in 14 minuti.
+Ventidue partenze sono circa due ore di macchina. Quelle della gara nuova, quindici, sono tornate in 14 minuti. Poi la gara nuova è stata rifatta da capo su altre macchine: 15 partenze su 15 identiche, nessuna persa.
 
-**Che cosa dice la gara.** Dieci partenze su quindici sono pari esatti: lì la tolleranza in più non ha cambiato il livello finale. Delle altre cinque la sfidante ne vince quattro. Le tre vittorie grandi vengono dal ritmo, che passa da 37-61 a 96-98 punti: sono i tratti vuoti di cui si era lamentato chi ha giocato. La regola «tolleranza» di «Tetti al tramonto» passa a 0,20, e solo quella.
+**Che cosa dice la gara.** Dieci partenze su quindici sono pari esatti: lì la tolleranza in più non ha cambiato il livello finale. Delle altre cinque la sfidante ne vince quattro. Le tre vittorie grandi vengono dal ritmo, che passa da 37-61 a 96-98 punti: sono i tratti vuoti di cui si era lamentato chi ha giocato. Anche l'unica sconfitta, di 0,6 punti, viene dal ritmo. Negli altri aspetti il calo più grande è di 2 punti, in una partenza sola. La regola «tolleranza» di «Tetti al tramonto» passa a 0,20, e solo quella.
 
 **Limiti.**
 
