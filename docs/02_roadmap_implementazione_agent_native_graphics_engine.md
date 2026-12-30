@@ -129,6 +129,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 8. Far prevedere all'agente l'esito di ogni prova prima di simularla, e registrare l'errore (ADR-023). Costa un campo in più e raccoglie il materiale per M4 fin dalla prima notte.
 9. Far prevedere al Critic, prima della prova con persone, che cosa risponderanno e in quale punto si annoieranno (ADR-024).
 10. Tenere il documento di design di una pagina e confrontare i risultati con e senza una ricerca scritta prima (ADR-026).
+11. Ritarare il giocatore simulato sulle cadute vere e controllare ogni svolta su schermo verticale; poi far giocare l'agente a passi, con il gioco fermo mentre pensa (ADR-029, proposta).
 
 **Criteri di uscita**
 
@@ -187,6 +188,7 @@ Se la squadra non batte il singolo agente, si tiene la configurazione più sempl
 5. Challenger contro il verificatore.
 6. Evoluzione dei prompt, in gara con gli altri metodi adatti a ciò che si impara (ADR-027).
 7. Promozione, scarto e ritorno indietro automatici.
+8. Un secondo gioco, progettato due volte: con e senza le lezioni del primo (ADR-028, proposta).
 
 **Criteri di uscita**
 

@@ -1,0 +1,28 @@
+{
+  "pilot_id": "taste_pilot_002",
+  "answered_at": "2026-12-30",
+  "player": "responsabile del progetto, dal telefono, senza vedere voti né previsioni",
+  "sealed_prediction": { "file": "benchmarks/taste/pilot_002.json", "commit": "cb231e4" },
+  "order": { "A": "shorter", "B": "original", "C": "obstacles" },
+  "answers": {
+    "fun_1_5": { "A": 4, "B": 4, "C": 5 },
+    "best": "C",
+    "why": "la meccanica delle monete abbinata alla piattaforma con ostacolo, che costringe a un percorso di andata e ritorno differente; interessante anche la sfida finale della piattaforma",
+    "bored_or_annoyed": "nessun punto in particolare: la frustrazione per le cadute fa parte del gioco"
+  },
+  "plays": {
+    "A": { "seconds": 51.4, "coins": 3, "falls": { "platform_03": 1, "platform_05": 1, "platform_11": 1 } },
+    "B": { "seconds": 49.8, "coins": 3, "falls": { "platform_03": 5 } },
+    "C": { "seconds": 57.0, "coins": 3, "falls": { "platform_03": 1, "platform_05": 1 } }
+  },
+  "scored": {
+    "fun_mean_absolute_error": 0.4,
+    "always_answering_4": 0.33,
+    "best_guessed": true,
+    "ranking_pairs_right": "2 su 3: A e B sono pari",
+    "falls_guessed": "nessuna delle superfici previste è tra quelle più frequenti",
+    "why": "non previsto: ha contato la combinazione di moneta e ostacolo, non solo il riempire i vuoti",
+    "possible_surprise": "smentita: la piattaforma mobile finale è piaciuta"
+  },
+  "scope": "Una sola persona. Prova del metodo, non una misura."
+}

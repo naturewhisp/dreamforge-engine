@@ -37,6 +37,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 025 | Il sogno propone, il risveglio verifica | Accettata |
 | 026 | Uno studio completo: ricerca, design vivo, valutatori | Accettata |
 | 027 | Il metodo di apprendimento si sceglie con una gara | Accettata |
+| 028 | La documentazione è la memoria, e passa da un gioco al successivo | Proposta |
+| 029 | Gli agenti giocano: tre giocatori e una persona | Proposta |
 
 ---
 
@@ -499,6 +501,21 @@ Da qui due varianti, una modifica alla volta (`tools/spikes/taste_variants.ts`).
 
 Le ultime due hanno la stessa difficoltà e cambiano solo per gli ostacoli: giocandole senza sapere quale è quale si capisce se la noia dipendeva davvero da quello. Il voto automatico preferisce la seconda. Finché non rispondono altre persone il voto non si tocca: una sola risposta indica dove guardare, non quanto pesa.
 
+**Secondo pilota, alla cieca, 2026-12-30.** Stessa persona, tre livelli in ordine nascosto e senza voti.
+
+| | Salti più corti | Ultima, com'è | Più ostacoli |
+|---|---:|---:|---:|
+| Voto previsto | 3,8 | 3,5 | 4,5 |
+| Voto dato | 4 | 4 | **5** |
+| Voto automatico | 91 | 89 | 89 |
+| Cadute previste dal simulatore | 4,6 | 6,7 | 4,5 |
+| Cadute vere | 3 | 5 | 2 |
+
+- **Il preferito era previsto**, ma l'errore medio sui voti è 0,4 punti, contro 0,33 di chi risponde sempre 4. Su questa misura la previsione **non batte la risposta banale** e resta consultiva.
+- **Il motivo non era previsto:** è piaciuta la combinazione di moneta e ostacolo, nata per caso ([lezione 001](lezioni/001_combinare_non_aggiungere.md)).
+- **Il voto automatico preferiva quello sbagliato.**
+- **Le cadute sono nel posto sbagliato:** sette su dieci dal tetto 3, quasi nessuna sui salti che il simulatore riteneva più duri ([lezione 002](lezioni/002_giocatore_simulato_senza_occhi.md)).
+
 ---
 
 ## ADR-025: il sogno propone, il risveglio verifica
@@ -623,3 +640,92 @@ Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si �
 **Da tenere d'occhio.** Una rete che legge un documento e produce subito l'adattatore, senza addestramento ogni volta [F44]: somiglia molto all'idea di "imparare durante la notte". Va però preparata per ogni modello di base, e non è per 12 GB.
 
 **Limiti.** Due modelli non stanno insieme in memoria: un modello piccolo specializzato lavora a blocchi, quando l'altro è scarico. La riga sulle idee nuove è un'ipotesi nostra, nata dai blocchi su massimi locali già osservati (specifica, §4.8). E cinquanta giudizi di persone, per il gusto, sono tanti: oggi ne abbiamo tre.
+
+---
+
+## ADR-028: la documentazione è la memoria, e passa da un gioco al successivo
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Due idee del responsabile del progetto. La prima: la memoria degli agenti può appoggiarsi alla documentazione, purché si consulti in modo intelligente, per esempio con un server MCP che la indicizza per tag e concetti. La seconda: finito un gioco si passa al successivo **usando ciò che si è imparato**, restando nei videogiochi per semplicità e riusando parti di Cymatica e Aura.
+
+Il problema è concreto: i tre progetti hanno insieme 4.319 sezioni e 761.000 parole. Il contesto del modello locale ne contiene circa un settantesimo (stima).
+
+**Che cosa dicono le prove.**
+
+- Su un documento di 780 pagine, cercare per parole ha risposto bene al 51% delle domande; la ricerca per somiglianza al 16%. Un agente che cerca, guarda l'indice e legge, attraverso un server MCP di sola lettura, è arrivato al 59%: differenza dal 51% non significativa [F45].
+- Nel passare da un tipo di progetto a un altro aiuta di più ciò che è scritto in astratto. Da un 52,3% di partenza, le azioni grezze portano al 53,4%, le lezioni al 56,0% [F46]. Un secondo studio trova lo stesso: le azioni grezze peggiorano, le lezioni astratte aiutano [F47].
+- **La memoria di un altro progetto può fare danni:** esempi simili solo in apparenza, controlli deboli presi per buoni, buone pratiche fuori posto [F46]. I danni si concentrano sui compiti difficili [F47].
+
+**La prova.** `knowledge/` divide i documenti dei tre progetti in sezioni e le cerca per parole e per 28 concetti. I concetti fanno incontrare chi scrive «vicolo cieco» e chi scrive «vie d'uscita». Ventiquattro domande scritte prima del motore; metà per metterlo a punto, metà guardate una volta sola:
+
+| Risposta giusta tra le prime sei | Solo parole | Con i concetti |
+|---|---:|---:|
+| Domande usate per la messa a punto | 7 su 12 | 9 su 12 |
+| Domande riservate | 5 su 12 | **8 su 12** |
+
+Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
+
+**Decisione proposta.**
+
+1. **I documenti sono la memoria.** Non se ne tiene una seconda copia: l'indice si può buttare e rifare.
+2. **Una biblioteca, due porte.** Chi sviluppa la usa via MCP (`search_docs`, `read_section`, `outline_docs`, `list_concepts`), da subito. Gli agenti interni chiamano la stessa libreria attraverso il kernel, senza MCP (ADR-004).
+3. **Conta che cosa si sta leggendo.** Una decisione accettata viene prima di un appunto, ciò che è sostituito va in fondo, e lo stato è sempre visibile.
+4. **Tre scaffali: gioco, studio, generale.** Una lezione nasce nel suo gioco. A fine progetto un'ultima notte rilegge tutto e propone quali far salire. Sale allo studio solo se è scritta in astratto e dice **per che cosa vale, con quale prova e che cosa la smentirebbe**. Diventa generale solo dopo aver aiutato un secondo gioco.
+5. **Le lezioni hanno un formato breve**, in `docs/lezioni/`. Le prime due vengono dal pilota.
+6. **Si riusano programmi e metodi interi** degli altri progetti, non pezzi copiati ([ricerca 002](ricerche/002_che_cosa_riusare.md)).
+
+**Come si sa se funziona.** Il secondo gioco si progetta due volte, con e senza lo scaffale dello studio, a parità di tempo. Se la memoria non aiuta, o fa danni, si vede lì.
+
+**Limiti.**
+
+- Domande, risposte attese, concetti e motore hanno lo stesso autore, che conosceva anche le domande riservate mentre scriveva i concetti. Il vantaggio vero è probabilmente più piccolo.
+- Una domanda su tre non trova la risposta al primo colpo. Un agente può riprovare con altre parole; quanto ci riesca un modello da 12B è da misurare.
+- La ricerca per somiglianza non è stata provata sui nostri testi: è un concorrente da far gareggiare (ADR-027).
+
+**Alternative.** Un archivio separato di ricordi: due verità che si allontanano. Tutto nel prompt: non ci sta. Un servizio esterno: contro il lavoro in locale.
+
+---
+
+## ADR-029: gli agenti giocano, con tre giocatori e una persona
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Il responsabile del progetto vuole che gli agenti imparino a fare da soli le valutazioni che oggi fa lui, **giocando**: con il computer use, o con uno strumento come Cua Driver. Il secondo pilota ha mostrato perché serve: il giocatore simulato conosce ogni misura ma non vede lo schermo, e ha sbagliato il punto in cui si cade.
+
+**Che cosa dicono le prove.**
+
+- Tre agenti che giocano guardando lo schermo superano tra il 55% e il 66% dei livelli nei giochi di piattaforme, contro l'87% delle persone. La causa indicata è il tempo: sbagliano il momento, anche perché impiegano troppo a decidere [F48].
+- Un agente può impiegare più di dieci secondi per una singola azione [F49]. Un nostro salto dura 0,75 secondi.
+- Cua Driver comanda programmi su Windows, macOS e Linux in secondo piano e parla MCP [F50]. Risolve il **come premere**, non il tempo.
+
+**Decisione proposta.** Non un giocatore, ma tre, ognuno per ciò che sa fare:
+
+| Giocatore | Che cosa vede | Quanto gioca | A che cosa risponde |
+|---|---|---|---|
+| **Mano veloce**: quello simulato | le misure del motore | migliaia di partite | si può finire? dove si cade? |
+| **Occhi lenti**: un agente che guarda | solo l'immagine, nel formato di chi gioca | poche partite, **con il gioco fermo mentre pensa** | si capisce dove andare? che cosa mi aspettavo? dove mi annoierei? |
+| **Estraneo**: computer use o Cua | il gioco finito, dall'icona in poi | una partita per versione | si installa, parte, si sente, si capisce il menu? |
+
+- **Gli occhi lenti non usano Cua per il nostro gioco.** Il motore è nostro: può avanzare di mezzo secondo e aspettare. Bastano tre comandi, *guarda, muovi, racconta*. Ogni partita resta registrata e ripetibile.
+- **Con limiti umani:** l'immagine arriva in ritardo, da 0,35 a 0,70 secondi come nella ricerca di Cymatica, e una mossa iniziata non si corregge subito. Un giocatore perfetto non insegna niente.
+- **Cua serve al Ricercatore**, per provare giochi di altri che il responsabile possiede, e all'Estraneo. Lavora in un ambiente separato, mai sul desktop con i dati personali.
+
+**Come imparano a valutare da soli.** Prima di ogni prova gli agenti scrivono voti, motivi e cadute previste. Le persone rispondono. Ogni differenza diventa un esempio o una lezione. In ogni dimensione un giudizio passa da consultivo a decisivo quando, su persone e livelli mai visti, batte la risposta banale; da lì le persone servono solo a campione. A oggi:
+
+| Giudizio | Pilota 1 | Pilota 2 | Voce |
+|---|---|---|---|
+| Quale versione piace di più | giusto | giusto | consultiva, promettente |
+| Quanto piace | meglio del banale | peggio del banale | consultiva |
+| Perché | sbagliato | sbagliato | consultiva |
+| Dove si cade | non chiesto | sbagliato | da ritarare |
+
+**Prima cosa da fare.** Ritarare la mano veloce sulle cadute vere e guardare ogni svolta su schermo verticale. Costa poco e corregge l'errore più grosso.
+
+**Limiti.**
+
+- Giocare non è provare gusto. Un agente può dire che cosa si vede e che cosa si aspettava; se diverta resta una previsione.
+- Un modello locale da 12B vede peggio di quelli degli studi citati. Se non regge, gli occhi lenti saranno un agente esterno (ADR-005).
+- Con il gioco fermo, l'agente non può dire se un passaggio è troppo veloce: quello lo misura la mano.
+
+**Alternative.** Un solo giocatore con il computer use: troppo lento per i salti. Addestrare una rete a giocare: possibile, ma impara a vincere, non a dire che cosa non si capisce.

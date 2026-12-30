@@ -20,6 +20,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 
 - `npm test`: tutti i test. `npm run typecheck`: controllo dei tipi.
 - `npm run dreamforge -- verify <scena>`: esamina una scena.
+- `npm run knowledge -- "domanda"`: cerca nelle decisioni, ricerche e lezioni di tutti i progetti. **Da fare prima di proporre una scelta nuova.**
 - `npm run dreamforge -- snapshot <scena o livello> --out <cartella>`: disegna le viste. Serve Chrome o Edge, o un eseguibile in `DREAMFORGE_BROWSER`.
 - `npm run snapshot:endurance -- <quanti>`: disegna molti snapshot di fila, per misurare tempi e memoria.
 - `npm run conformance:random -- <seme> <stanze>`: prova il verificatore su stanze casuali.
@@ -62,7 +63,8 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - `examples/`: scene minime riproducibili.
 - `benchmarks/`: suite `train` e `validation`, misure. La suite `holdout` sta fuori dal repository.
 - `tools/`: misura VRAM, validatore, report.
-- `docs/`: specifica, roadmap, ADR, contratti, fonti.
+- `docs/`: specifica, roadmap, ADR, contratti, fonti, ricerche, lezioni.
+- `knowledge/`: ricerca nei documenti di DreamForge, Cymatica e Aura, con porta MCP.
 
 ## Regole per engine-core
 

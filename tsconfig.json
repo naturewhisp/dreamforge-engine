@@ -23,7 +23,8 @@
     "engine-core/**/*.ts",
     "agent-runtime/**/*.ts",
     "tools/**/*.ts",
-    "benchmarks/**/*.ts"
+    "benchmarks/**/*.ts",
+    "knowledge/**/*.ts"
   ],
   "exclude": [
     "engine-core/web/app",
