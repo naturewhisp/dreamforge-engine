@@ -3,6 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { concept, mandate } from './kernel_helpers.ts';
@@ -19,19 +20,22 @@ test('ucciso a metà e rilanciato, lo studio consegna lo stesso livello', async 
   const whole = spawnSync(process.execPath, command('whole'), { encoding: 'utf8' });
   assert.equal(whole.status, 0, whole.stderr);
 
-  const child = spawn(process.execPath, command('killed'), { stdio: 'ignore' });
+  const child = spawn(process.execPath, command('killed'), { stdio: ['ignore', 'ignore', 'pipe'] });
+  let complaint = '';
+  child.stderr.on('data', (text) => { complaint += text; });
   const closed = new Promise((resolve) => child.on('exit', (_, signal) => resolve(signal)));
   // Si uccide appena il registro contiene qualche tentativo misurato, quindi nel pieno del lavoro.
-  const { Store } = await import('../src/kernel/store.ts');
+  // Si guarda in sola lettura: aprire il registro per scrivere può bloccare il processo che si sta osservando.
+  const log = join(folder, 'killed', 'studio.sqlite');
   for (let measured = 0, tries = 0; measured < 3; tries++) {
-    assert.ok(tries < 600, 'nessun tentativo misurato entro un minuto');
+    assert.ok(tries < 600 && child.exitCode === null, `nessun tentativo misurato: ${complaint || 'tempo scaduto'}`);
     await new Promise((resolve) => setTimeout(resolve, 100));
     try {
-      const store = new Store(join(folder, 'killed', 'studio.sqlite'));
+      const db = new DatabaseSync(log, { readOnly: true });
       try {
-        measured = store.events('run_0001').filter(({ event }) => event.type === 'attempt_checked').length;
+        measured = Number(db.prepare("SELECT count(*) AS measured FROM events WHERE type = 'attempt_checked'").get()!.measured);
       } finally {
-        store.close();
+        db.close();
       }
     } catch { /* il file non c'è ancora o è occupato */ }
   }
