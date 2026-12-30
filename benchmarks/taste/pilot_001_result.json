@@ -1,0 +1,20 @@
+{
+  "pilot_id": "taste_pilot_001",
+  "answered_at": "2026-12-30",
+  "player": "responsabile del progetto, dal telefono; vedeva i voti automatici nel menu",
+  "sealed_prediction": { "file": "benchmarks/taste/pilot_001.json", "commit": "b086fc9", "sha256_prefix": "fa76999b156b7fe2" },
+  "answers": {
+    "fun_1_5": { "Prima": 1, "A metà": 2, "Ultima": 4 },
+    "ranking": ["Ultima", "A metà", "Prima"],
+    "bored": "sezioni senza ostacoli",
+    "annoyed": "leggermente ai salti troppo lunghi alla fine dell'ultima"
+  },
+  "scored": {
+    "fun_mean_absolute_error": 0.7,
+    "always_answering_3": 1.33,
+    "ranking_pairs_right": "3 su 3",
+    "where_it_breaks": "giusto il punto, cioè la fine dell'ultima versione; sbagliato il motivo: previsto ripetitivo e senza premi, risposto salti troppo lunghi",
+    "missed": "la noia dove non ci sono ostacoli non era prevista"
+  },
+  "scope": "Una sola persona e tre livelli già noti a chi prevedeva: prova del metodo, non una misura."
+}

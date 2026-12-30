@@ -464,6 +464,33 @@ La lettura è una sola: un modello **non sa** giudicare il divertimento di un gi
 
 **Primo passo.** Un pilota con una persona: previsioni sigillate in `benchmarks/taste/pilot_001.json`, ingredienti misurati con `tools/spikes/experience_curve.ts`. I risultati delle misure stanno nel file sigillato, per non influenzare chi gioca. Nel protocollo `08` entrano la previsione sigillata del Critic, prima dell'apertura, e la dimensione a cui risponde ogni domanda.
 
+**Esito del pilota, 2026-12-30.** Una persona sola, il responsabile: vale come prova del metodo, non come misura.
+
+| | Previsto | Risposto |
+|---|---|---|
+| Voti a Prima, A metà, Ultima | 1,8 - 2,9 - 3,6 | 1 - 2 - 4 |
+| Classifica | Ultima, A metà, Prima | uguale |
+| Dove si rompe | seconda metà dell'ultima, perché ripetitiva e senza premi | fine dell'ultima, perché i salti sono troppo lunghi |
+| Dove annoia | non previsto | dove non ci sono ostacoli |
+
+L'errore medio sui voti è 0,7 punti, contro 1,33 di chi risponde sempre 3. Il punto era giusto, **il motivo no**: correggendo secondo la previsione si sarebbe spostata una moneta, e i salti sarebbero rimasti lunghi. Le previsioni inoltre stavano tutte più vicine al centro delle risposte vere.
+
+Le due risposte hanno mostrato tre difetti del voto automatico:
+
+1. **Non vede i picchi.** Il concept chiede al massimo il 45% di fallimenti alla fine; due salti superano il 55%, ma il voto fa la media e li perdona.
+2. **Non vede i vuoti.** Nell'ultima versione passano 14,1 secondi senza spuntoni né piattaforme mobili, e nessun aspetto lo dice.
+3. **Misura le piattaforme mobili in un solo istante di arrivo**, mentre la difficoltà può andare da 0 a oltre il 70% a seconda del momento.
+
+Da qui due varianti, una modifica alla volta (`tools/spikes/taste_variants.ts`). Fallimenti misurati su otto momenti di arrivo:
+
+| Variante | Voto automatico | Fallimenti: media | massimo | Tratto più lungo senza ostacoli |
+|---|---:|---:|---:|---:|
+| Ultima, com'è | 89 | 25% | 68% | 14,1 s |
+| Salti finali più corti | 91 | 21% | 42% | 14,1 s |
+| Anche più ostacoli | 89 | 21% | 42% | 5,2 s |
+
+Le ultime due hanno la stessa difficoltà e cambiano solo per gli ostacoli: giocandole senza sapere quale è quale si capisce se la noia dipendeva davvero da quello. Il voto automatico preferisce la seconda. Finché non rispondono altre persone il voto non si tocca: una sola risposta indica dove guardare, non quanto pesa.
+
 ---
 
 ## ADR-025: il sogno propone, il risveglio verifica
