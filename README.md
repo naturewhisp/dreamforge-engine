@@ -54,6 +54,13 @@ npm run method
 npm run race -- examples/tetti-al-tramonto --starts 10 --jobs 4
 ```
 
+La stessa gara si può far correre gratis sui computer di GitHub, una partenza per macchina: pagina **Actions**, **Gara**, **Run workflow**. Il verdetto compare sulla pagina dell'esecuzione. Per metterlo nel registro:
+
+```text
+gh run download <numero> -n risultati -D runs/gara
+npm run race -- --race <nome> --collect runs/gara
+```
+
 Per filmare la partita del giocatore simulato (con `ffmpeg` installato salva anche il video):
 
 ```text

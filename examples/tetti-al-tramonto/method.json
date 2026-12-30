@@ -115,7 +115,8 @@
       },
       "challenger": {
         "regression_tolerance": 0.2
-      }
+      },
+      "closed": "Vinta il 30 dicembre 2026 su GitHub, adottata nella regola «tolleranza»"
     }
   ]
 }

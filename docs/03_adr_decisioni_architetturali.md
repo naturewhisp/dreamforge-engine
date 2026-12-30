@@ -947,3 +947,45 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 **Limiti.** Il controllo delle parole vaghe e quello delle frasi doppie sono approssimativi: possono sbagliare in tutti e due i sensi. Il numero cinque viene da prove su istruzioni molto semplici, con modelli diversi dal nostro: in M2 si misura con il nostro. Le sette domande sono nate da due progetti dello stesso autore.
 
 **Alternative.** Far scrivere le regole a un modello a partire dal repository: è ciò che le prove sconsigliano, se poi non si verificano. Nessun limite di numero, con una ricerca che porta solo quelle pertinenti: utile più avanti, ma nasconde il problema di averne troppe.
+
+---
+
+## ADR-037: gare su macchine a noleggio, gratis quando si può
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Il responsabile del progetto chiede se conviene usare una macchina a pagamento di Google Cloud. Una gara lunga occupa un computer per ore, ma si divide benissimo: ogni partenza è indipendente. I computer standard di GitHub sono gratuiti per i repository pubblici, con 4 processori e fino a 20 lavori insieme. Bastano, e non chiedono né chiavi né un conto.
+
+**Un difetto trovato prima di partire.** Le partenze contavano nell'ordine in cui finivano. Con due alla volta l'effetto è trascurabile, con quindici insieme no. Se due modi di lavorare sono identici, ma chi fa meglio finisce anche prima, la sfidante «vince» per errore dal 31 al 56% delle volte, invece del 15% (`tools/spikes/method/race_order.ts`).
+
+**Decisione.**
+
+1. **Contano i semi, in fila.** Il verdetto non dipende da chi finisce prima, e il conto si ferma al primo buco. Una partenza fallita si rifà: non può sparire proprio quella scomoda.
+2. **Tre passi separati:** un piano (`--plan`), una partenza per macchina (`--only`), una raccolta (`--collect`). Non sanno niente di GitHub: vanno bene per qualunque insieme di computer.
+3. **I due modi di lavorare di una partenza girano sulla stessa macchina.** Una macchina diversa può spostare i numeri, non il confronto.
+4. **La raccolta è tutto o niente.** Se una partenza già nota torna con un numero diverso si ferma: o è cambiato il progetto, o la macchina fa conti diversi.
+5. **GitHub legge soltanto.** Il lavoro automatico non può scrivere nel repository. I risultati entrano nel registro con un commit, che qualcuno guarda.
+6. **Nessun servizio esterno diventa obbligatorio.** Questa è una comodità: `npm run race` fa la stessa gara su un computer solo.
+
+**Prove.** Previsioni sigillate in [`predictions_gare_su_github.md`](../benchmarks/method/predictions_gare_su_github.md).
+
+| | Previsione | Risultato |
+|---|---|---|
+| G1, G2 | stessi numeri di qui | sì: 7 partenze su 7 identiche, alla cifra |
+| G3 | controllo in meno di 30 minuti | 15 minuti |
+| G4 | perdonare 0,20 o 0,10 è troppo simile | **sbagliata**: vince 0,20 dopo 12 partenze, 6,3 a 1 |
+| G5 | nessuna partenza persa | nessuna su 22 |
+
+Ventidue partenze sono circa due ore di macchina. Quelle della gara nuova, quindici, sono tornate in 14 minuti.
+
+**Che cosa dice la gara.** Dieci partenze su quindici sono pari esatti: lì la tolleranza in più non ha cambiato il livello finale. Delle altre cinque la sfidante ne vince quattro. Le tre vittorie grandi vengono dal ritmo, che passa da 37-61 a 96-98 punti: sono i tratti vuoti di cui si era lamentato chi ha giocato. La regola «tolleranza» di «Tetti al tramonto» passa a 0,20, e solo quella.
+
+**Limiti.**
+
+- Il verdetto poggia su cinque partenze che dicono qualcosa. Per una manopola che si può rimettere com'era basta; per credere a un giudice no.
+- Il voto automatico non è ancora convalidato da chi gioca, e il progettista è simulato. La gara va rifatta con quello vero.
+- Provare valori sempre più larghi finché uno vince è un modo per farsi ingannare: ogni gara può sbagliare fino a una volta su cinque. Qui ci si ferma.
+- I risultati di una gara su un repository pubblico sono pubblici. I semi riservati restano protetti: la partenza si rifiuta di farli.
+- GitHub ammette solo lavori legati al software del repository. Non è un posto dove far girare modelli, e non ha una scheda grafica gratuita.
+
+**Alternative.** Google Cloud: serve quando un modello non sta nei 12 GB del PC, non per questi calcoli. Far scrivere i risultati direttamente nel repository: un passaggio in meno, ma un lavoro automatico con il permesso di cambiare il registro delle prove.

@@ -68,11 +68,11 @@
     {
       "id": "tolleranza",
       "kind": "manopola",
-      "says": "Una versione nuova può perdere fino a 10 punti in un aspetto, se nel complesso migliora",
-      "knob": { "name": "regression_tolerance", "value": 0.1 },
+      "says": "Una versione nuova può perdere fino a 20 punti in un aspetto, se nel complesso migliora",
+      "knob": { "name": "regression_tolerance", "value": 0.2 },
       "state": "confermata",
       "origin": "gara",
-      "because": "gara del 30 dicembre: meglio 6 volte su 7, in media 3,8 punti in più (races.jsonl)",
+      "because": "due gare del 30 dicembre: 0,10 batte 0,02, poi 0,20 batte 0,10. Nella seconda 10 partenze su 15 sono pari e 4 su 5 delle altre sono migliori, quasi solo nel ritmo (races.jsonl)",
       "refuted_if": "una gara nuova, con un progettista vero, la perde"
     }
   ],

@@ -31,7 +31,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.
 - `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro, con `--no-images` lavora senza browser.
 - `npm run method [-- <progetto>] [--collect [archivio]]`: di quali strumenti ci si può fidare oggi, e che cosa conviene fare. I progetti sono in `method.projects.json`. **Da guardare prima di giustificare una modifica con un voto.**
-- `npm run race -- <progetto> [--starts 4] [--jobs 2]`: modo attuale contro sfidante (`method.json` del progetto); si interrompe e riprende.
+- `npm run race -- <progetto> [--starts 4] [--jobs 2]`: modo attuale contro sfidante (`method.json` del progetto); si interrompe e riprende. Con `--plan`, `--only` e `--collect` si divide su tante macchine; su GitHub lo fa `gara.yml`, a mano o con un push su `gara/<nome>` (ADR-037).
 - `npm run rules -- <progetto>`: le regole del progetto rispettano lo standard? `--new <cartella> <nome>` ne comincia uno.
 - `npm run plays -- <livello> <partita>...`: rigioca le partite di persone, da file singoli o dall'archivio della pagina, e dice dove cadono.
 - `npm run film -- <livello o versions.json> --out <cartella>`: filma una partita e ne ricava fotogrammi e audio per chi deve giudicarla. Con `--video` salva anche il filmato, con `--play <partita>` filma quella di una persona.

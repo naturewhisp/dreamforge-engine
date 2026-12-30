@@ -64,7 +64,7 @@ test('un vincolo ferma un livello che peggiora, misurato dal motore', () => {
 test('le regole di «Tetti al tramonto» si leggono, e la sua versione migliore le rispetta', async () => {
   const game = (path: string) => fileURLToPath(new URL(`../../examples/tetti-al-tramonto/${path}`, import.meta.url));
   const own = loadProjectRules(game('rules.json'));
-  assert.equal(own.knob('regression_tolerance', 0.02), 0.1);
+  assert.equal(own.knob('regression_tolerance', 0.02), 0.2);
   const versions = (await import(new URL('../../examples/tetti-al-tramonto/levels/versions.json', import.meta.url).href, { with: { type: 'json' } })).default;
   const unmet = (label: string) => { const { level } = versions.find((version: { label: string }) => version.label === label); return own.unmet(levelMeasures(evaluateLevel(level, concept, { trials: 8 }).playtest!)).map((text) => text.split(':')[0]); };
   assert.deepEqual(unmet('Con te'), []);
