@@ -388,7 +388,7 @@ I voti dicono se un livello rispetta il concept, non se diverte. A quello rispon
 - ogni partita è una registrazione che si rigioca identica, quindi si può controllare che cosa è successo davvero;
 - «non so» è una risposta ammessa, ma non conta come un sì.
 
-Le partite restano sul computer di chi gioca. Il protocollo è in `08_protocollo_prove.md`.
+La pagina salva le partite nel proprio archivio, se ne ha uno, e lo dice prima di cominciare; altrimenti restano sul dispositivo di chi gioca. Il protocollo è in `08_protocollo_prove.md`.
 
 ---
 
