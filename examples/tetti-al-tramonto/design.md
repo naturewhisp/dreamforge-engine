@@ -29,7 +29,8 @@ Attraversi una città sospesa saltando da un tetto all'altro, prima che faccia b
 
 - Con il salto del tetto 3 più corto si cade meno, e il livello resta divertente? Risponde chi gioca.
 - Dal tetto 3 si cade perché è uno spigolo o perché si è all'inizio e poco concentrati? In entrambi i casi un inizio più indulgente è giusto, ma la lezione cambia ([lezione 003](lessons/003_spigolo_contro_spigolo.md)).
+- **Si riparte troppo vicino agli spuntoni.** Al tetto 3 la ripartenza è a 0,7 m: con la leva avanti si toccano in 0,13 secondi, e un errore solo ne conta due o tre (partita 004). Da correggere: ripartire più indietro, o dopo un attimo. Cambia le regole del gioco, quindi le partite registrate finora non si potrebbero più rigiocare.
 - Gli spuntoni lasciano abbastanza tempo? Se si atterra tenendo la leva avanti, si toccano dopo 0,2-0,4 secondi: bisogna aver già deciso prima di atterrare. Tre delle ultime cinque cadute sono lì.
 - Il salto finale avvince anche chi lo vede per la prima volta, o lo ferma? Dirà dove smettono gli altri.
-- Di quanti gradi sbaglia davvero la mira chi gioca? La pagina ora lo misura a ogni salto.
+- Di quanti gradi sbaglia davvero la mira chi gioca? Errore tipico 3 gradi, sia dal telefono sia dal computer; servono altre partite da ciascuno.
 - Che cosa rende questo gioco diverso dagli altri? "Prima che faccia buio" oggi è solo una frase: la luce non cambia mai. Potrebbe essere l'idea originale da sviluppare.

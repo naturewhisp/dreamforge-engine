@@ -38,8 +38,8 @@ Di fronte la larghezza del vuoto non cambia niente, finché ci si arriva. Di spi
 - la mira non è peggiore all'inizio: errore tipico di 3 gradi in tutte e tre le parti del livello. Non c'è traccia di distrazione, ma chi giocava sapeva che si parlava di quel punto;
 - quasi nessuna caduta dipende dalla mira: tre sono sugli spuntoni, due dalla piattaforma mobile.
 
-Manca il confronto decisivo: la versione «Da sola», che ha ancora il salto lungo, giocata oggi.
+**La seconda, «Da sola», col salto lungo di prima** (partita 004): riuscito al primo tentativo, con 4 gradi di errore. Le due cadute dal tetto 3 erano sugli spuntoni, prima del salto. La mira non è peggiore all'inizio. Però stavolta giocava dal computer, e forse con il telefono sarebbe andata diversamente: la causa resta aperta.
 
-La misura in gradi vale comunque; ciò che è incerto è **perché si cadeva**. La mira di ogni salto, ora registrata, dovrebbe distinguere i due casi. La prova più pulita è lo stesso salto messo una volta all'inizio e una volta alla fine.
+La misura in gradi vale comunque; ciò che è incerto è **perché si cadeva**. La mira di ogni salto, ora registrata, distingue i due casi: in una simulazione dei due mondi bastano da 2 a 7 partite, **dallo stesso dispositivo**. Con le sole cadute ne servirebbero da 10 a più di 120. Spostare il salto alla fine, che qui era indicato come la prova più pulita, non fa risparmiare niente ([ricerca 003](../../../docs/ricerche/003_il_metodo_alla_prova.md)).
 
 **Quando non vale, e che cosa non torna.** Gli ultimi salti di spigolo sono ancora più stretti, ± 4°, eppure lì non è caduto quasi mai. Forse a quel punto era più concentrato, o aveva imparato, o la vista era già girata nella direzione giusta, mentre dal tetto 3 si svolta subito dopo gli spuntoni. Da provare: la pagina ora registra la mira di ogni salto.

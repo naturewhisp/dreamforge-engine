@@ -37,3 +37,13 @@ PLAYS.forEach(({ label, falls }, play) => {
 console.log(`Verosimiglianza (più alta è meglio): simulato ${sum((p, e) => failures[p]![e]!).toFixed(1)}; simulato con la quantità corretta (×${best.toFixed(2)}) ${sum(scaled(best)).toFixed(1)}; «ugualmente dappertutto» ${sum(() => flat).toFixed(1)}`);
 const top = PLAYS.map(({ falls }, play) => { const order = failures[play]!.map((f, edge) => [edge, f] as const).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([edge]) => edge); return Object.entries(falls).filter(([edge]) => order.includes(Number(edge))).reduce((a, [, count]) => a + count, 0); }).reduce((a, b) => a + b, 0);
 console.log(`Cadute vere sui cinque passaggi che il simulato crede più difficili: ${top} su ${total}; tirando a caso ${(total * 5 / (edges / PLAYS.length)).toFixed(1)}`);
+/** Cadute di fila nello stesso posto contano una volta sola: potrebbero essere un errore solo. E senza il tetto 3, dove si è insistito di più. */
+const hits = (keep: (edge: number) => boolean) => PLAYS.reduce(([hit, all], { falls }, play) => {
+  const order = failures[play]!.map((f, edge) => [edge, f] as const).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([edge]) => edge);
+  const places = Object.keys(falls).map(Number).filter(keep);
+  return [hit + places.filter((edge) => order.includes(edge)).length, all + places.length] as [number, number];
+}, [0, 0] as [number, number]);
+for (const [name, keep] of [['ogni posto una volta sola', () => true], ['e senza il tetto 3', (edge: number) => edge !== 3]] as const) {
+  const [hit, all] = hits(keep);
+  console.log(`${name}: ${hit} su ${all}; tirando a caso ${(all * 5 / (edges / PLAYS.length)).toFixed(1)}`);
+}

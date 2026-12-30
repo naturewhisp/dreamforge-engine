@@ -41,6 +41,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 029 | Gli agenti giocano: tre giocatori e una persona | Accettata |
 | 030 | DreamForge è il generatore, i giochi sono prodotti | Accettata |
 | 031 | Gli altri progetti offrono servizi, a cominciare dalla musica | Accettata |
+| 032 | Il metodo si corregge dopo la prova su sé stesso | **Proposta** |
 
 ---
 
@@ -786,3 +787,29 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 **MCP o A2A?** Generare un brano è uno strumento: si chiede e si riceve. Se un giorno Cymatica avrà un direttore musicale che ragiona, discute la richiesta e propone alternative, allora sarà un agente e A2A sarà la porta giusta (ADR-005).
 
 **Limiti.** Lo stile di Cymatica nasce per un altro genere: che stia bene altrove lo decide chi ascolta. Un servizio in più è un programma in più da installare e tenere aggiornato.
+
+---
+
+## ADR-032: il metodo si corregge dopo la prova su sé stesso
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Il responsabile del progetto ha chiesto di provare il metodo sul metodo stesso. Otto prove, sette con previsione sigillata, in mondi in cui la risposta è nota o su partite vere ([ricerca 003](ricerche/003_il_metodo_alla_prova.md)). Quattro regole non reggono, una che volevo cambiare è giusta.
+
+**Decisione proposta.**
+
+1. **Il giocatore simulato dimostra che si può finire, non quanto è difficile.** Le cadute vere non stanno dove le prevede. Finché non batte «si cade ugualmente dappertutto» su partite che non ha visto, l'aspetto *difficoltà* resta nel voto ma è segnato come non convalidato, e nessuna modifica si giustifica solo con lui. Ritararlo sulle partite salvate viene prima di ogni altro lavoro sul voto.
+2. **`P1` confronta le medie.** La soglia diventa l'errore della differenza tra le medie, che si stringe con le prove, con almeno 20 partenze per parte. Un guadagno sotto 0,02 si dichiara «non visibile», non «assente».
+3. **Un previsore si giudica dall'ordine**, non dall'errore sui voti: deve ordinare i livelli come le persone, su almeno 12 livelli mai visti, con una soglia che tenga conto di quante dimensioni si provano insieme. Sostituisce il punto 4 dell'ADR-024.
+4. **Una lezione si usa dopo una conferma**, su un altro livello o un'altra partita. Prima è un'ipotesi: si può provare, non imporre. Si tiene il conto separato di quante volte si azzecca *che cosa* succede e *perché*: se i «perché» veri superano tre su quattro, si può tornare a usarle subito.
+5. **Tra i finalisti sceglie una persona, non il voto.** Il ciclo parte da più punti e porta tre livelli diversi, non tre versioni dello stesso.
+6. **Si confronta sempre con gli stessi dadi.** Il ciclo resta com'è: rimisurare ogni vincitore con prove nuove, che sembrava più rigoroso, peggiora i livelli.
+
+**Da provare sul PC, non ancora deciso:** `Q3` con tolleranza 0,10 invece di 0,02. In cinque partenze sembra dare livelli migliori (+0,024 ± 0,017), ma tocca il principio del cricchetto: servono una ventina di partenze.
+
+**Regola generale.** Ogni strumento che dà un giudizio, anche nostro e anche senza AI, prima di essere creduto deve battere la risposta banale. Al giocatore simulato non l'avevamo mai chiesto.
+
+**Limiti.** Una persona sola, cinque partite, un concept, un progettista senza AI. I numeri delle soglie sono valori iniziali.
+
+**Alternative.** Aspettare più dati prima di cambiare: ma `P1`, così com'è scritta, sbaglia di più quanti più dati ha.
+

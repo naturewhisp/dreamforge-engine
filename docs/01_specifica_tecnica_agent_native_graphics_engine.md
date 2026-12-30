@@ -510,7 +510,7 @@ I prompt vengono prima del training per una ragione pratica: un metodo di evoluz
 | `validation` | agenti, solo risultati aggregati | confronto tra candidati |
 | `holdout` | solo il kernel | conferma finale |
 
-L'inferenza non è ripetibile alla perfezione, quindi un confronto singolo può ingannare. Ogni confronto ripete più volte configurazione attuale e candidato, e chiama **soglia di rumore** due deviazioni standard della configurazione attuale (*valore iniziale*).
+L'inferenza non è ripetibile alla perfezione, quindi un confronto singolo può ingannare. Ogni confronto ripete più volte configurazione attuale e candidato, e chiama **soglia di rumore** due deviazioni standard della configurazione attuale (*valore iniziale*). *Da correggere: questa soglia non si stringe con le prove, e una lezione buona non passerebbe mai (ADR-032, proposta).*
 
 **`P1_promote`**, per lezioni, skill, prompt e adapter, se insieme:
 
