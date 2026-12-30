@@ -14,7 +14,7 @@ test('respinge ciò che è bloccato, anche se il voto è migliore', () => {
 });
 
 test('respinge un guadagno ottenuto sacrificando un altro aspetto', () => {
-  assert.equal(judge(card(0.5, 0.5), card(0.9, 0.4), best).rule, 'Q3_regression');
+  assert.equal(judge(card(0.5, 0.5), card(0.9, 0.35), best).rule, 'Q3_regression');
 });
 
 test('respinge un guadagno irrilevante', () => {
@@ -23,7 +23,7 @@ test('respinge un guadagno irrilevante', () => {
 
 test('tanti piccoli passi indietro non sommano una perdita', () => {
   // Il confronto è con il massimo mai raggiunto, non solo con l'ultima versione.
-  assert.equal(judge(card(0.7, 0.485), card(0.9, 0.47), { a: 0.7, b: 0.5 }).rule, 'Q3_regression');
+  assert.equal(judge(card(0.7, 0.42), card(0.9, 0.38), { a: 0.7, b: 0.5 }).rule, 'Q3_regression');
 });
 
 test('improve parte dall’aspetto più debole e non torna mai indietro', () => {
@@ -60,7 +60,7 @@ test('quanto terreno si può perdere è una manopola, e si può provare senza ca
     { blocked_by: [], aspects: { a: 0.9, b: 0.5 }, total: 0.7 },
     { blocked_by: [], aspects: { a: 0.84, b: 0.8 }, total: 0.82 },
   ];
-  assert.equal(judge(champion, candidate, champion.aspects).rule, 'Q3_regression');
+  assert.equal(judge(champion, candidate, champion.aspects, { tolerance: 0.02 }).rule, 'Q3_regression');
   assert.equal(judge(champion, candidate, champion.aspects, { tolerance: 0.1 }).rule, 'Q1_improved');
   const result = improve({ initial: 0, evaluate: (value) => (value === 0 ? champion : candidate), propose: () => 1, maxIterations: 1, patience: 5, tolerance: 0.1 });
   assert.equal(result.champion, 1);

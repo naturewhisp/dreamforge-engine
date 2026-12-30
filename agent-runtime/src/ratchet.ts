@@ -14,8 +14,11 @@ export interface Evaluation {
 export type JudgementRule = 'Q1_improved' | 'Q2_blocked' | 'Q3_regression' | 'Q4_no_gain';
 export interface Judgement { accepted: boolean; rule: JudgementRule }
 
-/** Perdita ammessa in un aspetto rispetto al suo massimo storico. */
-export const REGRESSION_TOLERANCE = 0.02;
+/**
+ * Perdita ammessa in un aspetto rispetto al suo massimo storico. Era 0,02: con 0,10 i livelli vengono meglio 6 volte
+ * su 7, e nessun aspetto ci perde in media più di un centesimo (ADR-033, `benchmarks/method/races.jsonl`).
+ */
+export const REGRESSION_TOLERANCE = 0.1;
 /** Guadagno minimo sul totale: sotto questa soglia è rumore. */
 export const MIN_GAIN = 0.003;
 

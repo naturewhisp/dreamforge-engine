@@ -280,7 +280,7 @@ Ogni versione riceve una scheda con i requisiti (scena corretta, livello che si 
 | Regola | Condizione | Esito |
 |---|---|---|
 | `Q2_blocked` | un requisito non è rispettato | scartata |
-| `Q3_regression` | un aspetto scende sotto il proprio massimo storico, oltre la tolleranza | scartata |
+| `Q3_regression` | un aspetto scende sotto il proprio massimo storico, oltre la tolleranza: 0,10, scelta con una gara (ADR-033) | scartata |
 | `Q1_improved` | il voto complessivo sale oltre il rumore | diventa la versione corrente |
 | `Q4_no_gain` | tutto il resto | scartata |
 

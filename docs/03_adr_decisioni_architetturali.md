@@ -42,8 +42,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 030 | DreamForge è il generatore, i giochi sono prodotti | Accettata |
 | 031 | Gli altri progetti offrono servizi, a cominciare dalla musica | Accettata |
 | 032 | Il metodo si corregge dopo la prova su sé stesso | Accettata |
-| 033 | Il metodo si controlla mentre si usa | **Proposta** |
-| 034 | Fermare e riprendere una sessione di agenti | **Proposta** |
+| 033 | Il metodo si controlla mentre si usa | Accettata |
+| 034 | Fermare e riprendere una sessione di agenti | Accettata |
 
 ---
 
@@ -807,7 +807,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 5. **Tra i finalisti sceglie una persona, non il voto.** Il ciclo parte da più punti e porta tre livelli diversi, non tre versioni dello stesso.
 6. **Si confronta sempre con gli stessi dadi.** Il ciclo resta com'è: rimisurare ogni vincitore con prove nuove, che sembrava più rigoroso, peggiora i livelli.
 
-**Da provare sul PC, non ancora deciso:** `Q3` con tolleranza 0,10 invece di 0,02. In cinque partenze sembra dare livelli migliori (+0,024 ± 0,017), ma tocca il principio del cricchetto: servono una ventina di partenze.
+**Poi deciso con l'ADR-033:** `Q3` con tolleranza 0,10 invece di 0,02.
 
 **Regola generale.** Ogni strumento che dà un giudizio, anche nostro e anche senza AI, prima di essere creduto deve battere la risposta banale. Al giocatore simulato non l'avevamo mai chiesto.
 
@@ -820,7 +820,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 
 ## ADR-033: il metodo si controlla mentre si usa
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** Il responsabile del progetto chiede una sorta di autodiagnosi del metodo, per ottimizzarlo mentre si usa. La [ricerca 003](ricerche/003_il_metodo_alla_prova.md) aveva trovato strumenti a cui credevamo senza averli mai messi alla prova, ma era un esame fatto una volta. Fonti e collaudo stanno nella [ricerca 004](ricerche/004_autodiagnosi.md).
 
@@ -835,7 +835,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 5. **Le regole gareggiano mentre si lavora.** Ogni progetto parte comunque da più punti (ADR-032): alcune partenze usano la sfidante. Così provare una regola non costa lavoro in più.
 6. **L'autodiagnosi gira le manopole, non tocca l'esame.** Risposte banali, asticelle, casi noti e suite riservate cambiano solo con una decisione scritta, come questa.
 
-**La prima gara si è già chiusa**, mentre si scriveva questo documento. `Q3` che perdona fino a 0,10 in un aspetto, invece di 0,02, vince dopo 7 partenze: 6 volte su 7, in media 3,8 punti in più, 8,7 a 1. Nelle cinque partenze misurate aspetto per aspetto nessuno ci perde più di un punto in media, e il guadagno viene soprattutto dal ritmo (da 55 a 68), non dalla difficoltà, che è la misura di cui non ci fidiamo. **Con la conferma di questa decisione la tolleranza passa a 0,10.** L'ADR-032 chiedeva una ventina di partenze, ma prima di sapere quante ne servono per una manopola che si può rimettere com'era.
+**La prima gara si è già chiusa**, mentre si scriveva questo documento. `Q3` che perdona fino a 0,10 in un aspetto, invece di 0,02, vince dopo 7 partenze: 6 volte su 7, in media 3,8 punti in più, 8,7 a 1. Nelle cinque partenze misurate aspetto per aspetto nessuno ci perde più di un punto in media, e il guadagno viene soprattutto dal ritmo (da 55 a 68), non dalla difficoltà, che è la misura di cui non ci fidiamo. **Con questa decisione la tolleranza è passata a 0,10.** L'ADR-032 chiedeva una ventina di partenze, ma prima di sapere quante ne servono per una manopola che si può rimettere com'era.
 
 **Che cosa non fa.** Non inventa strumenti né sfidanti nuovi: quello è il lavoro della notte. Non decide che cosa è divertente.
 
@@ -847,7 +847,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 
 ## ADR-034: fermare e riprendere una sessione di agenti
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** Il responsabile del progetto chiede come interrompere in modo sicuro una sessione di agenti e come ripristinarla. Il registro a eventi (ADR-021) doveva già bastare, e il README lo prometteva. Provandolo davvero:
 

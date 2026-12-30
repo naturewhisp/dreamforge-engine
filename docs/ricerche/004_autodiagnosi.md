@@ -3,7 +3,7 @@
 - **Data:** 2026-12-30. **Autore:** Claude.
 - **Domanda del responsabile:** si può ideare una sorta di autodiagnosi del metodo, per ottimizzarlo mentre si usa?
 - **Risposta breve:** sì, ed è già in funzione: `npm run method`. A una condizione: **può regolare le manopole, non può correggersi l'esame da sola**.
-- **Stato:** la decisione è nell'[ADR-033](../03_adr_decisioni_architetturali.md), da confermare. Previsioni sigillate prima: [`predictions_autodiagnosi.md`](../../benchmarks/method/predictions_autodiagnosi.md), commit `c6d4753`. Collaudo: `tools/spikes/method/self_check.ts`.
+- **Stato:** la decisione è nell'[ADR-033](../03_adr_decisioni_architetturali.md), accettata lo stesso giorno. Previsioni sigillate prima: [`predictions_autodiagnosi.md`](../../benchmarks/method/predictions_autodiagnosi.md), commit `c6d4753`. Collaudo: `tools/spikes/method/self_check.ts`.
 
 ## L'idea
 
