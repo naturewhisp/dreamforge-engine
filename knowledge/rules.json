@@ -13,13 +13,13 @@
     {
       "id": "non-perdere-risposte",
       "kind": "vincolo",
-      "says": "Dopo una modifica alla ricerca, almeno 8 delle 12 domande di messa a punto trovano la risposta tra le prime sei",
-      "limit": { "measure": "found_in_six", "min": 8 },
+      "says": "Dopo una modifica, la ricerca trova tra le prime sei almeno una risposta in più di quella per sole parole",
+      "limit": { "measure": "gained_over_words", "min": 1 },
       "examples": { "bad": "solo parole", "good": "con i concetti" },
       "for": [],
       "state": "confermata",
       "origin": "decisione",
-      "because": "l'ADR-028 tiene accesi i concetti perché trovano di più: una modifica non deve riportare indietro",
+      "because": "l'ADR-028 tiene accesi i concetti perché trovano di più: se non fosse più vero, sarebbero solo una complicazione",
       "refuted_if": "le domande di messa a punto non somigliano più a quelle che gli agenti fanno davvero"
     },
     {

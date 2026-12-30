@@ -942,7 +942,7 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 5. **Le regole ritirate restano scritte**, con il motivo.
 6. **Una macchina controlla la forma** (`npm run rules`), le prove controllano se è vera.
 
-**La prima applicazione è stata su di me.** Le cinque regole scritte un'ora prima per «Tetti al tramonto» non erano in regola, nessuna: mancava la provenienza, una diceva tre cose insieme, una usava una parola vaga, e il limite sui tratti vuoti distingueva a malapena il livello noioso da quello piaciuto (8 secondi, contro 8,1 e 3,2). Ora sono sei e lo rispettano. Lo rispetta anche la ricerca nella documentazione, che non è un gioco.
+**La prima applicazione è stata su di me.** Le cinque regole scritte un'ora prima per «Tetti al tramonto» non erano in regola, nessuna: mancava la provenienza, una diceva tre cose insieme, una usava una parola vaga, e il limite sui tratti vuoti distingueva a malapena il livello noioso da quello piaciuto (8 secondi, contro 8,1 e 3,2). Ora sono sei e lo rispettano. Lo rispetta anche la ricerca nella documentazione, che non è un gioco. Lì gli esempi misurati hanno trovato un errore nella regola: chiedeva un numero fisso di risposte, che su un computer senza gli altri progetti non si raggiungeva. Ora si confronta con la risposta banale.
 
 **Limiti.** Il controllo delle parole vaghe e quello delle frasi doppie sono approssimativi: possono sbagliare in tutti e due i sensi. Il numero cinque viene da prove su istruzioni molto semplici, con modelli diversi dal nostro: in M2 si misura con il nostro. Le sette domande sono nate da due progetti dello stesso autore.
 
