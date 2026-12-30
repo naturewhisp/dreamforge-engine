@@ -44,8 +44,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 032 | Il metodo si corregge dopo la prova su sé stesso | Accettata |
 | 033 | Il metodo si controlla mentre si usa | Accettata |
 | 034 | Fermare e riprendere una sessione di agenti | Accettata |
-| 035 | Metodo generale, regole proprie di ogni progetto | **Proposta** |
-| 036 | Uno standard per far nascere le regole | **Proposta** |
+| 035 | Metodo generale, regole proprie di ogni progetto | Accettata |
+| 036 | Uno standard per far nascere le regole | Accettata |
 
 ---
 
@@ -889,7 +889,7 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 
 ## ADR-035: metodo generale, regole proprie di ogni progetto
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** Due osservazioni del responsabile del progetto: il metodo non deve restare legato a questo gioco, ma adattarsi a qualsiasi cosa; ha senso invece un insieme di regole specifiche per un progetto. Aveva ragione su tutte e due, e l'errore era già stato fatto: la tolleranza di `Q3` era stata cambiata **per tutti** dopo una gara vinta **su un gioco solo**, contro l'ADR-028, che chiede di aver aiutato un secondo progetto. L'autodiagnosi, scritta poche ore prima, parlava di tetti e cadute.
 
@@ -923,7 +923,7 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 
 ## ADR-036: uno standard per far nascere le regole
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** L'ADR-035 dà a ogni progetto le sue regole, ma non dice come si scrivono. Il responsabile del progetto propone di includerlo nel metodo, con una distinzione che teniamo: forse non esiste un procedimento che vada bene per tutto, ma linee guida e uno standard da rispettare sì.
 
