@@ -38,6 +38,8 @@ I semi stanno in `benchmarks/human_trial.json`. Finché `open` vale `false`, i c
 
 Servono almeno cinque persone. Chi ha sviluppato il livello può giocare, ma non conta.
 
+**Il posto conta quanto il passaggio.** Chi comincia è più distratto e sta ancora prendendo la mano: una caduta all'inizio non dimostra che quel punto sia difficile. Prima di dare la colpa a un passaggio lo si prova anche in un altro punto del livello, oppure si guarda se la mira è peggiore in tutti i primi salti.
+
 ## 4. Domande dopo ogni livello
 
 «Non so» è ammesso, ma non conta come risposta favorevole.
