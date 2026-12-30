@@ -1,4 +1,4 @@
-import { aimOf } from '../src/game/aim.ts';
+import { JumpLog, type JumpEntry } from '../src/game/jump_log.ts';
 import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
 import { GameSimulation, TICK_RATE, type GameEvent, type GameState, type Input } from '../src/game/simulation.ts';
 import type { Level } from '../src/game/types.ts';
@@ -59,12 +59,8 @@ function start(saved: { version?: number; blind?: boolean }): void {
   /** Registra la partita di una persona. Resta in memoria finché non decide di salvarla. */
   let recorder: PlayRecorder | null = null;
   let lastPlay: PlayRecord | null = null;
-  /** Ultima superficie toccata, e cadute contate per superficie di partenza e per come sono finite. */
-  let ground = 'platform_00';
-  let falls = new Map<string, number>();
-  /** Un salto, la sua mira in gradi e se è finito male. L'ultimo resta aperto finché non si atterra. */
-  let jumps: { from: string; degrees: number; fell: boolean }[] = [];
-  let flying: (typeof jumps)[number] | null = null;
+  /** I salti e le cadute della partita in corso. */
+  let log = new JumpLog();
   /** Una riga per ogni partita della prova alla cieca. */
   const recap: string[] = [];
   let mode: 'menu' | 'playing' | 'party' = 'menu';
@@ -115,12 +111,21 @@ function start(saved: { version?: number; blind?: boolean }): void {
   /** Una partita in una riga: com'è finita, quanto è durata, da dove si è caduti. */
   const tell = ({ outcome }: PlayRecord): string => {
     const time = number(outcome.ticks / TICK_RATE);
-    const spots = [...falls].sort(([, a], [, b]) => b - a).map(([where, count]) => `${count} ${where}`);
+    const falls = new Map<string, number>();
+    for (const { from, end, jumped } of log.entries) {
+      if (end !== 'vuoto' && end !== 'spuntoni') continue;
+      const where = `${place(from)} ${end === 'vuoto' ? 'nel vuoto' : 'sugli spuntoni'}${jumped === false ? ' senza saltare' : ''}`;
+      falls.set(where, (falls.get(where) ?? 0) + 1);
+    }
+    const spots = [...falls].sort(([, x], [, y]) => y - x).map(([where, count]) => `${count} ${where}`);
     // Il numero del tetto e i gradi di errore: è ciò che serve a tarare il giocatore simulato.
-    const aims = jumps.map(({ from, degrees, fell }) => `${from.startsWith('ledge') ? 't' : ''}${Number(from.split('_')[1])} ${degrees < 0 ? '' : '+'}${degrees}${fell ? ' caduto' : ''}`);
+    const aims = log.entries.filter(({ degrees }) => degrees !== null).map(aimText);
     const coins = outcome.collected.length > 0 ? `, ${plural(outcome.collected.length, 'moneta', 'monete')}` : '';
     return `${current().label}: ${outcome.status === 'completed' ? `lanterna in ${time} s` : `lasciato dopo ${time} s`}${coins}, ${plural(outcome.deaths, 'caduta', 'cadute')}${spots.length > 0 ? `: ${spots.join(', ')}` : ''}${aims.length > 0 ? `\n  mira: ${aims.join(', ')}` : ''}`;
   };
+
+  const aimText = ({ from, degrees, standing, end }: JumpEntry): string =>
+    `${from.startsWith('ledge') ? 't' : ''}${Number(from.split('_')[1])} ${degrees! < 0 ? '' : '+'}${degrees}${standing ? ' da fermo' : ''}${end === 'arrivato' ? '' : ' caduto'}`;
 
   const openMenu = (title: string, lead: string) => {
     if (recorder) {
@@ -141,10 +146,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
   const begin = (simulated: boolean) => {
     load();
     happened = [];
-    ground = 'platform_00';
-    falls = new Map();
-    jumps = [];
-    flying = null;
+    log = new JumpLog();
     tape = simulated ? VERSIONS[selected]!.tour.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
     recorder = simulated ? null : new PlayRecorder(current().level.level_id, current().level_hash);
     $('ghost').hidden = !simulated;
@@ -222,23 +224,10 @@ function start(saved: { version?: number; blind?: boolean }): void {
       while (pending >= 1 / TICK_RATE && mode === 'playing') {
         pending -= 1 / TICK_RATE;
         before = sim.save();
-        ground = before.ground ?? ground;
         sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : recorder!.push(readInput()));
+        log.observe(sim, before);
         for (const event of sim.events) {
           sound.play(event);
-          if (event === 'jump') {
-            const aim = tape ? null : aimOf(sim.level.scene.entities, ground, sim.feet, sim.state.velocity);
-            flying = aim && { from: ground, degrees: aim.degrees, fell: false };
-            if (flying) jumps.push(flying);
-          }
-          if (event === 'land') flying = null;
-          if (event === 'death') {
-            if (flying) flying.fell = true;
-            flying = null;
-            const { transform: { position, scale } } = sim.level.scene.entities.find(({ id }) => id === ground)!;
-            const where = `${place(ground)} ${before.position[1] < position[1] + scale[1] / 2 ? 'nel vuoto' : 'sugli spuntoni'}`;
-            falls.set(where, (falls.get(where) ?? 0) + 1);
-          }
           happened.push({ tick: sim.state.tick, event });
           if (event === 'land' || event === 'collect' || event === 'death') view.burst(event);
           if (event === 'complete') {

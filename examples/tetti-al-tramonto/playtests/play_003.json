@@ -1,0 +1,21 @@
+{
+  "play_id": "play_003",
+  "played_at": "2026-12-30, pomeriggio",
+  "player": "responsabile del progetto, dal telefono; sapeva che si discuteva del tetto 3",
+  "version": "Con te",
+  "seconds": 73.5,
+  "coins": 3,
+  "falls": { "platform_10": { "spuntoni": 2 }, "platform_14": { "vuoto": 2 }, "platform_05": { "spuntoni": 1 } },
+  "aim_raw": "0 +0, 1 +0, 2 -12, 3 -46, 3 -3, 4 -6, 5 -6, 5 -3, t5 +13, 5 +1, 6 -6, t6 -19, 6 -4, 7 +1, 8 -1, t8 +3, 8 -1, 9 -6, 9 -9, 10 +1 caduto, 10 +3, 10 +3, 11 +37, 11 -3, 12 -10, 12 -13, 13 -2, 13 +1, 13 +6, 14 -3",
+  "instrument_limits": [
+    "prima versione della misura: conta anche i saltelli sopra gli spuntoni, come 3 -46 e 11 +37, esclusi qui sotto",
+    "non registrava i salti da fermo: mancano le due cadute dal tetto 14",
+    "verso la piattaforma mobile usava la posizione di riposo"
+  ],
+  "computed": {
+    "jumps_kept": 28,
+    "median_error_deg": { "tetti 0-4": 3, "tetti 5-8": 3, "tetti 9-14": 3 },
+    "over_7_deg": "6 su 28; il giocatore simulato non supera mai 7",
+    "simulated_falls_expected": 4.4
+  }
+}

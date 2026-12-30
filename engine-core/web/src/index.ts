@@ -7,6 +7,7 @@ export { SCHEMA_NAMES, validateContract, type ContractError, type SchemaName } f
 export { visibleFraction } from './visibility.ts';
 export { DISTANCE_TOLERANCE, MIN_VISIBLE, VERIFIER_VERSION, verify, type Target, type VerifyOptions, type VisibleRequest } from './verifier.ts';
 export { aimOf, type Aim } from './game/aim.ts';
+export { JumpLog, type JumpEntry } from './game/jump_log.ts';
 export { checkLevel } from './game/level.ts';
 export { applyLevelDelta, applyLevelOperations, levelHash, type ApplyLevelResult, type LevelDeltaError } from './game/level_delta.ts';
 export { PlayRecorder, type PlayRecord } from './game/play_record.ts';

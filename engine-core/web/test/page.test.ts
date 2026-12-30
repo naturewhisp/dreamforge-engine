@@ -95,7 +95,7 @@ test('la prova alla cieca non mostra voti né percorsi, e racconta dove si è ca
     await page.keyboard.up('KeyW');
     await page.click('#menu');
     const recap = await page.inputValue('#recap textarea');
-    assert.match(recap, /^A: lasciato dopo 3,\d s, [1-9]\d* cadut[ae]: \d+ dalla partenza nel vuoto$/, 'camminando non si mira');
+    assert.match(recap, /^A: lasciato dopo 3,\d s, [1-9]\d* cadut[ae]: \d+ dalla partenza nel vuoto senza saltare$/, 'camminando non si mira');
 
     await page.click('#play');
     await step(page, 4.1);

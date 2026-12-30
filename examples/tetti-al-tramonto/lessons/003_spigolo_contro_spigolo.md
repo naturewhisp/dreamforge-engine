@@ -32,6 +32,14 @@ Di fronte la larghezza del vuoto non cambia niente, finché ci si arriva. Di spi
 | spiega perché gli ultimi spigoli, più stretti, non danno problemi | non lo spiega |
 | fatica a spiegare cinque cadute di fila nello stesso punto | le spiega |
 
+**La prima partita con la mira registrata non decide.** Sulla versione «Con te», nel pomeriggio:
+
+- nessuna caduta dal tetto 3, ma la mira lì era di 3 gradi: sarebbe riuscito **anche il salto lungo di prima**. Il merito non si può dare alla modifica;
+- la mira non è peggiore all'inizio: errore tipico di 3 gradi in tutte e tre le parti del livello. Non c'è traccia di distrazione, ma chi giocava sapeva che si parlava di quel punto;
+- quasi nessuna caduta dipende dalla mira: tre sono sugli spuntoni, due dalla piattaforma mobile.
+
+Manca il confronto decisivo: la versione «Da sola», che ha ancora il salto lungo, giocata oggi.
+
 La misura in gradi vale comunque; ciò che è incerto è **perché si cadeva**. La mira di ogni salto, ora registrata, dovrebbe distinguere i due casi. La prova più pulita è lo stesso salto messo una volta all'inizio e una volta alla fine.
 
 **Quando non vale, e che cosa non torna.** Gli ultimi salti di spigolo sono ancora più stretti, ± 4°, eppure lì non è caduto quasi mai. Forse a quel punto era più concentrato, o aveva imparato, o la vista era già girata nella direzione giusta, mentre dal tetto 3 si svolta subito dopo gli spuntoni. Da provare: la pagina ora registra la mira di ogni salto.

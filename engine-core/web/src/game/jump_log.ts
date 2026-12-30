@@ -1,0 +1,71 @@
+/**
+ * Il diario dei salti di una partita: da dove, verso dove, con quale mira e com'è finita. Serve a tarare
+ * il giocatore simulato su chi gioca davvero (ADR-029).
+ *
+ * La mira si legge dalla strada fatta nel primo tratto in aria, non dalla velocità allo stacco: chi salta
+ * da fermo parte con velocità zero, e senza questo i suoi salti sparirebbero.
+ */
+import type { Vec3 } from '../types.ts';
+import { aimOf } from './aim.ts';
+import { TICK_RATE, type GameSimulation, type GameState } from './simulation.ts';
+
+export interface JumpEntry {
+  from: string;
+  /** Dove si è atterrati; `null` se si è caduti. */
+  to: string | null;
+  /** Errore di mira in gradi; `null` se non si puntava a un altro tetto. */
+  degrees: number | null;
+  /** Partenza da fermi o quasi. */
+  standing: boolean;
+  end: 'arrivato' | 'stesso tetto' | 'vuoto' | 'spuntoni';
+  /** Presente e falso quando si è caduti senza aver saltato. */
+  jumped?: false;
+}
+
+/** Quanto volo basta per capire dove si va: 0,2 secondi. */
+const READ_TICKS = 12;
+const STANDING = 1;
+
+export class JumpLog {
+  readonly entries: JumpEntry[] = [];
+  private ground = 'platform_00';
+  private flight: { from: string; start: Vec3; tick: number; degrees: number | null; read: boolean; standing: boolean } | null = null;
+
+  /** Da chiamare dopo ogni passo, con lo stato di prima. */
+  observe(sim: GameSimulation, before: GameState): void {
+    this.ground = before.ground ?? this.ground;
+    const { events, state } = sim;
+    if (events.includes('jump')) {
+      this.flight = { from: this.ground, start: [...before.position], tick: before.tick, degrees: null, read: false, standing: Math.hypot(before.velocity[0], before.velocity[2]) < STANDING };
+    }
+    const died = events.includes('death');
+    const landed = events.includes('land');
+    // Alla morte la posizione è già quella di ripartenza: vale l'ultima prima.
+    const [position, tick] = died ? [before.position, before.tick] : [state.position, state.tick];
+    if (this.flight && !this.flight.read && (tick - this.flight.tick >= READ_TICKS || died || landed)) this.read(sim, position, tick);
+
+    if (died) {
+      const surface = sim.level.scene.entities.find(({ id }) => id === this.ground)!;
+      const top = surface.transform.position[1] + surface.transform.scale[1] / 2;
+      const end = before.position[1] < top ? 'vuoto' : 'spuntoni';
+      this.entries.push(this.flight ? { from: this.flight.from, to: null, degrees: this.flight.degrees, standing: this.flight.standing, end } : { from: this.ground, to: null, degrees: null, standing: false, end, jumped: false });
+      this.flight = null;
+    } else if (landed && this.flight) {
+      const same = state.ground === this.flight.from;
+      this.entries.push({ from: this.flight.from, to: state.ground, degrees: same ? null : this.flight.degrees, standing: this.flight.standing, end: same ? 'stesso tetto' : 'arrivato' });
+      this.flight = null;
+    }
+  }
+
+  private read(sim: GameSimulation, [x, , z]: Vec3, tick: number): void {
+    const flight = this.flight!;
+    flight.read = true;
+    const seconds = Math.max(1, tick - flight.tick) / TICK_RATE;
+    const entities = sim.level.scene.entities.map((entity) => {
+      const offset = sim.moverOffset(entity.id);
+      const [px, py, pz] = entity.transform.position;
+      return offset ? { ...entity, transform: { ...entity.transform, position: [px + offset[0], py + offset[1], pz + offset[2]] as Vec3 } } : entity;
+    });
+    flight.degrees = aimOf(entities, flight.from, flight.start, [(x - flight.start[0]) / seconds, 0, (z - flight.start[2]) / seconds])?.degrees ?? null;
+  }
+}
