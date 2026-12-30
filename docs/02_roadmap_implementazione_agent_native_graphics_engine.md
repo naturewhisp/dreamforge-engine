@@ -128,6 +128,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 7. Far guardare e ascoltare la partita al Critic (ADR-022). Il registratore è pronto: `npm run film`. Resta da confrontare viste ferme, video intero, striscia muta e striscia con audio. Primo caso di prova: i tre difetti del 2026-12-28, ancora presenti nella pagina del commit `c62ef5a`.
 8. Far prevedere all'agente l'esito di ogni prova prima di simularla, e registrare l'errore (ADR-023). Costa un campo in più e raccoglie il materiale per M4 fin dalla prima notte.
 9. Far prevedere al Critic, prima della prova con persone, che cosa risponderanno e in quale punto si annoieranno (ADR-024).
+10. Tenere il documento di design di una pagina e confrontare i risultati con e senza una ricerca scritta prima (ADR-026, proposta).
 
 **Criteri di uscita**
 
@@ -184,7 +185,7 @@ Se la squadra non batte il singolo agente, si tiene la configurazione più sempl
 3. Libreria di skill composte da operazioni del contratto.
 4. Controlli dichiarativi proposti dagli agenti.
 5. Challenger contro il verificatore.
-6. Evoluzione dei prompt.
+6. Evoluzione dei prompt, in gara con gli altri metodi adatti a ciò che si impara (ADR-027, proposta).
 7. Promozione, scarto e ritorno indietro automatici.
 
 **Criteri di uscita**
@@ -218,7 +219,7 @@ Ognuna parte solo se la sua condizione è soddisfatta.
 
 ### M7: MCP e A2A
 
-**Condizione:** esiste un caso d'uso concreto, per esempio leggere le scene da un altro strumento o richiedere asset esterni.
+**Condizione:** esiste un caso d'uso concreto. Il primo candidato è il Ricercatore, che ha bisogno della rete e quindi sta fuori (ADR-005, ADR-026, proposta); poi uno scambio con Cymatica o Aura.
 
 - **Uscita:** funzioni disattivabili senza effetti sul ciclo principale, contenuti ricevuti trattati come dati non fidati.
 

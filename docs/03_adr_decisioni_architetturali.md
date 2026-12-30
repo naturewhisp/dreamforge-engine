@@ -35,6 +35,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 023 | Si salvano le ricette, si impara dalle sorprese | Accettata |
 | 024 | Il gusto è una previsione da verificare con le persone | Accettata |
 | 025 | Il sogno propone, il risveglio verifica | Accettata |
+| 026 | Uno studio completo: ricerca, design vivo, valutatori | Proposta |
+| 027 | Il metodo di apprendimento si sceglie con una gara | Proposta |
 
 ---
 
@@ -112,6 +114,12 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 **Revisione 2026-12.** A2A ha ora una versione 1.0 stabile [F20], quindi cade il rischio di un protocollo immaturo. Restano validi gli altri motivi: rete, autenticazione e contenuti non fidati dentro un sistema senza supervisione.
 
 La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
+
+**Revisione proposta il 2026-12-30.** Il responsabile del progetto è interessato ad A2A. Il protocollo è alla 1.0.1 e da agosto 2026 sta nella stessa fondazione di MCP [F43]. C'è ora un primo caso d'uso concreto: il **Ricercatore** (ADR-026) ha bisogno della rete, che gli agenti interni non devono avere. È il candidato naturale a stare fuori ed essere chiamato con A2A. Un secondo caso è lo scambio tra progetti dello stesso autore: DreamForge chiede una musica a Cymatica, o un personaggio ad Aura.
+
+- **Fuori sì, dentro no.** Dentro c'è un solo modello, che lavora a turno su uno stato condiviso: un protocollo di rete aggiungerebbe messaggi senza aggiungere informazione.
+- **A2A dice chi sa fare un compito, non che cosa gli è permesso.** Uno studio sui protocolli rileva che nessuno dei tre esaminati descrive le regole di governo [F43]. Permessi, budget e verifica restano del kernel.
+- **Ci si prepara a costo quasi nullo:** ogni ruolo ha una scheda con nome, competenze, ingressi, formato di uscita e permessi, scritta in modo da poter diventare una Agent Card. Così un ruolo può uscire senza essere riscritto.
 
 ---
 
@@ -532,3 +540,86 @@ Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si �
 - I sogni non toccano `holdout` e non finiscono nel materiale di studio senza la loro etichetta.
 
 **Alternative.** Imparare durante il giorno: ogni lezione entrerebbe senza prova, e sulla stessa GPU rallenterebbe il lavoro. Rivivere soltanto: più semplice, ma insegna a rifare meglio la giornata passata, non ad affrontarne una nuova.
+
+---
+
+## ADR-026: uno studio completo, con ricerca, design vivo e valutatori
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** L'idea è del responsabile del progetto: il collegio di agenti gestisce il progetto a 360 gradi, come una vera squadra di sviluppo. Si parte dal design e dalla sua documentazione, che poi evolvono insieme al resto. Ricerca e sviluppo vanno di pari passo: si studia che cosa è stato fatto, che cosa c'è oggi e che cosa può piacere, **per prendere spunto e non per copiare**. Servono quindi agenti ricercatori e valutatori di ogni aspetto. Oggi la squadra ha cinque ruoli, nessuno cerca niente, e il concept nasce da una frase e non cambia più.
+
+**Che cosa dicono le prove.**
+
+- Un sistema del 2026 fa quasi questo: otto agenti, **ognuno padrone di un solo tipo di documento**, partono da un documento di design e finiscono con un critico che vede solo le prove, mai il codice. Dieci persone lo hanno preferito al concorrente nel 61% dei confronti decisi [F36]. Sono giochi 2D, 20 compiti, e l'aspetto grafico era migliore nell'altro.
+- La ricerca può servire davvero. La previsione del primo pilota aveva sbagliato il motivo; una ricerca di due pagine lo indicava ([ricerca 001](ricerche/001_salti_e_ostacoli.md)).
+- **Copiare è il rischio naturale di un modello:** anche i modelli si fissano su soluzioni già viste [F38]. In uno studio sulle idee di prodotto, ispirarsi a un campo diverso ha reso più originali le idee dei modelli migliori solo quando quel campo era **lontano** [F37].
+- Più agenti non significa risultati migliori [F1], e abbiamo un solo modello alla volta: i ruoli sono cappelli, non persone in più.
+
+**Decisione.**
+
+1. **Il ciclo comincia prima del livello e non finisce con lui:** ricerca, concept, design, costruzione, prova, valutazione, e di nuovo ricerca sulle domande rimaste aperte.
+2. **Ogni documento ha un solo autore**, e gli altri lo leggono:
+
+| Funzione | Ruolo | Di che cosa è autore |
+|---|---|---|
+| Capire che cosa esiste e che cosa piace | **Ricercatore**, nuovo | schede di ricerca |
+| Decidere che gioco è | Director | documento di design e concept |
+| Costruire, una disciplina alla volta | Architect | modifiche al livello |
+| Giudicare, un aspetto alla volta | Critic | valutazioni, con le prove e una previsione (ADR-024) |
+| Attaccare le verifiche | Challenger | casi sbagliati che passano |
+| Imparare | Dreamer | lezioni, skill, prompt candidati |
+| Tenere la storia | kernel | registro e report |
+
+3. **Il documento di design è vivo.** Ogni cambiamento indica la prova che lo ha causato: una ricerca, una misura o la risposta di chi ha giocato. Se livello e documento non coincidono è un difetto, e si corregge uno dei due. Primo esempio: `examples/games/rooftops/design.md`.
+4. **La ricerca risponde a una domanda**, nata da una decisione da prendere. Formato ripreso da Cymatica: risposta breve, fonti con ciò che è stato letto davvero, che cosa non si è trovato, ipotesi da provare. Non è mai normativa.
+5. **Si guarda in tre direzioni:** passato (che cosa è stato provato e perché ha funzionato), presente (che cosa esiste e che cosa ne dice chi gioca), lontano (una fonte da un campo diverso: architettura, danza, musica).
+6. **Si prende il principio, non la forma.** Il design nomina i tre giochi più vicini e che cosa ha di diverso da ognuno. Nomi, personaggi, livelli e immagini altrui non entrano. Se la differenza non si riesce a scrivere, l'idea non è pronta.
+7. **La ricerca sta fuori dalla missione.** Gli agenti che costruiscono non hanno rete (specifica, §9). Il Ricercatore lavora prima, e ciò che riporta è materiale non fidato: dati, mai istruzioni. È il primo caso d'uso per A2A (ADR-005).
+
+**Come si sa se serve.** Stessi mandati, stesso tempo, con e senza ricerca. Un ruolo che non migliora i risultati si toglie, come per tutti gli altri (ADR-013).
+
+**Limiti.**
+
+- Le recensioni dicono che cosa le persone scrivono, non che cosa provano [F39].
+- Un modello locale da 12B potrebbe non bastare per fare buone ricerche: è uno dei motivi per tenere il ruolo fuori.
+- Più documenti sono più lavoro. Si comincia con uno: il design di una pagina.
+
+**Quando.** M2 usa ricerche scritte a mano, come la 001, e verifica se cambiano il risultato. Il ruolo entra in M3 se la risposta è sì.
+
+---
+
+## ADR-027: il metodo di apprendimento si sceglie con una gara
+
+**Stato:** Proposta il 2026-12-30. Se accettata, sostituisce l'ordine fisso dell'ADR-014; suite riservata e regole di promozione restano.
+
+**Contesto.** Il responsabile del progetto dubita che gli adattatori LoRA siano il metodo migliore. L'ADR-014 li mette in fondo a una scala: lezioni, skill, controlli, prompt, LoRA. Le prove uscite da allora dicono che il dubbio è giusto, e che **anche la scala è sbagliata**: l'ordine dipende da che cosa si deve imparare.
+
+**Che cosa dicono le prove.**
+
+- **LoRA vince prima del previsto, ma su compiti ristretti.** Con modelli da 0,6 a 4 miliardi di parametri e 17 compiti, bastano in media circa 50 esempi etichettati perché superi gli esempi messi nel prompt; sul modello da 4 miliardi il vantaggio è netto solo a 100. L'evoluzione dei prompt resta quasi sempre dietro [F40]. È il contrario di quanto suggeriva [F12]: altri modelli, altri compiti. Quattordici compiti su 17 sono sintetici.
+- **Sommare i metodi può far male.** Nello stesso studio, evolvere il prompt sopra un LoRA ha fatto perdere da 7,5 a 21 punti.
+- **La memoria aiuta i modelli forti più dei deboli.** Cinque metodi che accumulano esperienza hanno migliorato 13 o 14 configurazioni su 15 con due modelli capaci, e solo 4 su 15 con il più debole: se si sbaglia quasi sempre, la memoria si riempie di errori [F41]. Il nostro modello locale è più piccolo di tutti e tre.
+- **Imparare una cosa ne disturba un'altra.** Se prompt e memoria sono comuni a tutti i compiti, le regole di uno interferiscono con gli altri [F42].
+- **La nostra prova:** una rete minuscola, addestrata da zero in una decina di secondi, prevede la riuscita di un salto con 2-3 punti di errore (ADR-023). Per quella conoscenza un modello linguistico non serve.
+
+**Decisione.**
+
+1. **Prima si chiede che tipo di conoscenza è**, poi si scelgono i metodi da provare:
+
+| Che cosa si impara | Si comincia da | Rivale |
+|---|---|---|
+| Fatti e misure | tabella da consultare | nessuno: non si addestra ciò che si può leggere |
+| Intuizione fisica | rete piccola da zero, verificata dal motore | tabella interpolata |
+| Strategie di progetto | lezioni e skill, separate per disciplina | prompt |
+| Giudizi ristretti: gusto, difetti visibili | esempi nel prompt | LoRA su un modello piccolo, da circa 50 esempi in su |
+| Idee nuove | molti tentativi diversi, tenendo i migliori di ogni genere | un solo filone migliorato |
+| Modo di lavorare in generale | prompt | LoRA sul modello principale, in M5 |
+
+2. **Si sceglie con una gara:** stessi esempi, stesso tempo, giudizio sulla suite riservata. A parità, entro il rumore, vince il più semplice da togliere.
+3. **Si memorizzano solo successi verificati dal motore**, e ogni lezione vale per una disciplina finché non dimostra di valere altrove.
+4. **LoRA non è l'ultimo gradino: è un concorrente.** Per i giudizi ristretti può entrare già in M4. Per il modello principale restano le condizioni di M5.
+
+**Da tenere d'occhio.** Una rete che legge un documento e produce subito l'adattatore, senza addestramento ogni volta [F44]: somiglia molto all'idea di "imparare durante la notte". Va però preparata per ogni modello di base, e non è per 12 GB.
+
+**Limiti.** Due modelli non stanno insieme in memoria: un modello piccolo specializzato lavora a blocchi, quando l'altro è scarico. La riga sulle idee nuove è un'ipotesi nostra, nata dai blocchi su massimi locali già osservati (specifica, §4.8). E cinquanta giudizi di persone, per il gusto, sono tanti: oggi ne abbiamo tre.
