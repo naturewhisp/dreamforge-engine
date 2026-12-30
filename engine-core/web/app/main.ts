@@ -111,6 +111,11 @@ function start(saved: { version?: number; blind?: boolean }): void {
     });
   };
 
+  const toll = (): string => {
+    const { falls, spikes } = log.toll();
+    return `${plural(falls, 'caduta', 'cadute')}${spikes > 0 ? `, ${spikes} sugli spuntoni` : ''}`;
+  };
+
   /** Una partita in una riga: com'è finita, quanto è durata, da dove si è caduti. */
   const tell = ({ outcome }: PlayRecord): string => {
     const time = number(outcome.ticks / TICK_RATE);
@@ -124,7 +129,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
     // Il numero del tetto e i gradi di errore: è ciò che serve a tarare il giocatore simulato.
     const aims = log.entries.filter(({ degrees }) => degrees !== null).map(aimText);
     const coins = outcome.collected.length > 0 ? `, ${plural(outcome.collected.length, 'moneta', 'monete')}` : '';
-    return `${current().label}: ${outcome.status === 'completed' ? `lanterna in ${time} s` : `lasciato dopo ${time} s`}${coins}, ${plural(outcome.deaths, 'caduta', 'cadute')}${spots.length > 0 ? `: ${spots.join(', ')}` : ''}${aims.length > 0 ? `\n  mira: ${aims.join(', ')}` : ''}`;
+    return `${current().label}: ${outcome.status === 'completed' ? `lanterna in ${time} s` : `lasciato dopo ${time} s`}${coins}, ${toll()}${spots.length > 0 ? `: ${spots.join(', ')}` : ''}${aims.length > 0 ? `\n  mira: ${aims.join(', ')}` : ''}`;
   };
 
   const aimText = ({ from, degrees, standing, end }: JumpEntry): string =>
@@ -171,14 +176,14 @@ function start(saved: { version?: number; blind?: boolean }): void {
   };
 
   const finish = () => {
-    const { tick, deaths, collected } = sim.state;
+    const { tick, collected } = sim.state;
     const { collectible_ids } = sim.level.rules;
     const seconds = number(tick / TICK_RATE);
     const coins = `${plural(collected.length, 'moneta', 'monete')} su ${collectible_ids.length}`;
-    if (blind) return openMenu('Lanterna raggiunta', `Livello ${current().label}: ${seconds} secondi, ${coins}, ${plural(deaths, 'caduta', 'cadute')}. Provali tutti, poi confrontali.`);
+    if (blind) return openMenu('Lanterna raggiunta', `Livello ${current().label}: ${seconds} secondi, ${coins}, ${toll()}. Provali tutti, poi confrontali.`);
     const { duration_s, tour } = VERSIONS[selected]!;
     if (tape) openMenu('Si può fare', `Il giocatore simulato arriva alla lanterna in ${seconds} secondi${collectible_ids.length > 0 ? `, con ${coins}` : ''} e senza cadere. Tocca a te.`);
-    else openMenu('Lanterna raggiunta', `${seconds} secondi, ${coins}, ${plural(deaths, 'caduta', 'cadute')}. Il giocatore simulato ci mette ${number(duration_s)} secondi${tour.collected > 0 ? `, ${number(tour.duration_s)} con tutte le monete` : ''}.`);
+    else openMenu('Lanterna raggiunta', `${seconds} secondi, ${coins}, ${toll()}. Il giocatore simulato ci mette ${number(duration_s)} secondi${tour.collected > 0 ? `, ${number(tour.duration_s)} con tutte le monete` : ''}.`);
   };
 
   const readInput = (): Input => {
@@ -255,10 +260,10 @@ function start(saved: { version?: number; blind?: boolean }): void {
           }
         }
       }
-      const { tick, deaths, collected } = sim.state;
+      const { tick, collected } = sim.state;
       $('time').textContent = `${number(tick / TICK_RATE)} s`;
       $('coins').textContent = `${collected.length}/${sim.level.rules.collectible_ids.length} monete`;
-      $('falls').textContent = plural(deaths, 'caduta', 'cadute');
+      $('falls').textContent = toll();
     } else if (mode === 'party') {
       party -= dt;
       if (party <= 0) finish();

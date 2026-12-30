@@ -10,5 +10,7 @@ export function readPlays(text: string): { records: PlayRecord[]; incomplete: st
   }
   const has = (value: unknown, key: string) => typeof value === 'object' && value !== null && key in value;
   const { plays, incomplete } = playsFromArchive(values.filter((value) => has(value, 'data')).map((value) => (value as { data: unknown }).data));
-  return { records: [...values.filter((value) => !has(value, 'data')) as PlayRecord[], ...plays.map(({ record }) => record)], incomplete };
+  // Nelle cartelle `playtests/` la partita sta accanto agli appunti su chi l'ha giocata.
+  const single = values.filter((value) => !has(value, 'data')).map((value) => (has(value, 'record') ? (value as { record: unknown }).record : value));
+  return { records: [...single as PlayRecord[], ...plays.map(({ record }) => record)], incomplete };
 }

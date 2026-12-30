@@ -35,11 +35,13 @@ export class JumpLog {
   observe(sim: GameSimulation, before: GameState): void {
     this.ground = before.ground ?? this.ground;
     const { events, state } = sim;
-    if (events.includes('jump')) {
+    // Chi salta di nuovo aggrappato a un bordo sta ancora finendo il salto di prima.
+    if (events.includes('jump') && !this.flight) {
       this.flight = { from: this.ground, start: [...before.position], tick: before.tick, degrees: null, read: false, standing: Math.hypot(before.velocity[0], before.velocity[2]) < STANDING };
     }
     const died = events.includes('death');
-    const landed = events.includes('land');
+    // Su un bordo ci si regge senza essere su nessun tetto: non è ancora un arrivo.
+    const landed = state.grounded && state.ground !== null;
     // Alla morte la posizione è già quella di ripartenza: vale l'ultima prima.
     const [position, tick] = died ? [before.position, before.tick] : [state.position, state.tick];
     if (this.flight && !this.flight.read && (tick - this.flight.tick >= READ_TICKS || died || landed)) this.read(sim, position, tick);
@@ -55,6 +57,12 @@ export class JumpLog {
       this.entries.push({ from: this.flight.from, to: state.ground, degrees: same ? null : this.flight.degrees, standing: this.flight.standing, end: same ? 'stesso tetto' : 'arrivato' });
       this.flight = null;
     }
+  }
+
+  /** Per chi gioca «cadere» è finire nel vuoto: gli spuntoni sono un'altra cosa. */
+  toll(): { falls: number; spikes: number } {
+    const count = (end: JumpEntry['end']) => this.entries.filter((entry) => entry.end === end).length;
+    return { falls: count('vuoto'), spikes: count('spuntoni') };
   }
 
   private read(sim: GameSimulation, [x, , z]: Vec3, tick: number): void {

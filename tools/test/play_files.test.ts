@@ -14,6 +14,7 @@ const lines = (...plays: ArchivedPlay[]) => plays.flatMap(archiveDocuments).map(
 
 test('si leggono il file salvato da una partita e l’archivio scaricato, anche con una riga sola', () => {
   assert.deepEqual(readPlays(JSON.stringify(record('a', 3))), { records: [record('a', 3)], incomplete: [] });
+  assert.deepEqual(readPlays(JSON.stringify({ play_id: 'appunti', record: record('a', 3) }, null, 2)), { records: [record('a', 3)], incomplete: [] });
   assert.deepEqual(readPlays(lines(archived('a', 3))), { records: [record('a', 3)], incomplete: [] });
   assert.deepEqual(readPlays(`${lines(archived('a', 3), archived('b', 20_000))}\n`), { records: [record('a', 3), record('b', 20_000)], incomplete: [] });
   assert.deepEqual(readPlays(lines(archived('b', 20_000)).split('\n').slice(1).join('\n')).incomplete, ['b']);

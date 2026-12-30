@@ -11,6 +11,9 @@ const degrees = (angle: number): Input => ({ x: Math.cos((angle * Math.PI) / 180
 
 /** Gioca comandi scelti guardando lo stato, e restituisce il diario dei salti. */
 function play(steps: Step[], choose: (sim: GameSimulation) => Input, ticks: number) {
+  return record(steps, choose, ticks).entries;
+}
+function record(steps: Step[], choose: (sim: GameSimulation) => Input, ticks: number): JumpLog {
   const sim = new GameSimulation(compile({ seed: 1, steps }, concept as GameConcept, 'level_log'));
   const log = new JumpLog();
   for (let tick = 0; tick < ticks && sim.state.status === 'playing'; tick++) {
@@ -19,7 +22,7 @@ function play(steps: Step[], choose: (sim: GameSimulation) => Input, ticks: numb
     log.observe(sim, before);
   }
   sim.dispose();
-  return log.entries;
+  return log;
 }
 
 test('un salto riuscito dice da dove, verso dove e con quale mira', () => {
@@ -64,6 +67,26 @@ test('le cadute dicono come: nel vuoto, sugli spuntoni, e se si era saltato', ()
   const short = play([step({ gap: 5 })], (sim) => ({ ...degrees(0), jump: sim.state.ground === 'platform_00' && sim.feet[0] > 0 }), 130);
   assert.equal(short[0]?.end, 'vuoto');
   assert.equal(short[0]?.degrees, 0);
+});
+
+test('toccare gli spuntoni non è cadere: si contano a parte', () => {
+  // Con la leva tenuta avanti si tocca più volte: si riparte vicinissimi agli spuntoni (partita 004).
+  const { falls, spikes } = record([step({ gap: 4, hazard: true }), step({})], (sim) => ({ ...degrees(0), jump: sim.state.ground === 'platform_00' && sim.feet[0] > 2.3 }), 110).toll();
+  assert.ok(falls === 0 && spikes >= 1, `${falls} cadute, ${spikes} sugli spuntoni`);
+  assert.deepEqual(record([step({ gap: 4 })], () => degrees(0), 90).toll(), { falls: 1, spikes: 0 });
+});
+
+test('chi si aggrappa al bordo e risale ha fatto un salto solo', () => {
+  // Visto in una partita vera: atterrato sullo spigolo del tetto 12, un secondo aggrappato, poi di nuovo su.
+  let [hung, climbed] = [0, 0];
+  const entries = play([step({ gap: 5.22 }), step({ gap: 1 })], (sim) => {
+    const { grounded, ground, tick } = sim.state;
+    if (grounded && ground === null && tick > 20) hung++;
+    if (ground === 'platform_01') { climbed++; return { x: 0, z: 0, jump: false }; }
+    return { ...degrees(0), jump: (ground === 'platform_00' && sim.feet[0] > 2.45) || hung === 10 };
+  }, 200);
+  assert.ok(hung > 5 && climbed > 0, `aggrappato per ${hung} passi, sul tetto per ${climbed}`);
+  assert.deepEqual(entries, [{ from: 'platform_00', to: 'platform_01', degrees: 0, standing: false, end: 'arrivato' }]);
 });
 
 test('verso una piattaforma mobile la mira è verso dov’è, non verso dove riposa', () => {
