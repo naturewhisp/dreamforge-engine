@@ -37,10 +37,10 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 025 | Il sogno propone, il risveglio verifica | Accettata |
 | 026 | Uno studio completo: ricerca, design vivo, valutatori | Accettata |
 | 027 | Il metodo di apprendimento si sceglie con una gara | Accettata |
-| 028 | La documentazione è la memoria, e passa da un gioco al successivo | Proposta |
-| 029 | Gli agenti giocano: tre giocatori e una persona | Proposta |
+| 028 | La documentazione è la memoria, e passa da un gioco al successivo | Accettata |
+| 029 | Gli agenti giocano: tre giocatori e una persona | Accettata |
 | 030 | DreamForge è il generatore, i giochi sono prodotti | Accettata |
-| 031 | Gli altri progetti offrono servizi, a cominciare dalla musica | Proposta |
+| 031 | Gli altri progetti offrono servizi, a cominciare dalla musica | Accettata |
 
 ---
 
@@ -647,7 +647,7 @@ Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si �
 
 ## ADR-028: la documentazione è la memoria, e passa da un gioco al successivo
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** Due idee del responsabile del progetto. La prima: la memoria degli agenti può appoggiarsi alla documentazione, purché si consulti in modo intelligente, per esempio con un server MCP che la indicizza per tag e concetti. La seconda: finito un gioco si passa al successivo **usando ciò che si è imparato**, restando nei videogiochi per semplicità e riusando parti di Cymatica e Aura.
 
@@ -668,7 +668,7 @@ Il problema è concreto: i tre progetti hanno insieme 4.319 sezioni e 761.000 pa
 
 Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 
-**Decisione proposta.**
+**Decisione.**
 
 1. **I documenti sono la memoria.** Non se ne tiene una seconda copia: l'indice si può buttare e rifare.
 2. **Una biblioteca, due porte.** Chi sviluppa la usa via MCP (`search_docs`, `read_section`, `outline_docs`, `list_concepts`), da subito. Gli agenti interni chiamano la stessa libreria attraverso il kernel, senza MCP (ADR-004).
@@ -691,7 +691,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 
 ## ADR-029: gli agenti giocano, con tre giocatori e una persona
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** Il responsabile del progetto vuole che gli agenti imparino a fare da soli le valutazioni che oggi fa lui, **giocando**: con il computer use, o con uno strumento come Cua Driver. Il secondo pilota ha mostrato perché serve: il giocatore simulato conosce ogni misura ma non vede lo schermo, e ha sbagliato il punto in cui si cade.
 
@@ -701,7 +701,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 - Un agente può impiegare più di dieci secondi per una singola azione [F49]. Un nostro salto dura 0,75 secondi.
 - Cua Driver comanda programmi su Windows, macOS e Linux in secondo piano e parla MCP [F50]. Risolve il **come premere**, non il tempo.
 
-**Decisione proposta.** Non un giocatore, ma tre, ognuno per ciò che sa fare:
+**Decisione.** Non un giocatore, ma tre, ognuno per ciò che sa fare:
 
 | Giocatore | Che cosa vede | Quanto gioca | A che cosa risponde |
 |---|---|---|---|
@@ -767,11 +767,11 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 
 ## ADR-031: gli altri progetti offrono servizi, a cominciare dalla musica
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** Il responsabile del progetto propone che Cymatica esponga un MCP per generare musica. La prova di fattibilità c'è: il suo motore musicale compila su Linux con tre righe corrette e scrive 69 secondi di brano in 0,8 secondi, con la stessa impronta registrata su Windows ([ricerca 002](ricerche/002_che_cosa_riusare.md)). Cymatica prevede già un server MCP, ma per la valutazione, non per dare musica ad altri.
 
-**Decisione proposta.**
+**Decisione.**
 
 1. **Il servizio appartiene a chi lo sa fare.** Il server vive nel repository di Cymatica e lo decide Cymatica, con le sue regole. DreamForge ne è un cliente, e funziona anche senza.
 2. **Prima il comando, poi la porta.** Al centro c'è un programma da riga di comando, `seme e richiesta in ingresso, WAV e scheda in uscita`. MCP è un involucro sottile sopra lo stesso programma: serve agli agenti di sviluppo e ad altri progetti; il kernel di DreamForge può chiamare il comando direttamente.
