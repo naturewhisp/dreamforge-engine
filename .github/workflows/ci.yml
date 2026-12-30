@@ -2,6 +2,8 @@ name: Verifica
 
 on:
   push:
+    # Servono solo ad avviare una gara (gara.yml): lo stesso codice è già verificato sul suo branch.
+    branches-ignore: ['gara/**', 'controllo/**']
   pull_request:
 
 permissions:

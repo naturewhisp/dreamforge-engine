@@ -104,6 +104,18 @@
         "regression_tolerance": 0.1
       },
       "closed": "Vinta il 30 dicembre 2026, adottata nella regola «tolleranza»"
+    },
+    {
+      "id": "q4_molto_larga",
+      "name": "Perdonare fino a 0,20 in un aspetto, invece di 0,10",
+      "run": ["node", "adapters/levels/start.ts", "examples/tetti-al-tramonto"],
+      "first_seed": 21,
+      "current": {
+        "regression_tolerance": 0.1
+      },
+      "challenger": {
+        "regression_tolerance": 0.2
+      }
     }
   ]
 }

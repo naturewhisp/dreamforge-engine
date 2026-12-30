@@ -8,8 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { DECISIVE } from './evidence.ts';
 import { openProject, readings, type Reading } from './project.ts';
-import { startsOf } from './race.ts';
-import { PATIENCE, raceState, STAKE } from './race_state.ts';
+import { stateOf } from './race.ts';
+import { PATIENCE, STAKE } from './race_state.ts';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--collect');
@@ -44,15 +44,16 @@ for (const folder of folders) {
     console.log(`${INDENT}${then}`);
   }
   if (project.races.length > 0) console.log(`\nManopole. Per girarne una bastano ${STAKE} a 1: si può tornare indietro.\n`);
-  for (const { id, name, better, closed } of project.races) {
-    const race = raceState(startsOf(folder, id), better);
+  for (const entry of project.races) {
+    const { name, closed } = entry;
+    const race = stateOf(folder, entry);
     console.log(`${closed ? 'CHIUSA' : race.state.toUpperCase()}: ${name}`);
     console.log(`${INDENT}${closed ? `${closed}. ` : ''}${race.starts} partenze su ${PATIENCE} al massimo, ${odds(race)}`);
   }
   // Prima ciò che è rotto, poi ciò che si decide con meno dati.
   const urgent = list.filter(({ state }) => state === 'smentito' || state === 'peggiorato');
   const [near] = list.filter(({ left }) => left !== null).sort((a, b) => a.left! - b.left!);
-  const open = project.races.filter(({ id, better, closed }) => !closed && raceState(startsOf(folder, id), better).state === 'in corso');
+  const open = project.races.filter((entry) => !entry.closed && stateOf(folder, entry).state === 'in corso');
   if (urgent.length + open.length > 0 || near) console.log('\nChe cosa conviene fare adesso');
   for (const { name, then } of urgent) console.log(`- ${name}: no. ${then}`);
   if (near) console.log(`- La risposta più vicina: «${near.name}», con circa ${count(near.left!, near.unit)} in più.`);

@@ -1,0 +1,121 @@
+# Una gara divisa su tante macchine (ADR-037): una per partenza, fino a venti insieme, gratis perché il repository è pubblico.
+#
+# Si avvia dalla pagina Actions, «Gara», «Run workflow». Oppure con un push su `gara/<nome>`, o su `controllo/<nome>` per
+# rifare le partenze già note e vedere se queste macchine danno gli stessi numeri.
+#
+# Non scrive nel repository. I risultati restano sulla pagina dell'esecuzione, e si mettono nel registro con
+#   gh run download <numero> -n risultati -D runs/gara
+#   npm run race -- --race <nome> --collect runs/gara
+name: Gara
+run-name: "Gara: ${{ inputs.race || (github.event_name == 'push' && github.ref_name) || 'la prima aperta' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      race:
+        description: 'Nome della gara (vuoto: la prima aperta)'
+        type: string
+        default: ''
+      starts:
+        description: 'Quante partenze (oltre 15 non servono)'
+        type: string
+        default: '15'
+      again:
+        description: 'Rifai le partenze già note, per controllare le macchine'
+        type: boolean
+        default: false
+  push:
+    branches: ['gara/**', 'controllo/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gara-${{ inputs.race || github.ref_name }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - id: plan
+        env:
+          RACE: ${{ inputs.race }}
+          STARTS: ${{ inputs.starts || '15' }}
+          AGAIN: ${{ inputs.again }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            RACE="${GITHUB_REF_NAME#*/}"
+            if [[ "$GITHUB_REF_NAME" == controllo/* ]]; then AGAIN=true; fi
+          fi
+          args=(--plan --starts "$STARTS")
+          if [ -n "$RACE" ]; then args+=(--race "$RACE"); fi
+          if [ "$AGAIN" = true ]; then args+=(--again); fi
+          plan=$(npm run -s race -- "${args[@]}")
+          echo "$plan"
+          echo "plan=$plan" >> "$GITHUB_OUTPUT"
+
+  partenza:
+    needs: piano
+    if: ${{ fromJSON(needs.piano.outputs.plan).seeds[0] }}
+    name: partenza ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      # Una partenza fallita lascia un buco, e il conto si ferma lì finché non la si rifà: niente partenze scomode che spariscono.
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(needs.piano.outputs.plan).seeds }}
+    env:
+      PROJECT: ${{ fromJSON(needs.piano.outputs.plan).project }}
+      RACE: ${{ fromJSON(needs.piano.outputs.plan).race }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run -s race -- "$PROJECT" --race "$RACE" --only ${{ matrix.seed }} --into arrivi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: partenza-${{ matrix.seed }}
+          path: arrivi
+          if-no-files-found: error
+
+  verdetto:
+    needs: [piano, partenza]
+    if: ${{ !cancelled() && needs.partenza.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROJECT: ${{ fromJSON(needs.piano.outputs.plan).project }}
+      RACE: ${{ fromJSON(needs.piano.outputs.plan).race }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: partenza-*
+          path: arrivi
+          merge-multiple: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: risultati
+          path: arrivi
+      - run: |
+          mkdir -p arrivi
+          for file in arrivi/*.json; do cat "$file"; echo; done
+          npm run -s race -- "$PROJECT" --race "$RACE" --collect arrivi 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
