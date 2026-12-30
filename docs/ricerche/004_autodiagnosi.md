@@ -24,6 +24,8 @@ Il vantaggio è che si può guardare dopo ogni partita. Con le statistiche solit
 
 Vale per una persona sola: con altre persone può cambiare.
 
+E la prima gara tra regole si è chiusa mentre si lavorava ad altro: `Q3` più tollerante vince dopo 7 partenze, 6 volte su 7, +3,8 punti in media.
+
 ## Collaudo: guastare gli strumenti di proposito
 
 | | Domanda | Risultato | Previsione |

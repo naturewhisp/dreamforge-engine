@@ -835,6 +835,8 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 5. **Le regole gareggiano mentre si lavora.** Ogni progetto parte comunque da più punti (ADR-032): alcune partenze usano la sfidante. Così provare una regola non costa lavoro in più.
 6. **L'autodiagnosi gira le manopole, non tocca l'esame.** Risposte banali, asticelle, casi noti e suite riservate cambiano solo con una decisione scritta, come questa.
 
+**La prima gara si è già chiusa**, mentre si scriveva questo documento. `Q3` che perdona fino a 0,10 in un aspetto, invece di 0,02, vince dopo 7 partenze: 6 volte su 7, in media 3,8 punti in più, 8,7 a 1. Nelle cinque partenze misurate aspetto per aspetto nessuno ci perde più di un punto in media, e il guadagno viene soprattutto dal ritmo (da 55 a 68), non dalla difficoltà, che è la misura di cui non ci fidiamo. **Con la conferma di questa decisione la tolleranza passa a 0,10.** L'ADR-032 chiedeva una ventina di partenze, ma prima di sapere quante ne servono per una manopola che si può rimettere com'era.
+
 **Che cosa non fa.** Non inventa strumenti né sfidanti nuovi: quello è il lavoro della notte. Non decide che cosa è divertente.
 
 **Limiti.** Le scommesse suppongono che i dati non si ripetano: le partite della stessa persona si somigliano, quindi i verdetti di oggi valgono per lei. Sono anche più prudenti del necessario: riconoscono meno effetti veri di un esame a numero di prove fissato [F53].
