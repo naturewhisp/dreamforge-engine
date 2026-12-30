@@ -1,0 +1,32 @@
+{
+  "written_at": "2026-12-30",
+  "note": "Domande scritte prima del motore di ricerca e del vocabolario dei concetti. Le prime dodici servono a metterlo a punto, le altre dodici si guardano una volta sola. Chi scrive domande, risposte e motore è la stessa persona: è un limite.",
+  "tuning": [
+    { "ask": "come faccio a sapere se chi gioca può restare intrappolato senza uscita?", "answers": ["dreamforge:.*adr-018", "dreamforge:docs/01.*#5-4", "dreamforge:docs/09.*vicol", "cymatica:tools/escape_routes/.*", "cymatica:docs/m3/gate.md#1-vie"] },
+    { "ask": "quanto tempo serve a una persona per reagire a un pericolo che compare?", "answers": ["cymatica:.*[Rr]eaction.*", "cymatica:docs/research/M4_Simulated_Player_Research.md#5", "dreamforge:docs/01.*#5-4", "cymatica:docs/m3/gate.md#1-vie"] },
+    { "ask": "quale modello linguistico scartare perché sbaglia il formato delle risposte?", "answers": ["dreamforge:docs/01.*#6-1", "dreamforge:.*adr-019", "aura:docs/phase6/HARDWARE_COMPATIBILITY_MATRIX.md#12.*"] },
+    { "ask": "possiamo far parlare un personaggio senza pagare licenze scomode?", "answers": ["aura:docs/TTS_VOICE_FEASIBILITY.md#(1-esito|11-4|11-9|9-|8-).*"] },
+    { "ask": "che cosa succede se la scheda video non è disponibile sul computer del giocatore?", "answers": ["aura:docs/phase6/HARDWARE_COMPATIBILITY_MATRIX.md#(3-3|3-4|3-5|10-2|10-3).*", "aura:docs/phase6/INFERENCE_RUNTIME_CONTRACT.md#.*(fallback|backend).*"] },
+    { "ask": "perché gli agenti non discutono tra loro?", "answers": ["dreamforge:.*adr-012", "dreamforge:docs/01.*#(3-2|4-9)", "dreamforge:.*adr-013"] },
+    { "ask": "come evitiamo che un livello nuovo peggiori qualcosa che andava bene?", "answers": ["dreamforge:.*adr-016", "dreamforge:docs/01.*#4-8"] },
+    { "ask": "la musica può cambiare velocità durante una partita senza disturbare?", "answers": ["cymatica:.*Tempo_Ramp.*", "cymatica:.*Ramp_Over_C.*", "cymatica:.*rampa-di-tempo.*"] },
+    { "ask": "come si misura quanto è forte il volume percepito di un brano?", "answers": ["cymatica:.*loudness.*", "cymatica:.*Audio_Safety_Design.*"] },
+    { "ask": "che cosa si salva di una partita per poterla rivedere identica?", "answers": ["dreamforge:.*adr-023", "dreamforge:docs/04.*#10-1", "dreamforge:.*adr-021", "cymatica:.*replay.*", "aura:.*REPLAY_SCHEMA.*"] },
+    { "ask": "come si decide se un'idea piace, senza farsi influenzare?", "answers": ["dreamforge:.*adr-024", "dreamforge:docs/08.*", "cymatica:.*(listening|Listening|Blind|cieco).*"] },
+    { "ask": "quali librerie esterne usa il motore musicale e con che licenza?", "answers": ["cymatica:docs/dependencies.md#.*", "cymatica:docs/adr/0001.*"] }
+  ],
+  "reserved": [
+    { "ask": "quanto deve essere difficile un livello all'inizio e alla fine?", "answers": ["dreamforge:docs/04.*#10-concept.*", "cymatica:DESIGN.md#(19-5|20-1).*", "dreamforge:docs/07.*", "cymatica:docs/m3/generator.md#.*"] },
+    { "ask": "come si distribuisce un gioco su Windows con installazione e aggiornamenti?", "answers": ["aura:docs/phase6/WINDOWS_INSTALLER_AND_UPDATE_SPEC.md#.*", "aura:docs/RELEASE_PROCESS.md#.*", "aura:docs/phase6/RELEASE_PIPELINE_SPEC.md#.*"] },
+    { "ask": "il gioco funziona anche su telefono? che cosa manca?", "answers": ["aura:docs/ANDROID_INSTALL_GUIDE.md#.*", "aura:docs/phase6/ANDROID_READINESS_SPEC.md#.*", "aura:docs/phase6/HARDWARE_COMPATIBILITY_MATRIX.md#(4-|9-).*"] },
+    { "ask": "un programma che gioca da solo quanto somiglia a una persona vera?", "answers": ["cymatica:docs/research/M4_Simulated_Player_Research.md#.*", "dreamforge:docs/01.*#5-4", "dreamforge:docs/07.*"] },
+    { "ask": "si sentono scatti e interruzioni nell'audio: come lo scopriamo?", "answers": ["cymatica:.*Glitch.*", "cymatica:.*glitch.*", "cymatica:.*underrun.*"] },
+    { "ask": "quanta memoria della scheda video resta libera per disegnare?", "answers": ["dreamforge:docs/01.*#(6-2|6-4)", "dreamforge:AGENTS.md#memoria-gpu", "dreamforge:docs/06.*"] },
+    { "ask": "come proteggere le orecchie di chi ascolta in cuffia?", "answers": ["cymatica:.*Audio_Safety_Design.*", "cymatica:docs/adr/0004.*", "cymatica:.*safe-listening.*"] },
+    { "ask": "come fa il personaggio avversario a mentire al giocatore?", "answers": ["aura:ARCHITECTURE.md#(5-6|deception).*", "aura:AURA_TGDD.*(deception|inganno|cedimento|trappola|hard-mode).*"] },
+    { "ask": "quando conviene addestrare i pesi del modello invece di scrivere istruzioni migliori?", "answers": ["dreamforge:.*adr-(008|014|027)", "dreamforge:docs/02.*#m5.*", "dreamforge:docs/01.*#7-3"] },
+    { "ask": "che cosa rende riconoscibile lo stile visivo di un gioco?", "answers": ["cymatica:DESIGN.md#.*(visiv|visual|identita|art|firma|palette|stile).*", "cymatica:docs/M3_D-M3-01_Proposal.md#.*", "cymatica:docs/m3/visual.md#.*"] },
+    { "ask": "come scarichiamo un file grande in modo sicuro, senza che arrivi rovinato?", "answers": ["aura:docs/phase6/PHASE_6_4C.*", "aura:docs/phase6/PHASE_6_4_ACQ.*", "aura:docs/phase6/MODEL_LIFECYCLE_SPEC.md#(6-2|6-4).*", "aura:docs/phase6/MODEL_MANIFEST_SPEC.md#.*"] },
+    { "ask": "chi ha l'ultima parola se il giudizio visivo e le misure non sono d'accordo?", "answers": ["dreamforge:.*adr-010", "dreamforge:docs/01.*#(4-5|5-2|1-1)"] }
+  ]
+}
