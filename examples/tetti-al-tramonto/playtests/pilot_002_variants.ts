@@ -10,7 +10,7 @@ import { compile, decompile, type Blueprint, type Step } from '../../../agent-ru
 
 const folder = new URL('../', import.meta.url);
 const concept = JSON.parse(readFileSync(new URL('concept.json', folder), 'utf8')) as GameConcept;
-const published = (JSON.parse(readFileSync(new URL('levels/versions.json', folder), 'utf8')) as { label: string; level: Level }[]).at(-1)!.level;
+const published = (JSON.parse(readFileSync(new URL('levels/versions.json', folder), 'utf8')) as { label: string; level: Level }[]).find(({ label }) => label === 'Da sola')!.level;
 
 /** Passaggi da cambiare, contati dal primo salto. */
 type Edits = Record<number, Partial<Step>>;

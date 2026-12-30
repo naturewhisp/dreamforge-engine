@@ -6,6 +6,7 @@ export { checkScene } from './scene.ts';
 export { SCHEMA_NAMES, validateContract, type ContractError, type SchemaName } from './schema.ts';
 export { visibleFraction } from './visibility.ts';
 export { DISTANCE_TOLERANCE, MIN_VISIBLE, VERIFIER_VERSION, verify, type Target, type VerifyOptions, type VisibleRequest } from './verifier.ts';
+export { aimOf, type Aim } from './game/aim.ts';
 export { checkLevel } from './game/level.ts';
 export { applyLevelDelta, applyLevelOperations, levelHash, type ApplyLevelResult, type LevelDeltaError } from './game/level_delta.ts';
 export { PlayRecorder, type PlayRecord } from './game/play_record.ts';

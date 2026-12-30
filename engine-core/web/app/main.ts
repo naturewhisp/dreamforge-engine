@@ -1,3 +1,4 @@
+import { aimOf } from '../src/game/aim.ts';
 import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
 import { GameSimulation, TICK_RATE, type GameEvent, type GameState, type Input } from '../src/game/simulation.ts';
 import type { Level } from '../src/game/types.ts';
@@ -58,9 +59,12 @@ function start(saved: { version?: number; blind?: boolean }): void {
   /** Registra la partita di una persona. Resta in memoria finché non decide di salvarla. */
   let recorder: PlayRecorder | null = null;
   let lastPlay: PlayRecord | null = null;
-  /** Ultima superficie toccata, e cadute contate per superficie di partenza. */
+  /** Ultima superficie toccata, e cadute contate per superficie di partenza e per come sono finite. */
   let ground = 'platform_00';
   let falls = new Map<string, number>();
+  /** Un salto, la sua mira in gradi e se è finito male. L'ultimo resta aperto finché non si atterra. */
+  let jumps: { from: string; degrees: number; fell: boolean }[] = [];
+  let flying: (typeof jumps)[number] | null = null;
   /** Una riga per ogni partita della prova alla cieca. */
   const recap: string[] = [];
   let mode: 'menu' | 'playing' | 'party' = 'menu';
@@ -78,7 +82,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
     $('aspects').hidden = $('watch').hidden = blind;
     $('swap').hidden = TRIAL === null;
     $('swap').textContent = blind ? 'Rivedi le tre versioni con i voti' : 'Torna alla prova alla cieca';
-    $('recap').hidden = !blind || recap.length === 0;
+    $('recap').hidden = recap.length === 0;
     $('recap').querySelector('textarea')!.value = recap.join('\n');
     $('versions').replaceChildren(...(blind ? TRIAL!.levels : VERSIONS).map((entry, index) => {
       const [button, big] = [document.createElement('button'), document.createElement('b')];
@@ -111,15 +115,17 @@ function start(saved: { version?: number; blind?: boolean }): void {
   /** Una partita in una riga: com'è finita, quanto è durata, da dove si è caduti. */
   const tell = ({ outcome }: PlayRecord): string => {
     const time = number(outcome.ticks / TICK_RATE);
-    const spots = [...falls].sort(([, a], [, b]) => b - a).map(([id, count]) => `${count} ${place(id)}`);
+    const spots = [...falls].sort(([, a], [, b]) => b - a).map(([where, count]) => `${count} ${where}`);
+    // Il numero del tetto e i gradi di errore: è ciò che serve a tarare il giocatore simulato.
+    const aims = jumps.map(({ from, degrees, fell }) => `${from.startsWith('ledge') ? 't' : ''}${Number(from.split('_')[1])} ${degrees < 0 ? '' : '+'}${degrees}${fell ? ' caduto' : ''}`);
     const coins = outcome.collected.length > 0 ? `, ${plural(outcome.collected.length, 'moneta', 'monete')}` : '';
-    return `${current().label}: ${outcome.status === 'completed' ? `lanterna in ${time} s` : `lasciato dopo ${time} s`}${coins}, ${plural(outcome.deaths, 'caduta', 'cadute')}${spots.length > 0 ? `: ${spots.join(', ')}` : ''}`;
+    return `${current().label}: ${outcome.status === 'completed' ? `lanterna in ${time} s` : `lasciato dopo ${time} s`}${coins}, ${plural(outcome.deaths, 'caduta', 'cadute')}${spots.length > 0 ? `: ${spots.join(', ')}` : ''}${aims.length > 0 ? `\n  mira: ${aims.join(', ')}` : ''}`;
   };
 
   const openMenu = (title: string, lead: string) => {
     if (recorder) {
       lastPlay = recorder.finish(`play_${Date.now().toString(36)}`, sim.state);
-      if (blind) recap.push(tell(lastPlay));
+      recap.push(tell(lastPlay));
     }
     $('save').hidden = !lastPlay;
     recorder = null;
@@ -137,6 +143,8 @@ function start(saved: { version?: number; blind?: boolean }): void {
     happened = [];
     ground = 'platform_00';
     falls = new Map();
+    jumps = [];
+    flying = null;
     tape = simulated ? VERSIONS[selected]!.tour.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
     recorder = simulated ? null : new PlayRecorder(current().level.level_id, current().level_hash);
     $('ghost').hidden = !simulated;
@@ -218,7 +226,19 @@ function start(saved: { version?: number; blind?: boolean }): void {
         sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : recorder!.push(readInput()));
         for (const event of sim.events) {
           sound.play(event);
-          if (event === 'death') falls.set(ground, (falls.get(ground) ?? 0) + 1);
+          if (event === 'jump') {
+            const aim = tape ? null : aimOf(sim.level.scene.entities, ground, sim.feet, sim.state.velocity);
+            flying = aim && { from: ground, degrees: aim.degrees, fell: false };
+            if (flying) jumps.push(flying);
+          }
+          if (event === 'land') flying = null;
+          if (event === 'death') {
+            if (flying) flying.fell = true;
+            flying = null;
+            const { transform: { position, scale } } = sim.level.scene.entities.find(({ id }) => id === ground)!;
+            const where = `${place(ground)} ${before.position[1] < position[1] + scale[1] / 2 ? 'nel vuoto' : 'sugli spuntoni'}`;
+            falls.set(where, (falls.get(where) ?? 0) + 1);
+          }
           happened.push({ tick: sim.state.tick, event });
           if (event === 'land' || event === 'collect' || event === 'death') view.burst(event);
           if (event === 'complete') {

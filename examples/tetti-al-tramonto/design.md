@@ -19,10 +19,13 @@ Attraversi una città sospesa saltando da un tetto all'altro, prima che faccia b
 | 2026-12-28 | Il giocatore simulato prende le monete; festa alla lanterna | partita filmata e riguardata | fatto |
 | 2026-12-30 | Accorciare i due salti che superano il 45% di fallimenti | risposta di chi ha giocato, misura del motore | tenuto, ma da solo non cambia il voto |
 | 2026-12-30 | Più ostacoli al posto dei tratti vuoti | risposta di chi ha giocato, [ricerca 001](../../docs/ricerche/001_salti_e_ostacoli.md) | preferito alla cieca: 5 contro 4 |
+| 2026-12-30 | La preferita alla cieca diventa la versione corrente, «Con te»; quella del ciclo automatico si chiama «Da sola» | 5 contro 4 alla cieca | fatto |
+| 2026-12-30 | Primo salto di spigolo, dal tetto 3, da 3,57 a 2,5 m: perdona 14 gradi di mira invece di 8 | sette cadute su dieci lì, [lezione 003](lessons/003_spigolo_contro_spigolo.md) | fatto, da riprovare |
 | 2026-12-30 | Musica generata da Cymatica, seme 100 | chi ha giocato, dopo il video: «non ci sta male» | in prova nella pagina |
 | 2026-12-30 | Cercare altre coppie di elementi da combinare, come moneta e ostacolo | motivo dato da chi ha giocato, [lezione 001](lessons/001_combinare_non_aggiungere.md) | da fare |
 
 ## Domande aperte
 
-- Il primo salto di spigolo, dal tetto 3, va accorciato perché insegni? Oggi perdona 8 gradi di mira contro i 20 di un salto diritto ([lezione 003](lessons/003_spigolo_contro_spigolo.md)).
+- Con il salto del tetto 3 più corto si cade meno, e il livello resta divertente? Risponde chi gioca.
+- Di quanti gradi sbaglia davvero la mira chi gioca? La pagina ora lo misura a ogni salto.
 - Che cosa rende questo gioco diverso dagli altri? "Prima che faccia buio" oggi è solo una frase: la luce non cambia mai. Potrebbe essere l'idea originale da sviluppare.

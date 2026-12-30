@@ -23,7 +23,7 @@ test('il gioco dimostrativo si apre: impronte giuste, e le partite mostrate arri
 
 test('il prototipo mostra ciò che è stato misurato', () => {
   const game = openGame(fileURLToPath(new URL('../../examples/tetti-al-tramonto', import.meta.url)));
-  assert.deepEqual(game.versions.map(({ label, total }) => [label, Math.round(total * 100)]), [['Prima', 34], ['A metà', 60], ['Ultima', 89]]);
+  assert.deepEqual(game.versions.map(({ label, total }) => [label, Math.round(total * 100)]), [['Prima', 34], ['A metà', 60], ['Da sola', 89], ['Con te', 89]]);
 });
 
 test('un livello cambiato dopo la misura, una partita che non arriva e regole diverse vengono rifiutati', () => {

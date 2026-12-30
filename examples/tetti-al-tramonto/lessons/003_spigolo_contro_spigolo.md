@@ -23,4 +23,4 @@ Di fronte la larghezza del vuoto non cambia niente, finché ci si arriva. Di spi
 
 **Come usarla.** Il primo salto di spigolo di un gioco va corto, così insegna. Per renderlo più facile senza accorciarlo si può girare la piattaforma, o allargarla. La difficoltà va misurata in gradi di mira, non solo in metri.
 
-**Quando non vale, e che cosa non torna.** Gli ultimi salti di spigolo sono ancora più stretti, ± 4°, eppure lì non è caduto quasi mai. Forse a quel punto aveva imparato, o la vista era già girata nella direzione giusta, mentre dal tetto 3 si svolta subito dopo gli spuntoni. Da provare.
+**Quando non vale, e che cosa non torna.** Gli ultimi salti di spigolo sono ancora più stretti, ± 4°, eppure lì non è caduto quasi mai. Forse a quel punto aveva imparato, o la vista era già girata nella direzione giusta, mentre dal tetto 3 si svolta subito dopo gli spuntoni. Da provare: la pagina ora registra la mira di ogni salto.
