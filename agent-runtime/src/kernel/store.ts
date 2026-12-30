@@ -11,8 +11,13 @@ export class Store {
 
   constructor(path: string) {
     this.db = new DatabaseSync(path, { timeout: 5000 });
-    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
-    this.db.exec(readFileSync(new URL('schema.sql', import.meta.url), 'utf8'));
+    try {
+      this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
+      this.db.exec(readFileSync(new URL('schema.sql', import.meta.url), 'utf8'));
+    } catch (error) {
+      this.db.close();
+      throw error;
+    }
   }
 
   close(): void {

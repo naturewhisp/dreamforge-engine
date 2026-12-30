@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { concept, mandate } from './kernel_helpers.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'studio-'));
-after(() => rmSync(folder, { recursive: true, force: true }));
+// Su Windows il file di un processo appena ucciso può restare occupato per un attimo.
+after(() => rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
 const studio = fileURLToPath(new URL('../src/studio.ts', import.meta.url));
 writeFileSync(join(folder, 'concept.json'), JSON.stringify(concept));
 writeFileSync(join(folder, 'mandate.json'), JSON.stringify(mandate({ max_tasks: 3, max_attempts_per_task: 3 })));
@@ -27,8 +28,11 @@ test('ucciso a metà e rilanciato, lo studio consegna lo stesso livello', async 
     await new Promise((resolve) => setTimeout(resolve, 100));
     try {
       const store = new Store(join(folder, 'killed', 'studio.sqlite'));
-      measured = store.events('run_0001').filter(({ event }) => event.type === 'attempt_checked').length;
-      store.close();
+      try {
+        measured = store.events('run_0001').filter(({ event }) => event.type === 'attempt_checked').length;
+      } finally {
+        store.close();
+      }
     } catch { /* il file non c'è ancora o è occupato */ }
   }
   child.kill('SIGKILL');
