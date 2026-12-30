@@ -1,13 +1,13 @@
 /**
  * Prova per l'ADR-024: gli ingredienti del divertimento che il motore può misurare. Non dicono se un
  * livello diverte: descrivono che cosa succede a chi gioca, secondo per secondo, e danno a chi giudica
- * qualcosa di preciso su cui ragionare. Uso: `node tools/spikes/experience_curve.ts [versions.json]`.
+ * qualcosa di preciso su cui ragionare. Uso: `node tools/spikes/experience_curve.ts <versions.json di un gioco>`.
  */
 import { readFileSync } from 'node:fs';
 import { GameSimulation, playtest, TICK_RATE, type EdgeReport, type Level } from '@dreamforge/engine-web';
 
 interface Version { label: string; level: Level; tour: { tape: [number, number, number, number][] } }
-const file = process.argv[2] ?? new URL('../../examples/games/rooftops/versions.json', import.meta.url);
+const file = process.argv[2] ?? new URL('../../examples/demo_game/levels/versions.json', import.meta.url);
 const versions = JSON.parse(readFileSync(file, 'utf8')) as Version[];
 
 /** Un passaggio è una novità se chi gioca non ne ha ancora visto uno così. */

@@ -30,10 +30,10 @@ const slug = (title: string): string => title.toLowerCase().normalize('NFD').rep
 function kindOf(path: string, title: string): Kind {
   if (/prompt/i.test(path)) return 'prompt';
   if (/experiments?\//i.test(path)) return 'esperimento';
-  if (/(^|\/)lezioni\//i.test(path)) return 'lezione';
+  if (/(^|\/)(lezioni|lessons)\//i.test(path)) return 'lezione';
   if (/(^|\/)adr/i.test(path) || /^ADR-\d/.test(title)) return 'decisione';
   if (/research|ricerc/i.test(path)) return 'ricerca';
-  if (/risultati|evidence|listening|results|review|progress/i.test(path)) return 'risultati';
+  if (/risultati|playtests|evidence|listening|results|review|progress/i.test(path)) return 'risultati';
   if (/AGENTS|rules|contratt|contract/i.test(path)) return 'regole';
   return 'progetto';
 }

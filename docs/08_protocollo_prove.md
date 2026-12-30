@@ -30,7 +30,7 @@ I semi stanno in `benchmarks/human_trial.json`. Finché `open` vale `false`, i c
 
 1. Il responsabile mette `open` a `true` con un commit.
 2. Si generano i tre livelli con la configurazione da valutare e si annota il commit.
-3. **Previsione sigillata.** Il Critic scrive in `benchmarks/taste/` che cosa risponderanno le persone a ogni domanda e in quale secondo si annoieranno. Si fa un commit prima della prima partita, e il file non si tocca più. Chi gioca non lo legge.
+3. **Previsione sigillata.** Il Critic scrive nella cartella `playtests/` del gioco che cosa risponderanno le persone a ogni domanda e in quale secondo si annoieranno. Si fa un commit prima della prima partita, e il file non si tocca più. Chi gioca non lo legge.
 4. Ogni persona gioca due minuti di riscaldamento, poi A, B e C in ordine diverso dalle altre. Può smettere quando vuole.
 5. A fine partita preme **Salva l'ultima partita**. Il file contiene solo comandi e risultati, nessun dato personale, e resta sul suo dispositivo finché non lo consegna.
 6. Risponde alle domande del §4 dopo ogni livello, prima di vedere i voti automatici.

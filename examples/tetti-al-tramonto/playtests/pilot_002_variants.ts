@@ -2,15 +2,15 @@
  * Prova per l'ADR-024: dalle risposte di chi ha giocato a due varianti da rigiocare. Chi ha provato
  * l'ultima versione si è annoiato dove non c'erano ostacoli e innervosito ai salti troppo lunghi alla fine.
  * Una cosa alla volta: prima si accorciano i salti, poi la difficoltà torna con gli ostacoli.
- * Uso: `node tools/spikes/taste_variants.ts [file di uscita]`. Dura circa tre minuti.
+ * Uso: `node examples/tetti-al-tramonto/playtests/pilot_002_variants.ts [file di uscita]`. Dura circa tre minuti.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { evaluateLevel, GameSimulation, levelHash, playtest, TICK_RATE, tour, type GameConcept, type Level } from '@dreamforge/engine-web';
-import { compile, decompile, type Blueprint, type Step } from '../../agent-runtime/src/blueprint.ts';
+import { compile, decompile, type Blueprint, type Step } from '../../../agent-runtime/src/blueprint.ts';
 
-const folder = new URL('../../examples/games/rooftops/', import.meta.url);
+const folder = new URL('../', import.meta.url);
 const concept = JSON.parse(readFileSync(new URL('concept.json', folder), 'utf8')) as GameConcept;
-const published = (JSON.parse(readFileSync(new URL('versions.json', folder), 'utf8')) as { label: string; level: Level }[]).at(-1)!.level;
+const published = (JSON.parse(readFileSync(new URL('levels/versions.json', folder), 'utf8')) as { label: string; level: Level }[]).at(-1)!.level;
 
 /** Passaggi da cambiare, contati dal primo salto. */
 type Edits = Record<number, Partial<Step>>;

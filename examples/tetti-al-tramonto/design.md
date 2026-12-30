@@ -18,10 +18,10 @@ Attraversi una città sospesa saltando da un tetto all'altro, prima che faccia b
 |---|---|---|---|
 | 2026-12-28 | Il giocatore simulato prende le monete; festa alla lanterna | partita filmata e riguardata | fatto |
 | 2026-12-30 | Accorciare i due salti che superano il 45% di fallimenti | risposta di chi ha giocato, misura del motore | tenuto, ma da solo non cambia il voto |
-| 2026-12-30 | Più ostacoli al posto dei tratti vuoti | risposta di chi ha giocato, [ricerca 001](../../../docs/ricerche/001_salti_e_ostacoli.md) | preferito alla cieca: 5 contro 4 |
-| 2026-12-30 | Cercare altre coppie di elementi da combinare, come moneta e ostacolo | motivo dato da chi ha giocato, [lezione 001](../../../docs/lezioni/001_combinare_non_aggiungere.md) | da fare |
+| 2026-12-30 | Più ostacoli al posto dei tratti vuoti | risposta di chi ha giocato, [ricerca 001](../../docs/ricerche/001_salti_e_ostacoli.md) | preferito alla cieca: 5 contro 4 |
+| 2026-12-30 | Cercare altre coppie di elementi da combinare, come moneta e ostacolo | motivo dato da chi ha giocato, [lezione 001](lessons/001_combinare_non_aggiungere.md) | da fare |
 
 ## Domande aperte
 
-- Perché si cade dal tetto 3? Forse sul telefono in verticale la svolta si vede tardi ([lezione 002](../../../docs/lezioni/002_giocatore_simulato_senza_occhi.md)).
+- Perché si cade dal tetto 3? Forse sul telefono in verticale la svolta si vede tardi ([lezione 002](lessons/002_giocatore_simulato_senza_occhi.md)).
 - Che cosa rende questo gioco diverso dagli altri? "Prima che faccia buio" oggi è solo una frase: la luce non cambia mai. Potrebbe essere l'idea originale da sviluppare.

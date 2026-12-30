@@ -39,6 +39,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 027 | Il metodo di apprendimento si sceglie con una gara | Accettata |
 | 028 | La documentazione è la memoria, e passa da un gioco al successivo | Proposta |
 | 029 | Gli agenti giocano: tre giocatori e una persona | Proposta |
+| 030 | DreamForge è il generatore, i giochi sono prodotti | Accettata |
+| 031 | Gli altri progetti offrono servizi, a cominciare dalla musica | Proposta |
 
 ---
 
@@ -472,7 +474,7 @@ La lettura è una sola: un modello **non sa** giudicare il divertimento di un gi
 
 **Alternative.** Lasciare tutto alle persone: corretto ma lento, e gli agenti lavorano di notte senza un'indicazione. Fidarsi del modello: le prove dicono di no.
 
-**Primo passo.** Un pilota con una persona: previsioni sigillate in `benchmarks/taste/pilot_001.json`, ingredienti misurati con `tools/spikes/experience_curve.ts`. I risultati delle misure stanno nel file sigillato, per non influenzare chi gioca. Nel protocollo `08` entrano la previsione sigillata del Critic, prima dell'apertura, e la dimensione a cui risponde ogni domanda.
+**Primo passo.** Un pilota con una persona: previsioni sigillate in `playtests/pilot_001.json` del gioco, ingredienti misurati con `tools/spikes/experience_curve.ts`. I risultati delle misure stanno nel file sigillato, per non influenzare chi gioca. Nel protocollo `08` entrano la previsione sigillata del Critic, prima dell'apertura, e la dimensione a cui risponde ogni domanda.
 
 **Esito del pilota, 2026-12-30.** Una persona sola, il responsabile: vale come prova del metodo, non come misura.
 
@@ -491,7 +493,7 @@ Le due risposte hanno mostrato tre difetti del voto automatico:
 2. **Non vede i vuoti.** Nell'ultima versione passano 14,1 secondi senza spuntoni né piattaforme mobili, e nessun aspetto lo dice.
 3. **Misura le piattaforme mobili in un solo istante di arrivo**, mentre la difficoltà può andare da 0 a oltre il 70% a seconda del momento.
 
-Da qui due varianti, una modifica alla volta (`tools/spikes/taste_variants.ts`). Fallimenti misurati su otto momenti di arrivo:
+Da qui due varianti, una modifica alla volta (`playtests/pilot_002_variants.ts` del gioco). Fallimenti misurati su otto momenti di arrivo:
 
 | Variante | Voto automatico | Fallimenti: media | massimo | Tratto più lungo senza ostacoli |
 |---|---:|---:|---:|---:|
@@ -512,9 +514,9 @@ Le ultime due hanno la stessa difficoltà e cambiano solo per gli ostacoli: gioc
 | Cadute vere | 3 | 5 | 2 |
 
 - **Il preferito era previsto**, ma l'errore medio sui voti è 0,4 punti, contro 0,33 di chi risponde sempre 4. Su questa misura la previsione **non batte la risposta banale** e resta consultiva.
-- **Il motivo non era previsto:** è piaciuta la combinazione di moneta e ostacolo, nata per caso ([lezione 001](lezioni/001_combinare_non_aggiungere.md)).
+- **Il motivo non era previsto:** è piaciuta la combinazione di moneta e ostacolo, nata per caso ([lezione 001](../examples/tetti-al-tramonto/lessons/001_combinare_non_aggiungere.md)).
 - **Il voto automatico preferiva quello sbagliato.**
-- **Le cadute sono nel posto sbagliato:** sette su dieci dal tetto 3, quasi nessuna sui salti che il simulatore riteneva più duri ([lezione 002](lezioni/002_giocatore_simulato_senza_occhi.md)).
+- **Le cadute sono nel posto sbagliato:** sette su dieci dal tetto 3, quasi nessuna sui salti che il simulatore riteneva più duri ([lezione 002](../examples/tetti-al-tramonto/lessons/002_giocatore_simulato_senza_occhi.md)).
 
 ---
 
@@ -588,7 +590,7 @@ Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si �
 | Imparare | Dreamer | lezioni, skill, prompt candidati |
 | Tenere la storia | kernel | registro e report |
 
-3. **Il documento di design è vivo.** Ogni cambiamento indica la prova che lo ha causato: una ricerca, una misura o la risposta di chi ha giocato. Se livello e documento non coincidono è un difetto, e si corregge uno dei due. Primo esempio: `examples/games/rooftops/design.md`.
+3. **Il documento di design è vivo.** Ogni cambiamento indica la prova che lo ha causato: una ricerca, una misura o la risposta di chi ha giocato. Se livello e documento non coincidono è un difetto, e si corregge uno dei due. Primo esempio: `examples/tetti-al-tramonto/design.md`.
 4. **La ricerca risponde a una domanda**, nata da una decisione da prendere. Formato ripreso da Cymatica: risposta breve, fonti con ciò che è stato letto davvero, che cosa non si è trovato, ipotesi da provare. Non è mai normativa.
 5. **Si guarda in tre direzioni:** passato (che cosa è stato provato e perché ha funzionato), presente (che cosa esiste e che cosa ne dice chi gioca), lontano (una fonte da un campo diverso: architettura, danza, musica).
 6. **Si prende il principio, non la forma.** Il design nomina i tre giochi più vicini e che cosa ha di diverso da ognuno. Nomi, personaggi, livelli e immagini altrui non entrano. Se la differenza non si riesce a scrivere, l'idea non è pronta.
@@ -672,7 +674,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 2. **Una biblioteca, due porte.** Chi sviluppa la usa via MCP (`search_docs`, `read_section`, `outline_docs`, `list_concepts`), da subito. Gli agenti interni chiamano la stessa libreria attraverso il kernel, senza MCP (ADR-004).
 3. **Conta che cosa si sta leggendo.** Una decisione accettata viene prima di un appunto, ciò che è sostituito va in fondo, e lo stato è sempre visibile.
 4. **Tre scaffali: gioco, studio, generale.** Una lezione nasce nel suo gioco. A fine progetto un'ultima notte rilegge tutto e propone quali far salire. Sale allo studio solo se è scritta in astratto e dice **per che cosa vale, con quale prova e che cosa la smentirebbe**. Diventa generale solo dopo aver aiutato un secondo gioco.
-5. **Le lezioni hanno un formato breve**, in `docs/lezioni/`. Le prime due vengono dal pilota.
+5. **Le lezioni hanno un formato breve** e stanno nel repository del loro gioco, in `lessons/`. Quelle promosse passano a DreamForge. Le prime due vengono dal pilota di "Tetti al tramonto".
 6. **Si riusano programmi e metodi interi** degli altri progetti, non pezzi copiati ([ricerca 002](ricerche/002_che_cosa_riusare.md)).
 
 **Come si sa se funziona.** Il secondo gioco si progetta due volte, con e senza lo scaffale dello studio, a parità di tempo. Se la memoria non aiuta, o fa danni, si vede lì.
@@ -729,3 +731,58 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 - Con il gioco fermo, l'agente non può dire se un passaggio è troppo veloce: quello lo misura la mano.
 
 **Alternative.** Un solo giocatore con il computer use: troppo lento per i salti. Addestrare una rete a giocare: possibile, ma impara a vincere, non a dire che cosa non si capisce.
+
+---
+
+## ADR-030: DreamForge è il generatore, i giochi sono prodotti
+
+**Stato:** Accettata il 2026-12-30: è una precisazione del responsabile del progetto.
+
+**Contesto.** "Tetti al tramonto" era cresciuto dentro DreamForge: livelli in `examples/`, prove in `benchmarks/`, titolo e testi nel codice della pagina. Così il generatore conosceva un solo prodotto e ogni nuovo gioco l'avrebbe gonfiato.
+
+**Decisione.**
+
+1. **Un gioco è un repository a sé**, con questa forma:
+
+| File o cartella | Contenuto |
+|---|---|
+| `dreamforge.json` | nome, testi, versione delle regole con cui è stato misurato |
+| `concept.json`, `mandate.json`, `design.md` | che gioco è e perché è cambiato |
+| `levels/` | versioni, impronte, partite dimostrative |
+| `playtests/` | previsioni sigillate e risposte delle persone |
+| `lessons/` | ciò che si è imparato in questo gioco |
+
+2. **Qui restano** motore, agenti, contratti, strumenti e lo scaffale dello studio. Più due cartelle in `examples/`: un gioco minuscolo per i test e **il prototipo**.
+3. **Il motore non contiene giochi.** La pagina è fatta di tre file: pagina, motore, dati del gioco. Lo stesso motore serve a tutti.
+4. **Un gioco dichiara le regole con cui è stato misurato.** Se il motore cambia regole, la costruzione si ferma e chiede di rimisurarlo.
+5. **Costruire controlla:** impronte, partite che arrivano in fondo, risultati dichiarati. Un livello ritoccato a mano dopo la misura non passa.
+
+**Perché il prototipo resta qui.** Il responsabile del progetto ha chiesto di valutarlo. A favore: tutte le misure pubblicate parlano di lui, i commit che datano le previsioni sigillate sono in questa storia, pesa meno di 300 kB e chi arriva vede un gioco vero. Contro: si rischia di mescolare di nuovo. Il rischio è coperto dal punto 3, controllato da un test: il motore non lo conosce. Ha la stessa forma dei giochi esterni, quindi portarlo fuori un giorno vuol dire spostare una cartella. **Dal secondo gioco in poi, un repository per ciascuno.**
+
+**Conseguenze.** Il ciclo dream lavora su un gioco e propone modifiche a DreamForge solo quando una lezione sale di scaffale. La biblioteca (ADR-028) legge anche i repository dei giochi.
+
+**Che cosa resta mescolato.** L'aspetto (tetti, lanterna, città al tramonto) e alcune parole della pagina sono ancora nel motore. Si separano con il secondo gioco, quando si vedrà che cosa cambia davvero: farlo adesso vorrebbe dire indovinare.
+
+---
+
+## ADR-031: gli altri progetti offrono servizi, a cominciare dalla musica
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Il responsabile del progetto propone che Cymatica esponga un MCP per generare musica. La prova di fattibilità c'è: il suo motore musicale compila su Linux con tre righe corrette e scrive 69 secondi di brano in 0,8 secondi, con la stessa impronta registrata su Windows ([ricerca 002](ricerche/002_che_cosa_riusare.md)). Cymatica prevede già un server MCP, ma per la valutazione, non per dare musica ad altri.
+
+**Decisione proposta.**
+
+1. **Il servizio appartiene a chi lo sa fare.** Il server vive nel repository di Cymatica e lo decide Cymatica, con le sue regole. DreamForge ne è un cliente, e funziona anche senza.
+2. **Prima il comando, poi la porta.** Al centro c'è un programma da riga di comando, `seme e richiesta in ingresso, WAV e scheda in uscita`. MCP è un involucro sottile sopra lo stesso programma: serve agli agenti di sviluppo e ad altri progetti; il kernel di DreamForge può chiamare il comando direttamente.
+3. **Si chiede un'intenzione, non delle note:** durata, carattere, tensione nel tempo. DreamForge conosce la curva di tensione di ogni livello: è la cosa più utile che può mandare.
+4. **Tre strumenti:** `compose` (genera), `describe` (tempo, sezioni e momenti forti, per sincronizzare), `render_stems` (le parti separate, se il gioco le mescola da solo).
+5. **Ogni brano è ripetibile:** nel gioco si salvano seme, versione e impronta, e accanto il file audio.
+
+**Che cosa Cymatica sa fare oggi.** Un brano da 60-90 secondi in forma A, B, A', scelto da un seme fra 1.536 profili. Non accetta ancora durata, carattere o tensione: il punto 3 è lavoro nuovo, da progettare lì.
+
+**Stesso schema per Aura:** la voce italiana, se un gioco la chiede.
+
+**MCP o A2A?** Generare un brano è uno strumento: si chiede e si riceve. Se un giorno Cymatica avrà un direttore musicale che ragiona, discute la richiesta e propone alternative, allora sarà un agente e A2A sarà la porta giusta (ADR-005).
+
+**Limiti.** Lo stile di Cymatica nasce per un altro genere: che stia bene altrove lo decide chi ascolta. Un servizio in più è un programma in più da installare e tenere aggiornato.

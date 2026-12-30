@@ -15,7 +15,7 @@ test('i semi riservati sono rifiutati finché la prova è chiusa', () => {
 
 test('il progettista a riga di comando non parte con un seme riservato', () => {
   const [seed] = humanTrial().reserved_seeds;
-  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../src/design_cli.ts', import.meta.url)), '--concept', 'examples/games/rooftops/concept.json', '--out', '/dev/null/x', '--seed', String(seed)], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../src/design_cli.ts', import.meta.url)), '--concept', 'examples/demo_game/concept.json', '--out', '/dev/null/x', '--seed', String(seed)], { encoding: 'utf8' });
   assert.equal(run.status, 2);
   assert.match(run.stderr, /riservato/);
 });

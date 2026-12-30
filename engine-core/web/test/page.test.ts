@@ -11,7 +11,8 @@ const app = (file: string) => fileURLToPath(new URL(`../app/${file}`, import.met
 
 interface Film { step(seconds: number): string }
 
-/** Apre la pagina vera con un orologio finto e la passa alla prova. `trial` sostituisce la prova alla cieca pubblicata. */
+/** Apre la pagina vera con un orologio finto e la passa alla prova. Il gioco è quello dimostrativo. */
+const DEMO = JSON.parse(readFileSync(new URL('../../../examples/demo_game/levels/versions.json', import.meta.url), 'utf8')) as { label: string }[];
 async function withPage(trial: unknown, run: (page: Page, problems: string[]) => Promise<void>): Promise<void> {
   const { outputFiles } = await build({ entryPoints: [app('main.ts')], bundle: true, write: false, format: 'esm', target: 'es2022', legalComments: 'none' });
   const browser = await launchBrowser();
@@ -22,7 +23,8 @@ async function withPage(trial: unknown, run: (page: Page, problems: string[]) =>
     await page.route('**/*', (route) => {
       const { host, pathname } = new URL(route.request().url());
       if (host !== 'game.local') return route.abort();
-      return pathname === '/game.js' ? route.fulfill({ contentType: 'text/javascript', body: outputFiles[0]!.text }) : route.fulfill({ contentType: 'text/html', body: readFileSync(app('index.html')) });
+      if (pathname === '/game.js') return route.fulfill({ contentType: 'text/javascript', body: '' });
+      return pathname === '/engine.js' ? route.fulfill({ contentType: 'text/javascript', body: outputFiles[0]!.text }) : route.fulfill({ contentType: 'text/html', body: readFileSync(app('index.html')) });
     });
     await page.addInitScript((given) => {
       let [clock, queue]: [number, FrameRequestCallback[]] = [0, []];
@@ -35,8 +37,8 @@ async function withPage(trial: unknown, run: (page: Page, problems: string[]) =>
         for (const one of run) one(clock * 1000);
         return (globalThis as unknown as { dreamforge: { mode(): string } }).dreamforge.mode();
       };
-      Object.assign(globalThis, { film: { step }, dreamforgeTrial: given });
-    }, trial);
+      Object.assign(globalThis, { film: { step }, dreamforgeGame: given });
+    }, { title: 'Gioco di prova', lead: 'Una frase.', versions: DEMO, trial });
     await page.goto('http://game.local/');
     await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')!.disabled);
     await run(page, problems);
@@ -78,7 +80,7 @@ test('il giocatore simulato arriva alla lanterna, si festeggia, e solo dopo torn
 }));
 
 test('la prova alla cieca non mostra voti né percorsi, e racconta dove si è caduti', () => {
-  const [level] = JSON.parse(readFileSync(new URL('../../../examples/games/rooftops/versions.json', import.meta.url), 'utf8')) as { level: unknown; level_hash: string }[];
+  const [level] = DEMO;
   return withPage({ trial_id: 'trial_test', open: true, levels: ['A', 'B'].map((label) => ({ ...level, label })) }, async (page) => {
     assert.deepEqual(await page.locator('#versions button b').allTextContents(), ['A', 'B']);
     assert.doesNotMatch((await page.textContent('#versions'))!, /[0-9]/, 'nessun voto sui pulsanti');
@@ -98,6 +100,7 @@ test('la prova alla cieca non mostra voti né percorsi, e racconta dove si è ca
 
     await page.click('#swap');
     assert.equal(await page.isVisible('#aspects'), true, 'le versioni con i voti restano a portata di mano');
-    assert.equal(await page.locator('#versions button').count(), 3);
+    assert.equal(await page.locator('#versions button').count(), DEMO.length);
+    assert.equal(await page.textContent('#title'), 'Gioco di prova');
   });
 });

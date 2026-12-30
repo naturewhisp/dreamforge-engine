@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1",
+  "game_id": "demo_game",
+  "title": "Gioco dimostrativo",
+  "lead": "Pochi salti, solo per provare gli strumenti.",
+  "description": "Un percorso breve che serve a provare gli strumenti di DreamForge.",
+  "rules_version": "0.2.0",
+  "versions": "levels/versions.json",
+  "trial": null
+}

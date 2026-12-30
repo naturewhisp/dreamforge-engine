@@ -1,0 +1,10 @@
+{
+  "schema_version": "0.1",
+  "game_id": "tetti_al_tramonto",
+  "title": "Tetti al tramonto",
+  "lead": "Salta da un tetto all'altro e raggiungi la lanterna. Stesso concept, tre momenti del miglioramento automatico: provali e senti la differenza.",
+  "description": "Platform game 3D nel browser: si salta da un tetto all'altro di una città al tramonto, si raccolgono monete e si raggiunge la lanterna. Si gioca da telefono o con la tastiera e si confrontano versioni dello stesso livello, migliorate in automatico. Un giocatore simulato può mostrare il percorso.",
+  "rules_version": "0.2.0",
+  "versions": "levels/versions.json",
+  "trial": "levels/trial.json"
+}

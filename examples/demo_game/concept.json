@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1",
+  "concept_id": "concept_demo",
+  "title": "Gioco dimostrativo",
+  "pitch": "Pochi salti, solo per provare gli strumenti.",
+  "pillars": [
+    "Breve"
+  ],
+  "mood": "Neutro",
+  "difficulty": {
+    "start": 0,
+    "end": 0.2
+  },
+  "target_time_s": 10,
+  "optional_collectibles": 1
+}

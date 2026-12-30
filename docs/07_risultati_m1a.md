@@ -13,7 +13,7 @@
 
 ## 2. Quanto migliora
 
-Concept `examples/games/rooftops/concept.json`, seme 1, 320 tentativi in 9 minuti su 2 processori:
+Concept di "Tetti al tramonto" (`examples/tetti-al-tramonto/concept.json`), seme 1, 320 tentativi in 9 minuti su 2 processori:
 
 | Voto, rimisurato | Prima versione | A metà (tentativo 13) | Ultima (tentativo 258) |
 |---|---:|---:|---:|

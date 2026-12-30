@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1",
+  "mandate_id": "mandate_demo",
+  "mission": "Un percorso breve per provare gli strumenti",
+  "targets": {
+    "level_score": 0.8
+  },
+  "limits": {
+    "max_entities_per_scene": 30,
+    "primitives_only": true
+  },
+  "budget": {
+    "wall_clock_minutes": 5,
+    "max_tasks": 10,
+    "max_attempts_per_task": 4,
+    "disk_mb": 200
+  },
+  "dream_budget": {
+    "wall_clock_minutes": 10,
+    "max_holdout_runs": 1
+  },
+  "seed": 1
+}

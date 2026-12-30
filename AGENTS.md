@@ -32,7 +32,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro, con `--no-images` lavora senza browser.
 - `npm run plays -- <livello> <partita>...`: rigioca le partite di persone e dice dove cadono.
 - `npm run film -- <livello o versions.json> --out <cartella>`: filma una partita e ne ricava fotogrammi e audio per chi deve giudicarla. Con `--video` salva anche il filmato, con `--play <partita>` filma quella di una persona.
-- `npm run build:game`: costruisce la pagina giocabile in `dist/rooftops/`.
+- `npm run build:game -- <cartella del gioco>`: controlla il gioco e ne costruisce la pagina.
 
 Il codice TypeScript gira direttamente con Node, senza compilazione. Identificatori in inglese, commenti e messaggi in italiano.
 
@@ -106,6 +106,10 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - Picco totale: 10,5 GB. Renderer: 0,8 GB.
 - Un solo modello caricato alla volta. Rendering e inferenza a turno.
 - Nessuna crescita della memoria GPU condivisa rispetto alla misura a riposo.
+
+## Generatore e prodotti
+
+Questo repository contiene il generatore. **I giochi non si versionano qui**: ognuno ha il proprio repository, accanto a questo (ADR-030). Due eccezioni in `examples/`: il prototipo `tetti-al-tramonto`, su cui si misura tutto, e `demo_game`, minuscolo, per i test. Il motore non deve conoscere nessuno dei due.
 
 ## Non ancora
 

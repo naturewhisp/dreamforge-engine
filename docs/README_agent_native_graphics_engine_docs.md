@@ -14,7 +14,6 @@
 | [`08` Protocollo delle prove](08_protocollo_prove.md) | come si prova un livello con persone vere | prima di farlo giocare |
 | [`09` Risultati di M1b](09_risultati_m1b.md) | kernel, vicoli ciechi, partite registrate, immagini per il Critic | per sapere a che punto siamo |
 | [`ricerche/`](ricerche/001_salti_e_ostacoli.md) | una domanda di design per scheda, con fonti e ipotesi | prima di cambiare il design di un gioco |
-| [`lezioni/`](lezioni/001_combinare_non_aggiungere.md) | che cosa si è imparato, per che cosa vale e che cosa lo smentirebbe | prima di cominciare un gioco nuovo |
 
 Per cercare in tutti i progetti insieme: `npm run knowledge -- "domanda"`. Con Claude Code il server MCP `studio` è già in `.mcp.json`: cerca le cartelle `cymatica` e `aura` accanto a questa.
 

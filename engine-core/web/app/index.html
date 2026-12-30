@@ -2,8 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Tetti al tramonto</title>
-<meta name="claude:search" content="Platform game 3D nel browser: si salta da un tetto all'altro di una città al tramonto, si raccolgono monete e si raggiunge la lanterna. Si gioca da telefono o con la tastiera e si confrontano tre versioni dello stesso livello, migliorate in automatico. Un giocatore simulato può mostrare il percorso.">
+<title>DreamForge</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -71,8 +70,8 @@ h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.0
 </style>
 <main id="panel">
   <section id="card">
-    <h1 id="title">Tetti al tramonto</h1>
-    <p id="lead">Salta da un tetto all'altro e raggiungi la lanterna. Stesso concept, tre momenti del miglioramento automatico: provali e senti la differenza.</p>
+    <h1 id="title">DreamForge</h1>
+    <p id="lead">Nessun gioco da mostrare.</p>
     <div id="versions" role="group" aria-label="Versione del livello"></div>
     <ul id="aspects" aria-label="Voti misurati, da 0 a 100"></ul>
     <div id="recap" hidden><textarea readonly rows="4" aria-label="Riepilogo delle tue partite"></textarea><button id="copy">Copia il riepilogo</button></div>
@@ -81,6 +80,7 @@ h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.0
     <button id="swap" hidden></button>
   </section>
 </main>
-<script type="module" src="game.js"></script>
+<script src="game.js"></script>
+<script type="module" src="engine.js"></script>
 </body>
 </html>

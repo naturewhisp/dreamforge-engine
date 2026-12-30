@@ -49,7 +49,7 @@ export interface Film {
 }
 
 /** Ciò che la pagina riceve prima di partire e ciò che offre a chi filma. Il suo lato è in `app/film.ts`. */
-export interface FilmSettings { seconds: number; rate: number; versions: unknown }
+export interface FilmSettings { seconds: number; rate: number; game: unknown }
 export interface FilmStep { mode: string; tick: number; events: { tick: number; event: GameEvent }[] }
 export interface FilmClock { step(at: number): FilmStep; sound(length: number): Promise<string> }
 
@@ -75,8 +75,8 @@ export async function filmPlay({ level, tape, directory, size = SIZE, video = fa
   const end = outcome.ticks / TICK_RATE;
   const duration = Math.ceil((end + (outcome.status === 'completed' ? TAIL_S : 0.5)) * fps) / fps;
   const shown = { tape: tape.map(({ x, z, jump }) => [x, z, Number(jump), 1]), duration_s: end, collected: outcome.collected.length };
-  const settings: FilmSettings = { seconds: duration + 1, rate: SOUND_RATE, versions: [{ label: level.level_id, iteration: 0, total: 0, aspects: {}, level_hash: levelHash(level), level, ...shown, tour: shown }] };
-  const [game, clock] = await Promise.all([bundle('main.ts', 'esm'), bundle('film.ts', 'iife')]);
+  const settings: FilmSettings = { seconds: duration + 1, rate: SOUND_RATE, game: { title: level.level_id, lead: '', trial: null, versions: [{ label: level.level_id, iteration: 0, total: 0, aspects: {}, level_hash: levelHash(level), level, ...shown, tour: shown }] } };
+  const [engine, clock] = await Promise.all([bundle('main.ts', 'esm'), bundle('film.ts', 'iife')]);
 
   const browser = await launchBrowser();
   let encoder: ChildProcess | null = null;
@@ -87,7 +87,9 @@ export async function filmPlay({ level, tape, directory, size = SIZE, video = fa
     await page.route('**/*', (route) => {
       const { host, pathname } = new URL(route.request().url());
       if (host !== 'game.local') return route.abort();
-      return pathname === '/game.js' ? route.fulfill({ contentType: 'text/javascript', body: game }) : route.fulfill({ contentType: 'text/html', body: readFileSync(app('index.html')) });
+      // I dati del gioco li mette chi filma, prima della pagina.
+      if (pathname === '/game.js') return route.fulfill({ contentType: 'text/javascript', body: '' });
+      return pathname === '/engine.js' ? route.fulfill({ contentType: 'text/javascript', body: engine }) : route.fulfill({ contentType: 'text/html', body: readFileSync(app('index.html')) });
     });
     await page.addInitScript({ content: `globalThis.filmSettings = ${JSON.stringify(settings)};\n${clock}` });
     await page.goto('http://game.local/');

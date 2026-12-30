@@ -1,5 +1,3 @@
-import versions from '../../../examples/games/rooftops/versions.json' with { type: 'json' };
-import trial from '../../../examples/games/rooftops/trial.json' with { type: 'json' };
 import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
 import { GameSimulation, TICK_RATE, type GameEvent, type GameState, type Input } from '../src/game/simulation.ts';
 import type { Level } from '../src/game/types.ts';
@@ -15,13 +13,13 @@ interface Version {
   /** Il giro completo, con le monete: è la partita che si guarda. */
   tour: { tape: Tape; duration_s: number; collected: number };
 }
-/** Chi filma può far girare la pagina su un livello qualunque, al posto di quelli pubblicati. */
-const given = globalThis as { dreamforgeVersions?: unknown; dreamforgeTrial?: unknown };
-const VERSIONS = (given.dreamforgeVersions ?? versions) as Version[];
 /** Prova alla cieca (ADR-024): livelli in ordine sparso, senza voti e senza il simulato che mostra la strada. */
 interface Trial { trial_id: string; open: boolean; levels: Pick<Version, 'label' | 'level_hash' | 'level'>[] }
-const offered = (given.dreamforgeVersions ? null : given.dreamforgeTrial === undefined ? trial : given.dreamforgeTrial) as Trial | null;
-const TRIAL = offered?.open ? offered : null;
+/** Il motore non contiene giochi: questo arriva da fuori, in `game.js` o da chi filma (ADR-030). */
+export interface PageGame { title: string; lead: string; versions: Version[]; trial: Trial | null }
+const { dreamforgeGame: GAME } = globalThis as unknown as { dreamforgeGame: PageGame };
+const VERSIONS = GAME.versions;
+const TRIAL = GAME.trial?.open ? GAME.trial : null;
 const ASPECTS: [string, string][] = [['difficulty', 'Difficoltà'], ['variety', 'Varietà'], ['pacing', 'Ritmo'], ['exploration', 'Deviazioni'], ['readability', 'Leggibilità']];
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -195,11 +193,10 @@ function start(saved: { version?: number; blind?: boolean }): void {
   });
   $('sound').addEventListener('click', () => { $('sound').setAttribute('aria-pressed', String(sound.toggle())); });
 
-  const heading = () => (blind ? 'Prova alla cieca' : 'Tetti al tramonto');
-  const published = $('lead').textContent!;
+  const heading = () => (blind ? 'Prova alla cieca' : GAME.title);
   const introduce = () => {
     $('title').textContent = heading();
-    $('lead').textContent = blind ? 'Tre livelli in ordine sparso e senza voti. Giocali tutti, anche più volte, poi di’ quale ti è piaciuto di più.' : published;
+    $('lead').textContent = blind ? 'Tre livelli in ordine sparso e senza voti. Giocali tutti, anche più volte, poi di’ quale ti è piaciuto di più.' : GAME.lead;
     showVersion();
   };
   load();

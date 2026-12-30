@@ -1,7 +1,7 @@
 /**
  * Disegna molti snapshot di fila: serve a misurare velocità e memoria e a cercare cadute del browser.
  *
- * Uso: `npm run snapshot:endurance -- [quanti]`
+ * Uso: `npm run snapshot:endurance -- [quanti] [versions.json di un gioco]`
  * Per la VRAM: lanciarlo mentre in un altro terminale gira `npm run vram -- --label renderer --seconds 60`.
  */
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { playtest, type Level } from '@dreamforge/engine-web';
 import { levelViews, SnapshotRenderer } from '@dreamforge/engine-web/render';
 
 const count = Number(process.argv[2] ?? 200);
-const versions = JSON.parse(readFileSync(new URL('../examples/games/rooftops/versions.json', import.meta.url), 'utf8')) as { level: Level }[];
+const versions = JSON.parse(readFileSync(process.argv[3] ?? new URL('../examples/demo_game/levels/versions.json', import.meta.url), 'utf8')) as { level: Level }[];
 const subjects = versions.map(({ level }) => ({ scene: level.scene, cameras: levelViews(level.scene, playtest(level, { trials: 0 }).edges) }));
 const directory = mkdtempSync(join(tmpdir(), 'endurance-'));
 const renderer = new SnapshotRenderer();
