@@ -32,6 +32,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro, con `--no-images` lavora senza browser.
 - `npm run method [-- <progetto>] [--collect [archivio]]`: di quali strumenti ci si può fidare oggi, e che cosa conviene fare. I progetti sono in `method.projects.json`. **Da guardare prima di giustificare una modifica con un voto.**
 - `npm run race -- <progetto> [--starts 4] [--jobs 2]`: modo attuale contro sfidante (`method.json` del progetto); si interrompe e riprende.
+- `npm run rules -- <progetto>`: le regole del progetto rispettano lo standard? `--new <cartella> <nome>` ne comincia uno.
 - `npm run plays -- <livello> <partita>...`: rigioca le partite di persone, da file singoli o dall'archivio della pagina, e dice dove cadono.
 - `npm run film -- <livello o versions.json> --out <cartella>`: filma una partita e ne ricava fotogrammi e audio per chi deve giudicarla. Con `--video` salva anche il filmato, con `--play <partita>` filma quella di una persona.
 - `npm run build:game -- <cartella del gioco>`: controlla il gioco e ne costruisce la pagina.
@@ -48,7 +49,7 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - Un livello è valido solo se esiste una registrazione che lo completa e nessun vicolo cieco.
 - I semi in `benchmarks/human_trial.json` sono riservati: non si usano e non si guardano finché la prova è chiusa.
 - Una versione nuova sostituisce la precedente solo secondo le regole `Q1`-`Q4` (specifica, §4.8).
-- **Ciò che si impara su un progetto si scrive nel suo `rules.json`**, con origine e smentita, non nel codice comune. Diventa generale solo dopo aver aiutato un secondo progetto.
+- **Ciò che si impara su un progetto si scrive nel suo `rules.json`**, con origine e smentita, non nel codice comune. Lo standard è in `docs/10_regole_di_progetto.md`: al massimo cinque per ruolo. Diventa generale solo dopo aver aiutato un secondo progetto.
 - Non assumere GPU cloud, cluster, più di 12 GB di VRAM o servizi remoti obbligatori.
 - Non introdurre dipendenze pesanti senza motivazione scritta.
 

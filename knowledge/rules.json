@@ -1,0 +1,47 @@
+{
+  "name": "La memoria dello studio",
+  "charter": {
+    "goal": "Far trovare a un agente la sezione che risponde alla sua domanda, tra più di quattromila, senza leggerle tutte",
+    "never": "Rispondere con una decisione sostituita senza dire che lo è, o far credere che una cosa non esista perché non è uscita",
+    "judge": "Domande scritte prima del motore di ricerca, con la risposta già nota",
+    "baseline": "Cercare le stesse parole, senza concetti",
+    "measurable": "Da soli: se la risposta nota è tra le prime sei, e in quanto tempo si rifà l'indice. Solo usandola: se ha aiutato a decidere",
+    "known": "Su un documento di 780 pagine cercare per parole batteva la somiglianza, 51 a 16 (F45)",
+    "reversible": "Tutto: l'indice si butta e si rifà in un secondo. Non si recuperano le domande riservate, una volta usate per la messa a punto"
+  },
+  "rules": [
+    {
+      "id": "non-perdere-risposte",
+      "kind": "vincolo",
+      "says": "Dopo una modifica alla ricerca, almeno 8 delle 12 domande di messa a punto trovano la risposta tra le prime sei",
+      "limit": { "measure": "found_in_six", "min": 8 },
+      "examples": { "bad": "solo parole", "good": "con i concetti" },
+      "for": [],
+      "state": "confermata",
+      "origin": "decisione",
+      "because": "l'ADR-028 tiene accesi i concetti perché trovano di più: una modifica non deve riportare indietro",
+      "refuted_if": "le domande di messa a punto non somigliano più a quelle che gli agenti fanno davvero"
+    },
+    {
+      "id": "domande-riservate",
+      "kind": "guida",
+      "says": "Non mettere a punto la ricerca guardando come risponde alle domande riservate",
+      "for": ["sviluppo"],
+      "state": "confermata",
+      "origin": "decisione",
+      "because": "ADR-028: quelle domande dicono la verità solo finché nessuno ci si adatta",
+      "refuted_if": "una decisione scritta ne mette da parte di nuove"
+    },
+    {
+      "id": "riprova-con-altre-parole",
+      "kind": "guida",
+      "says": "Se la risposta non è tra le prime sei, cerca ancora con altre parole prima di dire che non c'è",
+      "for": ["ricercatore"],
+      "state": "ipotesi",
+      "origin": "difetto",
+      "because": "quattro domande riservate su dodici non trovano la risposta al primo colpo",
+      "refuted_if": "riprovando con altre parole la si trova meno di una volta su cinque"
+    }
+  ],
+  "retired": []
+}

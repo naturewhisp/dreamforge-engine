@@ -29,7 +29,8 @@
     "knowledge": "node --disable-warning=ExperimentalWarning knowledge/cli.ts",
     "knowledge:measure": "node --disable-warning=ExperimentalWarning knowledge/measure.ts",
     "method": "node --disable-warning=ExperimentalWarning method/cli.ts",
-    "race": "node --disable-warning=ExperimentalWarning method/race.ts"
+    "race": "node --disable-warning=ExperimentalWarning method/race.ts",
+    "rules": "node --disable-warning=ExperimentalWarning method/rules_cli.ts"
   },
   "devDependencies": {
     "@modelcontextprotocol/server": "2.6.0",

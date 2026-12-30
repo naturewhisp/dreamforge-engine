@@ -14,6 +14,15 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
+/**
+ * Da dove nasce una regola. Decide quanto può pesare appena nata (`standard.ts`):
+ * - `decisione`: l'ha voluta chi ha voluto il progetto;
+ * - `difetto`: qualcosa è andato storto, e si sa rifarlo;
+ * - `persone`: l'ha detto chi usa o prova il risultato;
+ * - `gara`: ha vinto un confronto;
+ * - `fonte`: viene da una ricerca o da un altro progetto.
+ */
+export type Origin = 'decisione' | 'difetto' | 'persone' | 'gara' | 'fonte';
 export interface Limit { measure: string; min?: number; max?: number }
 export interface Rule {
   id: string;
@@ -24,12 +33,31 @@ export interface Rule {
   /** Da dove viene, e che cosa la smentirebbe. Senza queste due cose è un dogma. */
   because: string;
   refuted_if: string;
-  /** I ruoli che la devono sapere. Se manca, tutti. */
+  origin?: Origin;
+  /** Le prove arrivate dopo quella da cui è nata. */
+  confirmed_by?: string[];
+  /** Un caso che la viola e uno che la rispetta: così si sa che il limite distingue davvero. */
+  examples?: { bad: string; good: string };
+  /** I progetti a cui è servita: conta solo negli insiemi comuni. */
+  helped?: string[];
+  /** I ruoli che la devono sapere. Se manca, tutti; se è vuoto nessuno, e la controlla solo la macchina. */
   for?: string[];
   limit?: Limit;
   knob?: { name: string; value: number | string | boolean };
 }
-interface RuleSet { name: string; extends?: string[]; off?: { id: string; because: string }[]; rules: Rule[] }
+export interface RuleSet {
+  name: string;
+  /** Le risposte alle sette domande di partenza (`standard.ts`). */
+  charter?: Record<string, string>;
+  /** Vero per l'insieme di un genere, che altri progetti ereditano. */
+  shared?: boolean;
+  extends?: string[];
+  off?: { id: string; because: string }[];
+  /** Smentite o inutili: si tengono scritte perché nessuno le riproponga. */
+  retired?: { id: string; because: string }[];
+  /** In ordine di importanza: chi legge ricorda meglio le prime. */
+  rules: Rule[];
+}
 export type Measures = Record<string, number>;
 
 export class Rules {

@@ -1,34 +1,27 @@
 {
   "name": "Tetti al tramonto",
+  "charter": {
+    "goal": "Far attraversare una città sospesa saltando di tetto in tetto, in circa quaranta secondi, a chi gioca sul telefono o al computer per il gusto di farlo",
+    "never": "Un livello che non si può finire, un punto da cui non si esce più, una morte di cui non si capisce il motivo",
+    "judge": "Chi gioca, meglio se alla cieca. Il motore dice solo se si può finire; il voto automatico guida, ma non decide",
+    "baseline": "La versione precedente, giocata nello stesso giorno e senza sapere quale sia",
+    "measurable": "Da soli: vuoti, spigoli, durata, tratti senza ostacoli, mira. Solo chiedendo: se diverte, e perché",
+    "known": "Poco: non c'è ancora un secondo gioco. Da Cymatica viene il protocollo delle prove con persone, non le regole di design",
+    "reversible": "Quasi tutto: un livello si rifà. Non si rimette com'era una regola del gioco, perché le partite registrate smettono di valere"
+  },
   "rules": [
-    {
-      "id": "tolleranza",
-      "kind": "manopola",
-      "says": "Una versione nuova può perdere fino a 10 punti in un aspetto, se nel complesso migliora",
-      "knob": { "name": "regression_tolerance", "value": 0.1 },
-      "state": "confermata",
-      "because": "gara del 30 dicembre: meglio 6 volte su 7, in media 3,8 punti in più (races.jsonl)",
-      "refuted_if": "una gara nuova, con un progettista vero, la perde"
-    },
     {
       "id": "niente-tratti-vuoti",
       "kind": "guida",
-      "says": "Non far passare più di 8 secondi senza spuntoni o piattaforme mobili",
-      "limit": { "measure": "longest_empty_s", "max": 8 },
+      "says": "Sul percorso più breve non passano più di 6 secondi senza spuntoni o piattaforme mobili",
+      "limit": { "measure": "longest_empty_s", "max": 6 },
+      "examples": { "bad": "Da sola", "good": "Con te" },
       "for": ["architect", "director"],
       "state": "confermata",
-      "because": "pilota 001: noia nelle sezioni senza ostacoli. Pilota 002, alla cieca: preferita la versione che le riempie, 5 contro 4",
+      "origin": "persone",
+      "because": "pilota 001: noia nelle sezioni senza ostacoli",
+      "confirmed_by": ["pilota 002, alla cieca: preferita la versione che le riempie, 5 contro 4"],
       "refuted_if": "altre persone preferiscono un livello con più respiro"
-    },
-    {
-      "id": "primo-spigolo-corto",
-      "kind": "guida",
-      "says": "Il primo salto da spigolo a spigolo è di 3 metri al massimo: insegna, non punisce",
-      "limit": { "measure": "first_corner_gap_m", "max": 3 },
-      "for": ["architect"],
-      "state": "ipotesi",
-      "because": "lezione 003: di spigolo si perdona meno della metà dell'errore di mira",
-      "refuted_if": "dallo stesso dispositivo, il salto lungo riesce al primo tentativo a quasi tutti"
     },
     {
       "id": "combinare",
@@ -36,17 +29,52 @@
       "says": "Prima di aggiungere una meccanica, fai incontrare due elementi che ci sono già, come una moneta e gli spuntoni",
       "for": ["architect", "director"],
       "state": "ipotesi",
-      "because": "lezione 001: è il motivo dato spontaneamente per la versione preferita",
+      "origin": "persone",
+      "because": "pilota 002: è il motivo dato spontaneamente per la versione preferita (lezione 001)",
       "refuted_if": "altre persone preferiscono lo stesso livello con gli ostacoli lontani dalle monete"
     },
     {
-      "id": "sfida-finale",
+      "id": "tempo-non-distanza",
       "kind": "guida",
-      "says": "La sfida più dura sta alla fine, chiede il momento giusto più che la distanza, e chi cade riparte dal tetto prima",
-      "for": ["architect", "director", "critic"],
+      "says": "Per rendere più duro un finale chiedi di scegliere il momento del salto, non di saltare più lontano",
+      "for": ["architect"],
       "state": "ipotesi",
-      "because": "lezione 004: «molto avvincente», mentre i salti lunghi nello stesso punto innervosivano",
-      "refuted_if": "chi gioca per la prima volta smette lì"
+      "origin": "persone",
+      "because": "stesso punto del livello: i salti lunghi innervosivano, la piattaforma mobile è «molto avvincente» (lezione 004)",
+      "refuted_if": "altre persone, davanti ai due finali, preferiscono quello con i salti lunghi"
+    },
+    {
+      "id": "sfida-alla-fine",
+      "kind": "guida",
+      "says": "La sfida più dura è l'ultima, e chi cade riparte dal tetto prima",
+      "for": ["architect", "critic"],
+      "state": "ipotesi",
+      "origin": "persone",
+      "because": "chi ha giocato è caduto più volte di seguito proprio lì, e lo ha trovato stimolante (lezione 004)",
+      "refuted_if": "chi gioca per la prima volta smette in quel punto"
+    },
+    {
+      "id": "primo-spigolo-corto",
+      "kind": "guida",
+      "says": "Il primo salto da spigolo a spigolo è di 3 metri al massimo: insegna, non punisce",
+      "limit": { "measure": "first_corner_gap_m", "max": 3 },
+      "examples": { "bad": "Da sola", "good": "Con te" },
+      "for": ["architect"],
+      "state": "ipotesi",
+      "origin": "persone",
+      "because": "sette cadute su dieci dal tetto 3; di spigolo si perdona meno della metà dell'errore di mira (lezione 003)",
+      "refuted_if": "dallo stesso dispositivo, il salto lungo riesce al primo tentativo a quasi tutti"
+    },
+    {
+      "id": "tolleranza",
+      "kind": "manopola",
+      "says": "Una versione nuova può perdere fino a 10 punti in un aspetto, se nel complesso migliora",
+      "knob": { "name": "regression_tolerance", "value": 0.1 },
+      "state": "confermata",
+      "origin": "gara",
+      "because": "gara del 30 dicembre: meglio 6 volte su 7, in media 3,8 punti in più (races.jsonl)",
+      "refuted_if": "una gara nuova, con un progettista vero, la perde"
     }
-  ]
+  ],
+  "retired": []
 }

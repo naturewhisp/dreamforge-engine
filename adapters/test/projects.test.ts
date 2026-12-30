@@ -18,6 +18,13 @@ test('ogni progetto dichiarato si legge, e il suo diario è in regola', () => {
   for (const project of projects) for (const { id, data } of readings(openProject(join(root, project)))) assert.ok(data > 0, `${project}, ${id}: nessuna prova`);
 });
 
+test('le regole di ogni progetto rispettano lo standard, esempi misurati compresi', () => {
+  for (const project of JSON.parse(readFileSync(join(root, 'method.projects.json'), 'utf8')) as string[]) {
+    const { status, stdout, stderr } = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', 'method/rules_cli.ts', project], { cwd: root, encoding: 'utf8' });
+    assert.equal(status, 0, `${project}\n${stdout}${stderr}`);
+  }
+});
+
 test('dalle partite vere: il giocatore simulato è smentito, il resto è in prova, e raccogliere due volte non cambia niente', () => {
   const game = join(folder, 'gioco');
   cpSync(join(root, 'examples/tetti-al-tramonto'), game, { recursive: true, filter: (path) => !/dist|music|evidence\.jsonl$/.test(path) });

@@ -535,7 +535,7 @@ Un nuovo controllo non annulla le scene già approvate: i difetti che vi trova s
 
 Il metodo controlla i propri strumenti mentre li usa (ADR-033). `npm run method` dice di quali fidarsi oggi, con quante prove, e che cosa conviene fare adesso. `npm run race` fa correre una regola attuale contro una sfidante, dalle stesse partenze, e si ferma quando il verdetto è chiaro.
 
-Due asticelle diverse: **20 a 1** per credere a chi giudica, **5 a 1** per girare una manopola che si può rimettere com'era. Il metodo non sa che cosa si costruisce: ogni progetto dichiara i propri strumenti in `method.json` e le **proprie regole** in `rules.json`, cioè vincoli, guide e manopole, ognuna con la sua origine e con ciò che la smentirebbe (ADR-035).
+Due asticelle diverse: **20 a 1** per credere a chi giudica, **5 a 1** per girare una manopola che si può rimettere com'era. Il metodo non sa che cosa si costruisce: ogni progetto dichiara i propri strumenti in `method.json` e le **proprie regole** in `rules.json`, cioè vincoli, guide e manopole, ognuna con la sua origine e con ciò che la smentirebbe (ADR-035). Come nascono e quante possono essere lo dice lo standard in `10_regole_di_progetto.md` (ADR-036).
 
 L'autodiagnosi può girare le manopole, **non può toccare l'esame**: risposte banali, asticelle, casi noti e suite riservate cambiano solo con una decisione scritta.
 

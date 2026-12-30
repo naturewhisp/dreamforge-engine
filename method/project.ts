@@ -62,6 +62,10 @@ export interface Project {
   evidence: string;
   instruments: Instrument[];
   races: Race[];
+  /** I parametri del metodo che il mestiere sa girare: solo questi possono comparire nelle regole. */
+  knobs: string[];
+  /** Il comando che misura un esempio. Riceve la cartella e il nome, e scrive le misure in JSON. */
+  measure?: string[];
   /** Il comando che traduce le cose del progetto in righe del diario. Riceve la cartella e i file da leggere. */
   collect?: string[];
 }
@@ -71,7 +75,7 @@ const NEEDS: Record<Bet, string[]> = { dove: ['places', 'happened'], ordine: ['g
 export function openProject(folder: string): Project {
   const file = join(folder, 'method.json');
   if (!existsSync(file)) throw new Error(`manca ${file}: un progetto dichiara lì i propri strumenti`);
-  const { project, evidence = 'evidence.jsonl', instruments = [], races = [], collect } = JSON.parse(readFileSync(file, 'utf8')) as Partial<Project>;
+  const { project, evidence = 'evidence.jsonl', instruments = [], races = [], knobs = [], measure, collect } = JSON.parse(readFileSync(file, 'utf8')) as Partial<Project>;
   if (!project) throw new Error(`${file}: manca il nome del progetto`);
   const wrong = (id: string, message: string): never => { throw new Error(`${file}, ${id}: ${message}`); };
   const seen = new Set<string>();
@@ -84,7 +88,7 @@ export function openProject(folder: string): Project {
     if (!Array.isArray(unit) || unit.length !== 2) wrong(id, 'serve `unit`, singolare e plurale');
     for (const state of ['in prova', 'convalidato', 'smentito', 'peggiorato'] as const) if (!then?.[state]) wrong(id, `manca che cosa succede quando è «${state}»`);
   }
-  return { folder, project, evidence, instruments, races, ...(collect ? { collect } : {}) };
+  return { folder, project, evidence, instruments, races, knobs, ...(measure ? { measure } : {}), ...(collect ? { collect } : {}) };
 }
 
 const lines = (file: string): Evidence[] => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((line) => line.trim() !== '').map((line) => JSON.parse(line) as Evidence) : []);

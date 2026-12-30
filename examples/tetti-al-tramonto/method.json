@@ -1,6 +1,8 @@
 {
   "project": "Tetti al tramonto",
   "collect": ["node", "adapters/levels/collect.ts"],
+  "measure": ["node", "adapters/levels/measure.ts"],
+  "knobs": ["regression_tolerance"],
   "instruments": [
     {
       "id": "simulato-dove",

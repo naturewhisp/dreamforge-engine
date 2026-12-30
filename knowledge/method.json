@@ -1,6 +1,7 @@
 {
   "project": "La memoria dello studio",
   "collect": ["node", "knowledge/collect.ts"],
+  "measure": ["node", "knowledge/measure_rules.ts"],
   "instruments": [
     {
       "id": "concetti",

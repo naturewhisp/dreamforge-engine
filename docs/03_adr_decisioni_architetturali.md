@@ -45,6 +45,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 033 | Il metodo si controlla mentre si usa | Accettata |
 | 034 | Fermare e riprendere una sessione di agenti | Accettata |
 | 035 | Metodo generale, regole proprie di ogni progetto | **Proposta** |
+| 036 | Uno standard per far nascere le regole | **Proposta** |
 
 ---
 
@@ -917,3 +918,32 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 **Limiti.** Le guide oggi le leggono ruoli simulati, che le ignorano: si vedrà in M2 quanto un modello le segue. Una regola in più è anche contesto in più da leggere: se crescono, vanno sfoltite.
 
 **Alternative.** Un metodo diverso per ogni progetto: si ricomincerebbe ogni volta da capo, e i verdetti non si potrebbero confrontare. Regole soltanto a parole, nella documentazione: più libere, ma nessuno si accorge quando non vengono rispettate.
+
+---
+
+## ADR-036: uno standard per far nascere le regole
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** L'ADR-035 dà a ogni progetto le sue regole, ma non dice come si scrivono. Il responsabile del progetto propone di includerlo nel metodo, con una distinzione che teniamo: forse non esiste un procedimento che vada bene per tutto, ma linee guida e uno standard da rispettare sì.
+
+**Che cosa dicono le prove.**
+
+- **Poche.** Oltre 5-6 vincoli insieme anche i modelli migliori non li rispettano più tutti; per la maggior parte la soglia è tra 2 e 4 [F57]. I modelli piccoli, come quello che useremo in locale, peggiorano prima [F56].
+- **Necessarie.** Gli agenti le istruzioni le seguono, e proprio per questo quelle inutili fanno danni: i file scritti da un modello non migliorano i risultati e costano il 20% in più [F58].
+- **Ben fatte.** L'ingegneria dei requisiti ha già i criteri: una cosa sola, un solo significato, verificabile, necessaria [F59].
+
+**Decisione.** Lo standard è in [`10_regole_di_progetto.md`](10_regole_di_progetto.md):
+
+1. **Sette domande prima della prima regola.** Valgono per qualsiasi progetto; le risposte no.
+2. **La provenienza decide il peso.** Ciò che ha deciso chi ha voluto il progetto vale subito; ciò che ha detto una persona è un'ipotesi; un parametro nasce da una gara.
+3. **Un limite deve distinguere:** ha un esempio che lo viola e uno che lo rispetta, e il controllo li misura davvero.
+4. **Al massimo cinque per ruolo**, le più importanti per prime. Quelle che può controllare una macchina possono non essere dette a nessuno.
+5. **Le regole ritirate restano scritte**, con il motivo.
+6. **Una macchina controlla la forma** (`npm run rules`), le prove controllano se è vera.
+
+**La prima applicazione è stata su di me.** Le cinque regole scritte un'ora prima per «Tetti al tramonto» non erano in regola, nessuna: mancava la provenienza, una diceva tre cose insieme, una usava una parola vaga, e il limite sui tratti vuoti distingueva a malapena il livello noioso da quello piaciuto (8 secondi, contro 8,1 e 3,2). Ora sono sei e lo rispettano. Lo rispetta anche la ricerca nella documentazione, che non è un gioco.
+
+**Limiti.** Il controllo delle parole vaghe e quello delle frasi doppie sono approssimativi: possono sbagliare in tutti e due i sensi. Il numero cinque viene da prove su istruzioni molto semplici, con modelli diversi dal nostro: in M2 si misura con il nostro. Le sette domande sono nate da due progetti dello stesso autore.
+
+**Alternative.** Far scrivere le regole a un modello a partire dal repository: è ciò che le prove sconsigliano, se poi non si verificano. Nessun limite di numero, con una ricerca che porta solo quelle pertinenti: utile più avanti, ma nasconde il problema di averne troppe.
