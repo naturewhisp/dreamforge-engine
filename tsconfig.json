@@ -25,6 +25,7 @@
     "tools/**/*.ts",
     "benchmarks/**/*.ts",
     "knowledge/**/*.ts",
+    "method/**/*.ts",
     "examples/**/*.ts"
   ],
   "exclude": [

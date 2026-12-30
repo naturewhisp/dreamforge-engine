@@ -54,3 +54,14 @@ test('una partenza bloccata si sostituisce alla prima versione che rispetta i re
   const result = improve<number>({ initial: 0, evaluate: (value) => card(0.1, 0.1, value > 2 ? [] : ['impossibile']), propose: (_, { iteration }) => iteration, maxIterations: 10, patience: 10 });
   assert.deepEqual([result.champion, result.evaluation.blocked_by], [3, []]);
 });
+
+test('quanto terreno si può perdere è una manopola, e si può provare senza cambiare la regola', () => {
+  const [champion, candidate] = [
+    { blocked_by: [], aspects: { a: 0.9, b: 0.5 }, total: 0.7 },
+    { blocked_by: [], aspects: { a: 0.84, b: 0.8 }, total: 0.82 },
+  ];
+  assert.equal(judge(champion, candidate, champion.aspects).rule, 'Q3_regression');
+  assert.equal(judge(champion, candidate, champion.aspects, { tolerance: 0.1 }).rule, 'Q1_improved');
+  const result = improve({ initial: 0, evaluate: (value) => (value === 0 ? champion : candidate), propose: () => 1, maxIterations: 1, patience: 5, tolerance: 0.1 });
+  assert.equal(result.champion, 1);
+});

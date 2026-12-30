@@ -43,7 +43,9 @@ export function replay(store: Store, runId: string, evaluate?: Evaluate): Replay
   let index = expect(1, new Batch(state, runId).inheritedDefects(start.event.evaluation).events);
   while (index < stored.length) {
     const { seq, event } = stored[index]!;
-    const resuming = event.type === 'run_resumed' || (event.type === 'decision' && event.decision.rule_id === 'K8_resume');
+    const next = stored[index + 1]?.event;
+    const resuming = event.type === 'run_resumed' || event.type === 'run_paused' || (event.type === 'decision' && event.decision.rule_id === 'K8_resume')
+      || (event.type === 'task_closed' && event.status === 'aborted' && next?.type === 'run_resumed');
     if (state.attempt?.checked && !resuming && event.type !== 'attempt_reviewed' && event.type !== 'snapshot_taken') {
       const expected = concludeAttempt(state, runId);
       if (expected !== 'review') {

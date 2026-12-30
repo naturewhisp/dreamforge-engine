@@ -9,17 +9,19 @@ export interface DesignOptions {
   patience: number;
   /** Ripetizioni per stimare la difficoltà di ogni passaggio. */
   trials: number;
+  tolerance?: number;
   onStep?: (step: ImproveStep<Scorecard>) => void;
 }
 
 /** Parte dal livello più ingenuo e lo migliora finché ci riesce o finisce il budget. */
-export function designLevel(concept: GameConcept, { seed, iterations, patience, trials, onStep }: DesignOptions): ImproveResult<Blueprint, Scorecard> {
+export function designLevel(concept: GameConcept, { seed, iterations, patience, trials, tolerance, onStep }: DesignOptions): ImproveResult<Blueprint, Scorecard> {
   const designer = new MockDesigner(concept, seed);
   return improve<Blueprint, Scorecard>({
     initial: MockDesigner.naive(seed),
     evaluate: (blueprint) => evaluateLevel(compile(blueprint, concept, 'level_draft'), concept, { trials }),
     propose: (blueprint, { focus, evaluation }) => designer.propose(blueprint, focus as Aspect, evaluation),
     maxIterations: iterations, patience,
+    ...(tolerance === undefined ? {} : { tolerance }),
     ...(onStep ? { onStep } : {}),
   });
 }

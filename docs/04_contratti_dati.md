@@ -534,7 +534,7 @@ Ogni passo del kernel aggiunge un gruppo di eventi, tutto intero o per niente:
 
 | Evento | Quando |
 |---|---|
-| `run_started`, `run_resumed`, `run_ended` | inizio, ripresa, fine |
+| `run_started`, `run_paused`, `run_resumed`, `run_ended` | inizio, pausa, ripresa, fine. Il primo e il terzo portano `setup`: regole, verificatore e numero di prove con cui si misura. Se alla ripresa sono cambiati, `run_resumed` porta anche la nuova misura del livello corrente (ADR-034) |
 | `decision` | ogni scelta, con il record del §7 |
 | `task_queued`, `task_opened`, `task_closed` | vita di un compito |
 | `attempt_proposed` | l'Architect ha risposto: si salva subito, prima di misurare |

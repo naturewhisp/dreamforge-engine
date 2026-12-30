@@ -39,12 +39,19 @@ npm run studio -- --concept examples/tetti-al-tramonto/concept.json --mandate ex
 npm run studio -- --replay --out runs/studio
 ```
 
-Lo studio disegna le immagini per il Critic con Chrome o Edge, che devono essere installati; senza, aggiungi `--no-images`. Si può interrompere con Ctrl+C, o spegnere il computer: lo stesso comando riprende da dove era. Il secondo ripete il registro e controlla che ogni scelta torni.
+Lo studio disegna le immagini per il Critic con Chrome o Edge, che devono essere installati; senza, aggiungi `--no-images`. Ctrl+C mette in pausa in meno di un secondo; lo stesso comando riprende da dove era, anche dopo un blocco o se manca la corrente. In pausa tutto sta in `studio.sqlite`, che si può copiare su un altro computer. Per chiudere un lavoro per sempre aggiungi `--finish`. Il secondo ripete il registro e controlla che ogni scelta torni.
 
 Per rivedere le partite salvate dalla pagina del gioco:
 
 ```text
 npm run plays -- examples/tetti-al-tramonto/levels/versions.json partita.json
+```
+
+Per sapere di quali strumenti del metodo ci si può fidare oggi, e per provare una regola nuova contro quella attuale:
+
+```text
+npm run method
+npm run race -- --starts 10 --jobs 4
 ```
 
 Per filmare la partita del giocatore simulato (con `ffmpeg` installato salva anche il video):

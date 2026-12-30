@@ -262,10 +262,12 @@ I sistemi multi-agente falliscono spesso per errori di progettazione, disallinea
 | `K4_unreachable` | altri 5 compiti parcheggiati dopo 3 cambi di approccio inutili, oppure 3 richieste al Director senza nuovi compiti a coda vuota | fine, `unreachable` |
 | `K5_budget` | tempo, compiti o disco esauriti | arresto ordinato, `budget` |
 | `K6_memory` | memoria GPU condivisa in crescita | contesto ridotto, poi profilo leggero |
-| `K7_stop` | comando della persona | arresto ordinato, `stopped` |
-| `K8_resume` | processo interrotto | ripresa dall'ultimo evento registrato |
+| `K7_stop` | la persona chiude il lavoro per sempre | arresto ordinato, `stopped` |
+| `K8_resume` | lavoro in pausa, o processo interrotto | ripresa dall'ultimo evento registrato |
 
 **Precedenza.** `K7`, poi `K3`, `K5`, `K4`, `K2`: un obiettivo raggiunto vale anche se il budget è appena finito. Si valutano tra un tentativo e l'altro; `K7` e `K5` interrompono anche il compito aperto. Il tempo del budget è quello di lavoro, pause escluse.
+
+**Pausa.** Non è una fine: Ctrl+C, la chiusura del terminale o lo spegnimento ordinato lasciano il lavoro aperto, e lo stesso comando lo riprende. La chiamata in corso a un modello si abbandona e non conta come tentativo. Le garanzie sono nell'ADR-034.
 
 Dopo ogni fine il sistema scrive il report e passa al mandato successivo, se c'è. Fa eccezione `K7_stop`, che ferma tutto.
 
@@ -529,7 +531,13 @@ Un nuovo controllo non annulla le scene già approvate: i difetti che vi trova s
 
 `holdout` sta in una cartella accessibile solo all'account con cui gira il kernel. Agli agenti torna solo l'esito. Ogni uso è registrato, perché interrogarla troppo spesso la consumerebbe. La suite va rinnovata periodicamente.
 
-### 7.5 Il Challenger
+### 7.5 Autodiagnosi
+
+Il metodo controlla i propri strumenti mentre li usa (ADR-033). `npm run method` dice di quali fidarsi oggi, con quante prove, e che cosa conviene fare adesso. `npm run race` fa correre una regola attuale contro una sfidante, dalle stesse partenze, e si ferma quando il verdetto è chiaro.
+
+Due asticelle diverse: **20 a 1** per credere a chi giudica, **5 a 1** per girare una manopola che si può rimettere com'era. L'autodiagnosi può girare le manopole, **non può toccare l'esame**: risposte banali, asticelle, casi noti e suite riservate cambiano solo con una decisione scritta.
+
+### 7.6 Il Challenger
 
 Il Challenger cerca scene sbagliate che il verificatore accetta. Alternare chi attacca e chi corregge un verificatore ha portato il tasso di successo degli attacchi dal 62% a zero su un insieme di prova separato, in un benchmark di codice [F11].
 
@@ -537,7 +545,7 @@ Serve sapere con certezza che una scena è sbagliata, senza affidarsi al parere 
 
 Le falle trovate diventano casi di test e, se si può, controlli dichiarativi. Le correzioni al codice del verificatore restano a chi sviluppa il progetto.
 
-### 7.6 Igiene della memoria
+### 7.7 Igiene della memoria
 
 - Una lezione nasce solo da tentativi verificati e conserva i riferimenti alla loro origine.
 - Appena nata è un'ipotesi: si usa dopo una conferma su un altro livello o un'altra partita (ADR-032).

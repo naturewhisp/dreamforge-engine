@@ -2,18 +2,25 @@
  * Avvia lo studio su un mandato, o riprende un'esecuzione interrotta. I ruoli sono ancora simulati.
  *
  * Uso: `npm run studio -- --concept <file> --mandate <file> --out <cartella> [--starts 1] [--trials 16] [--no-images]`
+ *      `npm run studio -- ... --finish` chiude per sempre un lavoro in pausa e ne scrive il resoconto
+ *      `npm run studio -- ... --accept-changes` riprende anche se regole o misure sono cambiate, rimisurando
  *      `npm run studio -- --replay --out <cartella> [--measure]`
  * Le immagini per il Critic richiedono Chrome o Edge; con `--no-images` se ne fa a meno.
- * Ctrl+C ferma in modo ordinato. Lanciare di nuovo lo stesso comando riprende da dove si era.
+ *
+ * Ctrl+C mette in pausa: lo stesso comando riprende da dove si era, anche dopo un blocco o un'interruzione di corrente
+ * (ADR-034). In pausa tutto il lavoro sta in `studio.sqlite`: si può copiare su un altro computer e riprendere lì.
+ * Uscite: 0 finito, 2 errore d'uso, 3 in pausa.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { GameConcept, Mandate } from '@dreamforge/engine-web';
+import { isDeepStrictEqual } from 'node:util';
+import { RULES_VERSION, VERIFIER_VERSION, type GameConcept, type Mandate } from '@dreamforge/engine-web';
 import { SnapshotRenderer } from '@dreamforge/engine-web/render';
 import { compile, LEVEL_AREA } from './blueprint.ts';
 import { engineEvaluate } from './kernel/evaluate.ts';
-import { Kernel, type KernelOptions } from './kernel/kernel.ts';
+import { Kernel, SetupChanged, type KernelOptions } from './kernel/kernel.ts';
+import { Lease } from './kernel/lease.ts';
 import { replay } from './kernel/replay.ts';
 import { Store } from './kernel/store.ts';
 import { MockDesigner } from './mock_designer.ts';
@@ -26,6 +33,7 @@ const { values } = parseArgs({
   options: {
     concept: { type: 'string' }, mandate: { type: 'string' }, out: { type: 'string' }, starts: { type: 'string', default: '1' }, trials: { type: 'string', default: '16' },
     'no-images': { type: 'boolean', default: false }, replay: { type: 'boolean', default: false }, measure: { type: 'boolean', default: false },
+    finish: { type: 'boolean', default: false }, 'accept-changes': { type: 'boolean', default: false },
   },
 });
 const fail = (message: string): never => {
@@ -34,6 +42,8 @@ const fail = (message: string): never => {
 };
 const out = values.out ?? fail('indica --out');
 mkdirSync(out, { recursive: true });
+// Rileggere un registro mentre qualcuno ci lavora non fa danni: il padrone serve solo a chi scrive.
+const lease = values.replay ? null : Lease.take(out) ?? fail(`uno studio è già al lavoro in ${out}: aspetta che finisca, o indica un'altra cartella`);
 const store = new Store(join(out, 'studio.sqlite'));
 const evaluate = engineEvaluate({ trials: Number(values.trials) });
 
@@ -55,8 +65,13 @@ for (let start = 0; start < Number(values.starts); start++) {
   const reserved = seedProblem(mandate.seed + start);
   if (reserved) fail(reserved);
 }
-let stopping = false;
-process.on('SIGINT', () => { stopping = true; });
+const pause = new AbortController();
+// Ctrl+C, chiusura del terminale, arresto del sistema. Al secondo segnale si esce subito: il registro regge lo stesso.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(signal, () => {
+  if (pause.signal.aborted) process.exit(3);
+  console.log('Mi metto in pausa…');
+  pause.abort();
+});
 
 const renderer = new SnapshotRenderer();
 if (!values['no-images']) await renderer.open().catch((error: Error) => fail(`${error.message}\nPer lavorare senza immagini aggiungi --no-images.`));
@@ -65,7 +80,8 @@ const options: KernelOptions = {
   store, evaluate, ...(values['no-images'] ? {} : { photographer: photographer(renderer, join(out, 'snapshots')) }),
   // Il Critic simulato non sa giudicare, ma apre le immagini: se mancano o sono vuote se ne accorge.
   roles: { architect: mockArchitect, critic: async (request, signal) => { openedImages(request); return mockCritic()(request, signal); }, director: mockDirector },
-  stopRequested: () => stopping,
+  stopRequested: () => values.finish, pause: pause.signal,
+  setup: { rules: RULES_VERSION, verifier: VERIFIER_VERSION, trials: Number(values.trials) },
   onEvents: (events, state) => {
     for (const event of events) {
       if (event.type === 'snapshot_taken' && event.problem) console.log(`${event.attempt_id}  immagini non riuscite: ${event.problem}`);
@@ -75,18 +91,37 @@ const options: KernelOptions = {
   },
 };
 
+function resume(run_id: string): Kernel {
+  try {
+    return Kernel.resume(options, run_id, { accept_changes: values['accept-changes'] });
+  } catch (error) {
+    if (!(error instanceof SetupChanged)) throw error;
+    return fail(`${error.message}\nI voti di prima e quelli di adesso non si possono confrontare. Rimetti tutto com'era, oppure aggiungi --accept-changes: il livello corrente viene rimisurato e si continua da lì.`);
+  }
+}
+
 const known = new Set(store.runs().map(({ run_id }) => run_id));
 const finished = [];
-for (let start = 0; start < Number(values.starts) && !stopping; start++) {
+for (let start = 0; start < Number(values.starts) && !pause.signal.aborted; start++) {
   const run_id = `run_${String(start + 1).padStart(4, '0')}`;
   const kernel = known.has(run_id)
-    ? Kernel.resume(options, run_id)
+    ? resume(run_id)
     : Kernel.start(options, { run_id, concept, mandate: { ...mandate, seed: mandate.seed + start }, level: compile(MockDesigner.naive(1), concept, 'level_draft', LEVEL_AREA) });
+  if (known.has(run_id) && (!isDeepStrictEqual(kernel.state.concept, concept) || kernel.state.mandate.mission !== mandate.mission || !isDeepStrictEqual(kernel.state.mandate.budget, mandate.budget)))
+    console.log(`${run_id}: concept o mandato sono cambiati su disco. Questo lavoro continua con quelli di quando è cominciato; per usare i nuovi indica un'altra cartella.`);
   const state = await kernel.run();
+  if (!state.ended) break;
   const level = store.level(state.level_hash);
   const final = remeasure(level, state);
   console.log(`${run_id}: ${state.ended}, voto rimisurato ${final.total}`);
   finished.push({ run_id, state, level, final });
+}
+if (pause.signal.aborted) {
+  store.close();
+  await renderer.close();
+  lease!.release();
+  console.log('In pausa. Lo stesso comando riprende da qui.');
+  process.exit(3);
 }
 // Con più partenze si tiene la migliore, confrontata sui voti rimisurati.
 const best = finished.reduce((champion, candidate) => (candidate.final.total > champion.final.total ? candidate : champion));
@@ -95,5 +130,6 @@ writeFileSync(join(out, 'tape.json'), `${JSON.stringify(best.final.playtest?.tap
 writeFileSync(join(out, 'report.md'), report(store, best.run_id, best.state, best.final));
 console.log(`Resoconto: ${join(out, 'report.md')}`);
 store.close();
+lease!.release();
 if (renderer.starts > 1) console.log(`Il browser delle immagini è stato riavviato ${renderer.starts - 1} volte`);
 await renderer.close();

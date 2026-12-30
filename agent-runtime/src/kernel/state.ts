@@ -6,6 +6,8 @@ import type { Severity } from './rules.ts';
 export type EndReason = 'completed' | 'budget' | 'unreachable' | 'stopped' | 'error';
 export type Profile = 'main' | 'reduced' | 'light';
 export interface Settings { critic: 'binding' | 'advisory' }
+/** Con che cosa si misura: regole di gioco, verificatore, numero di prove, modello. Cambiarlo a metà mescola voti diversi. */
+export type Setup = Record<string, string | number>;
 export interface Task { task_id: string; goal: string; focus: Aspect; boldness: number; defect: Defect | null }
 
 export type Checked =
@@ -13,8 +15,10 @@ export type Checked =
   | { ok: true; state_hash: StateHash; seen: boolean; expanded: ExpandedOperations; evaluation: Summary };
 
 export type KernelEvent =
-  | { type: 'run_started'; mandate: Mandate; concept: GameConcept; settings: Settings; level_hash: StateHash; evaluation: Summary }
-  | { type: 'run_resumed' }
+  | { type: 'run_started'; mandate: Mandate; concept: GameConcept; settings: Settings; level_hash: StateHash; evaluation: Summary; setup?: Setup }
+  | { type: 'run_paused' }
+  /** `evaluation` c'è solo se si riprende con misure diverse: il livello corrente è stato rimisurato. */
+  | { type: 'run_resumed'; setup?: Setup; evaluation?: Summary }
   | { type: 'run_ended'; reason: EndReason }
   | { type: 'decision'; decision: Decision }
   | { type: 'strategy_changed'; strategy: string }
@@ -73,6 +77,8 @@ export interface RunState {
   director_done: boolean;
   counts: { tasks: number; attempts: number; decisions: number };
   ended: EndReason | null;
+  /** `null` nei registri scritti prima dell'ADR-034. */
+  setup: Setup | null;
 }
 
 export const defectKey = ({ check, quantity, entity_id }: Defect): string => `${check}.${quantity}.${entity_id}`;
@@ -81,17 +87,26 @@ export const severitiesOf = (critique: CritiqueReport): Severity[] => critique.f
 /** Modifica lo stato ricevuto. Il primo evento di ogni esecuzione è `run_started`. */
 export function reduce(state: RunState | null, event: KernelEvent): RunState {
   if (event.type === 'run_started') {
-    const { mandate, concept, settings, level_hash, evaluation } = event;
+    const { mandate, concept, settings, level_hash, evaluation, setup = null } = event;
     return {
       mandate, concept, settings, level_hash, evaluation, best: { ...evaluation.aspects }, versions: [{ attempt_id: null, level_hash, total: evaluation.total }],
       strategy: 'weakest', profile: 'main', queue: [], task: null, attempt: null, known_defects: [], parked: [], parked_in_row: 0, changes_without_acceptance: 0,
-      empty_requests: 0, director_done: false, counts: { tasks: 0, attempts: 0, decisions: 0 }, ended: null,
+      empty_requests: 0, director_done: false, counts: { tasks: 0, attempts: 0, decisions: 0 }, ended: null, setup,
     };
   }
   if (!state) throw new Error(`il registro comincia con ${event.type}`);
   const { task, attempt } = state;
   switch (event.type) {
-    case 'run_resumed': break;
+    case 'run_paused': break;
+    case 'run_resumed':
+      if (event.setup) state.setup = event.setup;
+      if (event.evaluation) {
+        // I voti di prima non si confrontano con quelli nuovi: si riparte dal livello corrente, rimisurato.
+        state.evaluation = event.evaluation;
+        state.best = { ...event.evaluation.aspects };
+        state.task = state.attempt = null;
+      }
+      break;
     case 'run_ended': state.ended = event.reason; break;
     case 'decision': state.counts.decisions++; break;
     case 'strategy_changed':

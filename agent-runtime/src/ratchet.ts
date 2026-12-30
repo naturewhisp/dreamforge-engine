@@ -20,13 +20,17 @@ export const REGRESSION_TOLERANCE = 0.02;
 export const MIN_GAIN = 0.003;
 
 /** Guadagno richiesto. Chi corregge un difetto non deve alzare il voto: basta non perdere terreno. */
-export interface JudgeOptions { gain?: number }
+export interface JudgeOptions {
+  gain?: number;
+  /** Quanto terreno si può perdere in un aspetto. */
+  tolerance?: number;
+}
 
 /** `best` contiene il massimo raggiunto finora in ogni aspetto. */
-export function judge(champion: Evaluation, candidate: Evaluation, best: Record<string, number>, { gain = MIN_GAIN }: JudgeOptions = {}): Judgement {
+export function judge(champion: Evaluation, candidate: Evaluation, best: Record<string, number>, { gain = MIN_GAIN, tolerance = REGRESSION_TOLERANCE }: JudgeOptions = {}): Judgement {
   if (candidate.blocked_by.length > 0) return { accepted: false, rule: 'Q2_blocked' };
   if (champion.blocked_by.length > 0) return { accepted: true, rule: 'Q1_improved' };
-  const regressed = Object.entries(best).some(([aspect, value]) => (candidate.aspects[aspect] ?? 0) < value - REGRESSION_TOLERANCE);
+  const regressed = Object.entries(best).some(([aspect, value]) => (candidate.aspects[aspect] ?? 0) < value - tolerance);
   if (regressed) return { accepted: false, rule: 'Q3_regression' };
   return candidate.total >= champion.total + gain ? { accepted: true, rule: 'Q1_improved' } : { accepted: false, rule: 'Q4_no_gain' };
 }
@@ -46,6 +50,8 @@ export interface ImproveOptions<T, E extends Evaluation> {
   maxIterations: number;
   /** Proposte respinte di fila dopo le quali ci si ferma. */
   patience: number;
+  /** Si cambia solo per mettere alla prova la regola (ADR-033). */
+  tolerance?: number;
   onStep?: (step: ImproveStep<E>) => void;
 }
 
@@ -58,7 +64,7 @@ export interface ImproveResult<T, E extends Evaluation> {
   stopped: 'plateau' | 'budget';
 }
 
-export function improve<T, E extends Evaluation = Evaluation>({ initial, evaluate, propose, maxIterations, patience, onStep }: ImproveOptions<T, E>): ImproveResult<T, E> {
+export function improve<T, E extends Evaluation = Evaluation>({ initial, evaluate, propose, maxIterations, patience, tolerance = REGRESSION_TOLERANCE, onStep }: ImproveOptions<T, E>): ImproveResult<T, E> {
   let champion = initial;
   let evaluation = evaluate(initial);
   const best: Record<string, number> = { ...evaluation.aspects };
@@ -71,7 +77,7 @@ export function improve<T, E extends Evaluation = Evaluation>({ initial, evaluat
     const focus = ranking[rejected % ranking.length]![0];
     const value = propose(champion, { focus, iteration, evaluation });
     const candidate = evaluate(value);
-    const judgement = judge(evaluation, candidate, best);
+    const judgement = judge(evaluation, candidate, best, { tolerance });
     if (judgement.accepted) {
       [champion, evaluation, rejected] = [value, candidate, 0];
       for (const [aspect, score] of Object.entries(candidate.aspects)) best[aspect] = Math.max(best[aspect] ?? 0, score);

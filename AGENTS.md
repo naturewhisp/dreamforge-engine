@@ -30,6 +30,8 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run vram -- --label <nome>`: misura la VRAM su Windows.
 - `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.
 - `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro, con `--no-images` lavora senza browser.
+- `npm run method`: di quali strumenti del metodo ci si può fidare oggi, e che cosa conviene fare. **Da guardare prima di giustificare una modifica con un voto.**
+- `npm run race -- [--starts 4] [--jobs 2]`: regola attuale contro sfidante (`method/races.json`); si interrompe e riprende.
 - `npm run plays -- <livello> <partita>...`: rigioca le partite di persone, da file singoli o dall'archivio della pagina, e dice dove cadono.
 - `npm run film -- <livello o versions.json> --out <cartella>`: filma una partita e ne ricava fotogrammi e audio per chi deve giudicarla. Con `--video` salva anche il filmato, con `--play <partita>` filma quella di una persona.
 - `npm run build:game -- <cartella del gioco>`: controlla il gioco e ne costruisce la pagina.
@@ -62,6 +64,7 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 - `agent-runtime/`: kernel, ruoli, inferenza, ciclo dream.
 - `examples/`: scene minime riproducibili.
 - `benchmarks/`: suite `train` e `validation`, misure. La suite `holdout` sta fuori dal repository.
+- `method/`: autodiagnosi del metodo e gare tra regole.
 - `tools/`: misura VRAM, validatore, report.
 - `docs/`: specifica, roadmap, ADR, contratti, fonti, ricerche, lezioni.
 - `knowledge/`: ricerca nei documenti di DreamForge, Cymatica e Aura, con porta MCP.

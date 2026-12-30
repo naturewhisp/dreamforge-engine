@@ -29,6 +29,7 @@ export function report(store: Store, runId: string, state: RunState, final: Scor
     `**Voto:** da ${score(first.total)} a ${score(final.total)} su 100, rimisurato. Durante il lavoro risultava ${score(state.evaluation.total)}.`, '',
     `**Lavoro:** ${state.counts.attempts} tentativi, ${state.versions.length - 1} versioni nuove. Compiti: ${byStatus.map(({ status, n }) => `${n} ${STATUSES[String(status)] ?? status}`).join(', ')}.`, '',
     '| Aspetto | Voto |', '|---|---:|', ...Object.entries(final.aspects).map(([aspect, value]) => `| ${ASPECTS[aspect] ?? aspect} | ${score(value)} |`), '',
+    'La difficoltà è stimata dal giocatore simulato, che non sa ancora dove cadono le persone: `npm run method` dice a che punto siamo.', '',
     '| Regola | Volte |', '|---|---:|', ...byRule.map(({ rule_id, n }) => `| \`${rule_id}\` | ${n} |`), '',
     ...(strategic.length > 0 ? ['Cambi di approccio:', '', ...strategic.map(({ rationale }) => `- ${rationale}`), ''] : []),
     ...(state.parked.length > 0 ? [`Compiti parcheggiati, da studiare: ${state.parked.slice(0, LISTED).join(', ')}${state.parked.length > LISTED ? ` e altri ${state.parked.length - LISTED}` : ''}.`, ''] : []),

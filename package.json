@@ -12,7 +12,7 @@
     "agent-runtime"
   ],
   "scripts": {
-    "test": "node --disable-warning=ExperimentalWarning --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\" \"knowledge/**/*.test.ts\"",
+    "test": "node --disable-warning=ExperimentalWarning --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\" \"knowledge/**/*.test.ts\" \"method/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p engine-core/web/app",
     "dreamforge": "node engine-core/web/src/cli.ts",
     "conformance:generate": "node tools/conformance/generate.ts",
@@ -27,7 +27,9 @@
     "design": "node agent-runtime/src/design_cli.ts",
     "build:game": "node tools/build_game.ts",
     "knowledge": "node --disable-warning=ExperimentalWarning knowledge/cli.ts",
-    "knowledge:measure": "node --disable-warning=ExperimentalWarning knowledge/measure.ts"
+    "knowledge:measure": "node --disable-warning=ExperimentalWarning knowledge/measure.ts",
+    "method": "node --disable-warning=ExperimentalWarning method/cli.ts",
+    "race": "node --disable-warning=ExperimentalWarning method/race.ts"
   },
   "devDependencies": {
     "@modelcontextprotocol/server": "2.6.0",

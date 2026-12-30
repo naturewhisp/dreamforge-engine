@@ -42,6 +42,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 030 | DreamForge è il generatore, i giochi sono prodotti | Accettata |
 | 031 | Gli altri progetti offrono servizi, a cominciare dalla musica | Accettata |
 | 032 | Il metodo si corregge dopo la prova su sé stesso | Accettata |
+| 033 | Il metodo si controlla mentre si usa | **Proposta** |
+| 034 | Fermare e riprendere una sessione di agenti | **Proposta** |
 
 ---
 
@@ -813,3 +815,68 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 
 **Alternative.** Aspettare più dati prima di cambiare: ma `P1`, così com'è scritta, sbaglia di più quanti più dati ha.
 
+
+---
+
+## ADR-033: il metodo si controlla mentre si usa
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Il responsabile del progetto chiede una sorta di autodiagnosi del metodo, per ottimizzarlo mentre si usa. La [ricerca 003](ricerche/003_il_metodo_alla_prova.md) aveva trovato strumenti a cui credevamo senza averli mai messi alla prova, ma era un esame fatto una volta. Fonti e collaudo stanno nella [ricerca 004](ricerche/004_autodiagnosi.md).
+
+**Che cosa dicono le prove.** Chi si migliora da solo non può certificarsi con il proprio voto: in otto sistemi riesaminati nessun valutatore interno era una buona prova del progresso [F55]. Senza casi noti che non può toccare, il metro finisce per promuovere tutto, e **dal risultato finale non si vede** [F54]. Inoltre chi guarda i dati di continuo con le statistiche solite trova qualcosa per forza [F53].
+
+**Decisione.**
+
+1. **Ogni strumento che giudica scommette contro la sua risposta banale.** Parte da 1; il capitale cresce quando ci azzecca e cala quando sbaglia. Le scommesse restano valide anche guardando dopo ogni dato [F51].
+2. **Quattro stati, ognuno con una conseguenza scritta:** in prova, convalidato, smentito, peggiorato. Il comando `npm run method` li mostra, insieme a quanti dati mancano e a che cosa conviene fare adesso.
+3. **Due asticelle.** Per credere a chi giudica servono 20 a 1. Per una manopola che si può rimettere com'era bastano 5 a 1, con al massimo 15 partenze di pazienza.
+4. **Chi è smentito non si riscatta aspettando.** Si corregge, e la versione nuova ricomincia da 1 con un'asticella più alta. Chi è convalidato resta sotto osservazione [F52].
+5. **Le regole gareggiano mentre si lavora.** Ogni progetto parte comunque da più punti (ADR-032): alcune partenze usano la sfidante. Così provare una regola non costa lavoro in più.
+6. **L'autodiagnosi gira le manopole, non tocca l'esame.** Risposte banali, asticelle, casi noti e suite riservate cambiano solo con una decisione scritta, come questa.
+
+**Che cosa non fa.** Non inventa strumenti né sfidanti nuovi: quello è il lavoro della notte. Non decide che cosa è divertente.
+
+**Limiti.** Le scommesse suppongono che i dati non si ripetano: le partite della stessa persona si somigliano, quindi i verdetti di oggi valgono per lei. Sono anche più prudenti del necessario: riconoscono meno effetti veri di un esame a numero di prove fissato [F53].
+
+**Alternative.** Un esame periodico come quello della ricerca 003: più approfondito, ma tra un esame e l'altro si lavora alla cieca. Restano utili tutti e due. Lasciare che un modello giudichi il metodo: è proprio ciò che le fonti sconsigliano.
+
+---
+
+## ADR-034: fermare e riprendere una sessione di agenti
+
+**Stato:** Proposta il 2026-12-30.
+
+**Contesto.** Il responsabile del progetto chiede come interrompere in modo sicuro una sessione di agenti e come ripristinarla. Il registro a eventi (ADR-021) doveva già bastare, e il README lo prometteva. Provandolo davvero:
+
+| Che cosa succede | Prima | Adesso |
+|---|---|---|
+| Processo ucciso, o corrente che manca | si riprende | si riprende |
+| Ctrl+C con ruoli che rispondono subito | **non succede niente** | pausa in 0,3 secondi |
+| Ctrl+C negli altri casi | **chiusura definitiva**, non si riprende più | pausa, lo stesso comando riprende |
+| Due avvii sulla stessa cartella | **registro rovinato**: 45 tentativi con 30 nomi, impossibile rileggerlo | il secondo è respinto |
+| Ripresa con regole o misure cambiate | voti diversi mescolati, **senza avviso** | ci si ferma; con `--accept-changes` si rimisura e si continua |
+| Computer in sospensione | le ore di sonno consumano il budget | non contano |
+| Modello che sta scrivendo | si aspettano fino a 6 minuti | si abbandona, avvisandolo; non conta come tentativo |
+
+Il paradosso era che staccare la corrente fosse più sicuro che premere Ctrl+C.
+
+**Decisione.**
+
+1. **Pausa e fine sono due cose diverse.** La pausa è il gesto normale e non costa niente. La fine (`--finish`, regola `K7`) è una scelta esplicita.
+2. **Si progetta per lo spegnimento brusco**, e la pausa ordinata è solo un caso più comodo: nessuna garanzia dipende dall'aver ricevuto un segnale. Su Windows, per esempio, un processo può essere chiuso senza preavviso.
+3. **Una cartella ha un solo padrone.** Il blocco lo tiene il sistema operativo e sparisce con il processo.
+4. **Si riprende solo con le stesse misure**, o dichiarando che sono cambiate.
+5. **In pausa tutto sta in un file**, `studio.sqlite`: è anche il modo di spostare un lavoro dal cloud al PC.
+
+**Per gli agenti veri, da M2.** Con un modello locale si aggiungono tre problemi che oggi non esistono:
+
+- **Il server del modello può sopravvivere** al kernel ucciso e tenere occupata la memoria della scheda. Il kernel lo avvia con un blocco come quello della cartella; alla ripresa, se lo trova ancora vivo, lo riusa se è lo stesso modello, altrimenti lo chiude.
+- **La stessa domanda può avere una risposta diversa.** Va bene, perché ciò che è già stato risposto è salvato e non si richiede. Modello e prompt entrano in `setup`: se cambiano, la ripresa lo dice.
+- **Le azioni che lasciano un segno fuori**, come scrivere un file, fare un commit o chiedere un brano a Cymatica, si salvano **prima come intenzione e poi come esito**. Alla ripresa un'intenzione senza esito si controlla: se è già successa si registra, altrimenti si rifà. Per questo ogni azione di quel tipo deve potersi ripetere senza danni.
+
+Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito con una scadenza: se muore, il compito torna in coda. Finché c'è un modello solo (ADR-019) non serve.
+
+**Limiti.** Provato con ruoli simulati. Il blocco della cartella non è affidabile su dischi di rete. Un disco che si rovina non si ripara: per i lavori lunghi conviene copiare `studio.sqlite` durante una pausa.
+
+**Alternative.** Uno strumento pronto per flussi durevoli: risolverebbe anche casi che non abbiamo, ma è un servizio in più da installare, contro il lavoro in locale con un solo processo. Salvare lo stato intero ogni tanto: più semplice, ma si perde ciò che è successo in mezzo.
