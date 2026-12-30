@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-30. **Autore:** Claude, che è anche l'autore di gran parte del metodo.
 - **Idea del responsabile:** «proviamo il metodo sul metodo stesso: fai una serie di simulazioni per trovare miglioramenti o problemi».
-- **Stato:** non normativa. Le correzioni che ne derivano sono nell'[ADR-032](../03_adr_decisioni_architetturali.md), da confermare.
+- **Stato:** non normativa. Le correzioni che ne derivano sono nell'[ADR-032](../03_adr_decisioni_architetturali.md), accettata lo stesso giorno.
 - **Previsioni sigillate prima:** [`benchmarks/method/predictions.md`](../../benchmarks/method/predictions.md), commit `a1252c3`. E8 è stata aggiunta dopo, quando è arrivata una partita nuova.
 - **Codice:** `tools/spikes/method/`.
 

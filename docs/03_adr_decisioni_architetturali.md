@@ -41,7 +41,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 029 | Gli agenti giocano: tre giocatori e una persona | Accettata |
 | 030 | DreamForge è il generatore, i giochi sono prodotti | Accettata |
 | 031 | Gli altri progetti offrono servizi, a cominciare dalla musica | Accettata |
-| 032 | Il metodo si corregge dopo la prova su sé stesso | **Proposta** |
+| 032 | Il metodo si corregge dopo la prova su sé stesso | Accettata |
 
 ---
 
@@ -454,7 +454,7 @@ La lettura è una sola: un modello **non sa** giudicare il divertimento di un gi
 1. **Tre voci, mai mescolate.** Il motore misura gli *ingredienti*: tensione, respiri, premi, novità, secondo per secondo. Il modello *prevede* che cosa risponderebbero le persone. Le persone *decidono*.
 2. **Si chiede una previsione, non un parere.** Non «è divertente?», ma «su dieci persone, quante direbbero 4 o 5, e in quale secondo si annoierebbero?». La previsione si scrive prima che qualcuno giochi, e non si tocca più.
 3. **Si giudica per dimensioni.** Si parte da quelle di un questionario già convalidato per i videogiochi, il miniPXI [F31]: chiarezza degli obiettivi, controllo, sfida, riscontro sui progressi, piacere visivo e sonoro, padronanza, curiosità, immersione, autonomia, significato, divertimento.
-4. **Il modello guadagna voce.** In ogni dimensione il suo giudizio è consultivo, finché su persone e livelli mai visti non batte chi risponde sempre allo stesso modo. Dove non ci riesce, resta consultivo.
+4. **Il modello guadagna voce.** In ogni dimensione il suo giudizio è consultivo, finché su persone e livelli mai visti non batte chi risponde sempre allo stesso modo. Dove non ci riesce, resta consultivo. *(Come si misura «battere» è cambiato con l'ADR-032: conta l'ordine dei livelli, su almeno 12.)*
 5. **Ogni risposta di una persona diventa un esempio** da mostrare al modello la volta dopo. Le sorprese valgono più delle conferme, come nell'ADR-023.
 
 **Vale anche per il resto della sfera umana.** Lo schema è lo stesso; cambiano gli ingredienti e chi insegna la materia:
@@ -792,11 +792,11 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 
 ## ADR-032: il metodo si corregge dopo la prova su sé stesso
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** Il responsabile del progetto ha chiesto di provare il metodo sul metodo stesso. Otto prove, sette con previsione sigillata, in mondi in cui la risposta è nota o su partite vere ([ricerca 003](ricerche/003_il_metodo_alla_prova.md)). Quattro regole non reggono, una che volevo cambiare è giusta.
 
-**Decisione proposta.**
+**Decisione.**
 
 1. **Il giocatore simulato dimostra che si può finire, non quanto è difficile.** Le cadute vere non stanno dove le prevede. Finché non batte «si cade ugualmente dappertutto» su partite che non ha visto, l'aspetto *difficoltà* resta nel voto ma è segnato come non convalidato, e nessuna modifica si giustifica solo con lui. Ritararlo sulle partite salvate viene prima di ogni altro lavoro sul voto.
 2. **`P1` confronta le medie.** La soglia diventa l'errore della differenza tra le medie, che si stringe con le prove, con almeno 20 partenze per parte. Un guadagno sotto 0,02 si dichiara «non visibile», non «assente».

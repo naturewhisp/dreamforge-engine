@@ -510,7 +510,7 @@ I prompt vengono prima del training per una ragione pratica: un metodo di evoluz
 | `validation` | agenti, solo risultati aggregati | confronto tra candidati |
 | `holdout` | solo il kernel | conferma finale |
 
-L'inferenza non è ripetibile alla perfezione, quindi un confronto singolo può ingannare. Ogni confronto ripete più volte configurazione attuale e candidato, e chiama **soglia di rumore** due deviazioni standard della configurazione attuale (*valore iniziale*). *Da correggere: questa soglia non si stringe con le prove, e una lezione buona non passerebbe mai (ADR-032, proposta).*
+L'inferenza non è ripetibile alla perfezione, quindi un confronto singolo può ingannare. Ogni confronto ripete configurazione attuale e candidato da almeno 20 partenze, le stesse per entrambi, e chiama **soglia di rumore** due volte l'errore della differenza tra le medie (*valore iniziale*). Questa soglia si stringe quando le prove aumentano; quella di prima, due deviazioni standard di una partenza, non lo faceva, e una lezione buona non sarebbe mai passata (ADR-032). Un guadagno sotto 0,02 è «non visibile», non «assente».
 
 **`P1_promote`**, per lezioni, skill, prompt e adapter, se insieme:
 
@@ -540,6 +540,7 @@ Le falle trovate diventano casi di test e, se si può, controlli dichiarativi. L
 ### 7.6 Igiene della memoria
 
 - Una lezione nasce solo da tentativi verificati e conserva i riferimenti alla loro origine.
+- Appena nata è un'ipotesi: si usa dopo una conferma su un altro livello o un'altra partita (ADR-032).
 - Per ogni tentativo si registra quali elementi sono stati usati. Quelli che non aiutano vengono ritirati.
 - La memoria ha un tetto di dimensione: consolidare significa anche dimenticare.
 
