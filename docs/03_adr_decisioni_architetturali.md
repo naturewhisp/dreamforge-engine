@@ -722,7 +722,7 @@ Tutto l'indice si ricostruisce in circa un secondo, senza modelli e senza GPU.
 | Perché | sbagliato | sbagliato | consultiva |
 | Dove si cade | non chiesto | sbagliato | da ritarare |
 
-**Prima cosa da fare.** Ritarare la mano veloce sulle cadute vere e guardare ogni svolta su schermo verticale. Costa poco e corregge l'errore più grosso.
+**Prima cosa da fare.** Ritarare la mano veloce sulle cadute vere. La causa principale è già nota: un salto da spigolo a spigolo di 3,57 m perdona 8 gradi di mira, uno diritto 20, e il giocatore simulato ne sbaglia al massimo 7 ([lezione 003](../examples/tetti-al-tramonto/lessons/003_spigolo_contro_spigolo.md)). L'ha indicata chi giocava, in una frase; il motore l'ha confermata in pochi secondi. **È il modo di lavorare da insegnare agli agenti: una persona dice dove, il motore dice quanto.** Poi guardare ogni svolta su schermo verticale.
 
 **Limiti.**
 

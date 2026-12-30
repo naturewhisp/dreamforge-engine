@@ -10,7 +10,7 @@
 
 **Perché ci crediamo.** Sette cadute su dieci sono partite dal tetto 3, dove il simulatore ne prevede l'8%. Sull'originale, dove prevedeva il 63% e il 61% di fallimenti ai due salti più lunghi, non ce n'è stata nessuna. Secondo il simulatore, cadere solo dal tetto 3 in quella partita aveva meno dell'1% di probabilità.
 
-**Un indizio sul perché.** Su un telefono in verticale, superati gli spuntoni, il tetto giusto sta sul bordo destro dello schermo, mentre diritto davanti si vedono i tetti successivi. Il voto di leggibilità è 100 perché suppone uno schermo largo. È un'ipotesi: il riepilogo non dice ancora se si è caduti nel vuoto o sugli spuntoni.
+**Un indizio sul perché.** Su un telefono in verticale, superati gli spuntoni, il tetto giusto sta sul bordo destro dello schermo, mentre diritto davanti si vedono i tetti successivi. Il voto di leggibilità è 100 perché suppone uno schermo largo. Chi giocava ha poi indicato una causa più semplice, confermata dal motore: è un salto di spigolo, dove conta la mira ([lezione 003](003_spigolo_contro_spigolo.md)). Le due cose possono sommarsi.
 
 **Come usarla.** Guardare ogni svolta nel formato di schermo di chi gioca. Non usare le percentuali del simulatore come probabilità vere finché non è tarato su cadute reali.
 

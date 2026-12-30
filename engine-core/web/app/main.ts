@@ -16,7 +16,7 @@ interface Version {
 /** Prova alla cieca (ADR-024): livelli in ordine sparso, senza voti e senza il simulato che mostra la strada. */
 interface Trial { trial_id: string; open: boolean; levels: Pick<Version, 'label' | 'level_hash' | 'level'>[] }
 /** Il motore non contiene giochi: questo arriva da fuori, in `game.js` o da chi filma (ADR-030). */
-export interface PageGame { title: string; lead: string; versions: Version[]; trial: Trial | null }
+export interface PageGame { title: string; lead: string; versions: Version[]; trial: Trial | null; music: string | null }
 const { dreamforgeGame: GAME } = globalThis as unknown as { dreamforgeGame: PageGame };
 const VERSIONS = GAME.versions;
 const TRIAL = GAME.trial?.open ? GAME.trial : null;
@@ -44,7 +44,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
     return;
   }
   const controls = createControls(canvas, $('stick'), $('jump'));
-  const sound = new Sound();
+  const sound = new Sound(GAME.music);
   /** Si apre sulla prova, se ce n'è una: chi vede prima i voti non risponde più alla cieca. */
   let blind = TRIAL !== null && (saved.blind ?? true);
   let selected = Math.min(saved.version ?? (blind ? 0 : VERSIONS.length - 1), (blind ? TRIAL!.levels : VERSIONS).length - 1);
@@ -192,6 +192,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
   $('sound').addEventListener('click', () => { $('sound').setAttribute('aria-pressed', String(sound.toggle())); });
+  document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
 
   const heading = () => (blind ? 'Prova alla cieca' : GAME.title);
   const introduce = () => {
@@ -248,7 +249,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
 
   const hot = (globalThis as { claude?: { hot?: { snapshot?: (save: () => unknown) => void } } }).claude?.hot;
   hot?.snapshot?.(() => ({ version: selected, blind }));
-  Object.assign(globalThis, { dreamforge: { state: () => sim.state, mode: () => mode, film: () => ({ mode, tick: sim.state.tick, events: happened }) } });
+  Object.assign(globalThis, { dreamforge: { state: () => sim.state, mode: () => mode, music: () => sound.music, film: () => ({ mode, tick: sim.state.tick, events: happened }) } });
 }
 
 const hot = (globalThis as { claude?: { hot?: { ready?: (run: (data: unknown) => void) => void; data?: unknown } } }).claude?.hot;

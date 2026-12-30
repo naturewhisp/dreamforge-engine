@@ -12,19 +12,20 @@ import { build } from 'esbuild';
 type Tape = [x: number, z: number, jump: number, ticks: number][];
 export interface Version { label: string; iteration: number; total: number; aspects: Record<string, number>; level_hash: string; level: Level; tape: Tape; duration_s: number; tour: { tape: Tape; duration_s: number; collected: number } }
 export interface Trial { trial_id: string; open: boolean; levels: { label: string; level_hash: string; level: Level }[] }
-export interface Game { game_id: string; title: string; lead: string; description: string; rules_version: string; versions: Version[]; trial: Trial | null }
+export interface Game { game_id: string; title: string; lead: string; description: string; rules_version: string; versions: Version[]; trial: Trial | null; music: string | null }
 
 const app = (file: string): string => fileURLToPath(new URL(`../engine-core/web/app/${file}`, import.meta.url));
 
 export function openGame(folder: string): Game {
-  const read = (file: string): any => {
+  const load = (file: string): Buffer => {
     const path = relative(resolve(folder), resolve(folder, file));
     if (path.startsWith('..') || isAbsolute(path)) throw new Error(`${file} è fuori dalla cartella del gioco`);
-    return JSON.parse(readFileSync(join(folder, path), 'utf8'));
+    return readFileSync(join(folder, path));
   };
+  const read = (file: string): any => JSON.parse(load(file).toString('utf8'));
   const manifest = read('dreamforge.json');
   if (manifest.rules_version !== RULES_VERSION) throw new Error(`il gioco è stato misurato con le regole ${manifest.rules_version}, il motore usa le ${RULES_VERSION}: va rimisurato`);
-  const game: Game = { ...manifest, versions: read(manifest.versions), trial: manifest.trial ? read(manifest.trial) : null };
+  const game: Game = { ...manifest, versions: read(manifest.versions), trial: manifest.trial ? read(manifest.trial) : null, music: manifest.music ? load(manifest.music).toString('base64') : null };
   for (const { label, level, level_hash } of [...game.versions, ...(game.trial?.levels ?? [])]) {
     const [error] = checkLevel(level);
     if (error) throw new Error(`${label}: ${error.path} ${error.message}`);

@@ -13,7 +13,7 @@ interface Film { step(seconds: number): string }
 
 /** Apre la pagina vera con un orologio finto e la passa alla prova. Il gioco è quello dimostrativo. */
 const DEMO = JSON.parse(readFileSync(new URL('../../../examples/demo_game/levels/versions.json', import.meta.url), 'utf8')) as { label: string }[];
-async function withPage(trial: unknown, run: (page: Page, problems: string[]) => Promise<void>): Promise<void> {
+async function withPage(trial: unknown, run: (page: Page, problems: string[]) => Promise<void>, music: string | null = null): Promise<void> {
   const { outputFiles } = await build({ entryPoints: [app('main.ts')], bundle: true, write: false, format: 'esm', target: 'es2022', legalComments: 'none' });
   const browser = await launchBrowser();
   try {
@@ -38,7 +38,7 @@ async function withPage(trial: unknown, run: (page: Page, problems: string[]) =>
         return (globalThis as unknown as { dreamforge: { mode(): string } }).dreamforge.mode();
       };
       Object.assign(globalThis, { film: { step }, dreamforgeGame: given });
-    }, { title: 'Gioco di prova', lead: 'Una frase.', versions: DEMO, trial });
+    }, { title: 'Gioco di prova', lead: 'Una frase.', versions: DEMO, trial, music });
     await page.goto('http://game.local/');
     await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')!.disabled);
     await run(page, problems);
@@ -103,4 +103,34 @@ test('la prova alla cieca non mostra voti né percorsi, e racconta dove si è ca
     assert.equal(await page.locator('#versions button').count(), DEMO.length);
     assert.equal(await page.textContent('#title'), 'Gioco di prova');
   });
+});
+
+/** Un decimo di secondo di suono, in un file WAV. */
+const TONE = ((): string => {
+  const samples = Int16Array.from({ length: 800 }, (_, index) => 8000 * Math.sin(index / 3));
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0); header.writeUInt32LE(36 + samples.byteLength, 4); header.write('WAVEfmt ', 8); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(8000, 24); header.writeUInt32LE(16000, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(samples.byteLength, 40);
+  return Buffer.concat([header, Buffer.from(samples.buffer)]).toString('base64');
+})();
+const music = (page: Page) => page.evaluate(() => (globalThis as unknown as { dreamforge: { music(): string } }).dreamforge.music());
+
+test('la musica parte e si ferma con il pulsante del suono, anche dal menu', () => withPage(null, async (page) => {
+  assert.equal(await music(page), 'spenta');
+  await page.click('#sound');
+  await page.waitForFunction(() => (globalThis as unknown as { dreamforge: { music(): string } }).dreamforge.music() === 'accesa', null, { polling: 50, timeout: 10_000 });
+  await page.click('#sound');
+  assert.equal(await music(page), 'spenta');
+  await page.click('#sound');
+  assert.equal(await music(page), 'accesa', 'la seconda volta riparte subito');
+}, TONE));
+
+test('un gioco senza musica, o con un file rovinato, tiene gli effetti sonori', async () => {
+  for (const file of [null, Buffer.from('non è un suono').toString('base64')]) {
+    await withPage(null, async (page) => {
+      await page.click('#sound');
+      await page.waitForFunction(() => (globalThis as unknown as { dreamforge: { music(): string } }).dreamforge.music() === 'assente', null, { polling: 50, timeout: 10_000 });
+      assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true');
+    }, file);
+  }
 });

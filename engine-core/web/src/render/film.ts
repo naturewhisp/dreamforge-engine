@@ -75,7 +75,7 @@ export async function filmPlay({ level, tape, directory, size = SIZE, video = fa
   const end = outcome.ticks / TICK_RATE;
   const duration = Math.ceil((end + (outcome.status === 'completed' ? TAIL_S : 0.5)) * fps) / fps;
   const shown = { tape: tape.map(({ x, z, jump }) => [x, z, Number(jump), 1]), duration_s: end, collected: outcome.collected.length };
-  const settings: FilmSettings = { seconds: duration + 1, rate: SOUND_RATE, game: { title: level.level_id, lead: '', trial: null, versions: [{ label: level.level_id, iteration: 0, total: 0, aspects: {}, level_hash: levelHash(level), level, ...shown, tour: shown }] } };
+  const settings: FilmSettings = { seconds: duration + 1, rate: SOUND_RATE, game: { title: level.level_id, lead: '', trial: null, music: null, versions: [{ label: level.level_id, iteration: 0, total: 0, aspects: {}, level_hash: levelHash(level), level, ...shown, tour: shown }] } };
   const [engine, clock] = await Promise.all([bundle('main.ts', 'esm'), bundle('film.ts', 'iife')]);
 
   const browser = await launchBrowser();

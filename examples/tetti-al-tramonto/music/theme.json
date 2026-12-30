@@ -1,0 +1,13 @@
+{
+  "file": "theme.mp3",
+  "sha256": "d4ec53ba8aed0f7969e93158f286e0a59fb3719bcf1d7f4445b5acfaa2b908dc",
+  "made_by": "Cymatica",
+  "repository": "https://github.com/naturewhisp/cymatica",
+  "commit": "c3017e3e95ec1adfa8e55319d0d0ed07341f4bd4",
+  "program": "runLevelFormM3Offline, compilato su Linux con tre conversioni di tipo corrette",
+  "seed": 100,
+  "content_fingerprint": "741e6353448fb369",
+  "duration_s": 69.24,
+  "encoding": "MP3 128 kbit/s dal WAV originale a 48 kHz",
+  "status": "in prova: decide chi ascolta"
+}

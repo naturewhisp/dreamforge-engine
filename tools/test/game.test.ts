@@ -1,6 +1,6 @@
 /** Un gioco è una cartella a sé, fuori da questo repository. Qui si prova con quello dimostrativo. */
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -56,4 +56,14 @@ test('la pagina ha il titolo del gioco, e il motore non contiene niente del gioc
   // Niente `match` sul motore: se fallisse, stamperebbe quattro megabyte.
   assert.ok(data.includes('level_demo_0'));
   assert.ok(!engine.includes('level_demo_0') && !engine.includes('Gioco dimostrativo'));
+});
+
+test('la musica dichiarata dal gioco finisce nella pagina; se il file manca, la costruzione si ferma', () => {
+  assert.equal(openGame(DEMO).music, null);
+  const folder = copy();
+  change(folder, 'dreamforge.json', (manifest) => { manifest.music = 'music/theme.mp3'; });
+  assert.throws(() => openGame(folder), /theme\.mp3/);
+  mkdirSync(join(folder, 'music'));
+  writeFileSync(join(folder, 'music', 'theme.mp3'), 'suono');
+  assert.equal(Buffer.from(openGame(folder).music!, 'base64').toString(), 'suono');
 });
