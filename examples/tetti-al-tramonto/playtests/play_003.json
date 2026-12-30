@@ -17,5 +17,11 @@
     "median_error_deg": { "tetti 0-4": 3, "tetti 5-8": 3, "tetti 9-14": 3 },
     "over_7_deg": "6 su 28; il giocatore simulato non supera mai 7",
     "simulated_falls_expected": 4.4
+  },
+  "said_later": {
+    "said_at": "2026-12-30, 15:52",
+    "hardest": "il punto più difficile, dove sono caduto più volte di seguito, è il salto verso l'ultima piattaforma mobile, sempre un salto angolo ad angolo ma in movimento",
+    "feeling": "molto avvincente! sono sfide che stimolano a migliorare!",
+    "to_check": "le due cadute registrate vengono dopo aver toccato la piattaforma 14, non saltandoci sopra; il simulato sbaglia il salto 13-14 una volta su due e il 14-15 mai"
   }
 }

@@ -2,6 +2,7 @@ import { JumpLog, type JumpEntry } from '../src/game/jump_log.ts';
 import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
 import { GameSimulation, TICK_RATE, type GameEvent, type GameState, type Input } from '../src/game/simulation.ts';
 import type { Level } from '../src/game/types.ts';
+import { openArchive, type SavePlay } from './archive.ts';
 import { createControls } from './controls.ts';
 import { Sound } from './sound.ts';
 import { View } from './view.ts';
@@ -56,9 +57,11 @@ function start(saved: { version?: number; blind?: boolean }): void {
   let happened: { tick: number; event: GameEvent }[] = [];
   /** Comandi del giocatore simulato, quando gioca lui. */
   let tape: Input[] | null = null;
-  /** Registra la partita di una persona. Resta in memoria finché non decide di salvarla. */
+  /** Registra la partita di una persona. */
   let recorder: PlayRecorder | null = null;
   let lastPlay: PlayRecord | null = null;
+  /** Dove finiscono le partite, se la pagina ha un archivio. */
+  let archive: SavePlay | null = null;
   /** I salti e le cadute della partita in corso. */
   let log = new JumpLog();
   /** Una riga per ogni partita della prova alla cieca. */
@@ -127,10 +130,21 @@ function start(saved: { version?: number; blind?: boolean }): void {
   const aimText = ({ from, degrees, standing, end }: JumpEntry): string =>
     `${from.startsWith('ledge') ? 't' : ''}${Number(from.split('_')[1])} ${degrees! < 0 ? '' : '+'}${degrees}${standing ? ' da fermo' : ''}${end === 'arrivato' ? '' : ' caduto'}`;
 
+  const store = async (record: PlayRecord, line: string) => {
+    if (!archive) return;
+    $('saved').textContent = 'Salvo la partita…';
+    const screen = { width: innerWidth, height: innerHeight, touch: matchMedia('(pointer: coarse)').matches };
+    const done = await archive({ record, label: current().label, recap: line, saved_at: new Date().toISOString(), screen });
+    if (record !== lastPlay) return;
+    $('save').hidden = done;
+    $('saved').textContent = done ? 'Partita salvata: non serve copiare niente.' : 'Non riesco a salvare la partita: copia il riepilogo qui sopra e mandalo a chi ti ha dato il gioco.';
+  };
+
   const openMenu = (title: string, lead: string) => {
     if (recorder) {
       lastPlay = recorder.finish(`play_${Date.now().toString(36)}`, sim.state);
       recap.push(tell(lastPlay));
+      void store(lastPlay, recap.at(-1)!);
     }
     $('save').hidden = !lastPlay;
     recorder = null;
@@ -212,6 +226,10 @@ function start(saved: { version?: number; blind?: boolean }): void {
   };
   load();
   introduce();
+  void openArchive().then((opened) => {
+    archive = opened;
+    $('notice').hidden = !opened;
+  });
   $('play').textContent = 'Gioca';
   $<HTMLButtonElement>('play').disabled = $<HTMLButtonElement>('watch').disabled = false;
 

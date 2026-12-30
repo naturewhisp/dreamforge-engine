@@ -22,6 +22,7 @@ Attraversi una città sospesa saltando da un tetto all'altro, prima che faccia b
 | 2026-12-30 | La preferita alla cieca diventa la versione corrente, «Con te»; quella del ciclo automatico si chiama «Da sola» | 5 contro 4 alla cieca | fatto |
 | 2026-12-30 | Primo salto di spigolo, dal tetto 3, da 3,57 a 2,5 m: perdona 14 gradi di mira invece di 8 | sette cadute su dieci lì, [lezione 003](lessons/003_spigolo_contro_spigolo.md) | fatto, da riprovare |
 | 2026-12-30 | Musica generata da Cymatica, seme 100 | chi ha giocato, dopo il video: «non ci sta male» | in prova nella pagina |
+| 2026-12-30 | Il salto finale verso la piattaforma mobile **resta difficile com'è**, anche se lì si cade più volte di seguito | «molto avvincente, stimola a migliorare», [lezione 004](lessons/004_cadere_non_e_annoiarsi.md) | deciso |
 | 2026-12-30 | Cercare altre coppie di elementi da combinare, come moneta e ostacolo | motivo dato da chi ha giocato, [lezione 001](lessons/001_combinare_non_aggiungere.md) | da fare |
 
 ## Domande aperte
@@ -29,5 +30,6 @@ Attraversi una città sospesa saltando da un tetto all'altro, prima che faccia b
 - Con il salto del tetto 3 più corto si cade meno, e il livello resta divertente? Risponde chi gioca.
 - Dal tetto 3 si cade perché è uno spigolo o perché si è all'inizio e poco concentrati? In entrambi i casi un inizio più indulgente è giusto, ma la lezione cambia ([lezione 003](lessons/003_spigolo_contro_spigolo.md)).
 - Gli spuntoni lasciano abbastanza tempo? Se si atterra tenendo la leva avanti, si toccano dopo 0,2-0,4 secondi: bisogna aver già deciso prima di atterrare. Tre delle ultime cinque cadute sono lì.
+- Il salto finale avvince anche chi lo vede per la prima volta, o lo ferma? Dirà dove smettono gli altri.
 - Di quanti gradi sbaglia davvero la mira chi gioca? La pagina ora lo misura a ogni salto.
 - Che cosa rende questo gioco diverso dagli altri? "Prima che faccia buio" oggi è solo una frase: la luce non cambia mai. Potrebbe essere l'idea originale da sviluppare.

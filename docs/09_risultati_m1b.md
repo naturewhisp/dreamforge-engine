@@ -53,7 +53,7 @@ Non è stato corretto: il Director simulato è un segnaposto. È però un'indica
 
 ## 4. Partite di persone
 
-- La pagina registra i comandi e, a fine partita, permette di salvarli in un file. Non invia nulla.
+- La pagina registra i comandi e, a fine partita, permette di salvarli in un file. Non invia nulla. *(Dal 2026-12-30 li salva anche nell'archivio della pagina, se c'è: `08`, §3.)*
 - `npm run plays` rigioca il file e dice dove si cade e dove si smette, accanto alle previsioni del giocatore simulato. Provato con un browser vero: la partita si ripete identica, una copia modificata è respinta.
 - Il protocollo della prova è in `08_protocollo_prove.md`. Soglie confermate il 2026-12-27, prova ancora chiusa. I semi 901, 902 e 903 sono riservati.
 

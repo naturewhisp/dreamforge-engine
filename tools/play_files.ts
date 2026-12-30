@@ -1,0 +1,14 @@
+/** Legge le partite da un file: quello che la pagina fa scaricare, o il suo archivio intero, un documento per riga. */
+import { playsFromArchive, type PlayRecord } from '@dreamforge/engine-web';
+
+export function readPlays(text: string): { records: PlayRecord[]; incomplete: string[] } {
+  let values: unknown[];
+  try {
+    values = [JSON.parse(text)];
+  } catch {
+    values = text.split('\n').filter((line) => line.trim() !== '').map((line) => JSON.parse(line));
+  }
+  const has = (value: unknown, key: string) => typeof value === 'object' && value !== null && key in value;
+  const { plays, incomplete } = playsFromArchive(values.filter((value) => has(value, 'data')).map((value) => (value as { data: unknown }).data));
+  return { records: [...values.filter((value) => !has(value, 'data')) as PlayRecord[], ...plays.map(({ record }) => record)], incomplete };
+}

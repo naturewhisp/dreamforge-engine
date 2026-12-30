@@ -32,13 +32,19 @@ I semi stanno in `benchmarks/human_trial.json`. Finché `open` vale `false`, i c
 2. Si generano i tre livelli con la configurazione da valutare e si annota il commit.
 3. **Previsione sigillata.** Il Critic scrive nella cartella `playtests/` del gioco che cosa risponderanno le persone a ogni domanda e in quale secondo si annoieranno. Si fa un commit prima della prima partita, e il file non si tocca più. Chi gioca non lo legge.
 4. Ogni persona gioca due minuti di riscaldamento, poi A, B e C in ordine diverso dalle altre. Può smettere quando vuole.
-5. A fine partita preme **Salva l'ultima partita**. Il file contiene solo comandi e risultati, nessun dato personale, e resta sul suo dispositivo finché non lo consegna.
+5. A fine partita la pagina **salva la partita nel proprio archivio**, se ne ha uno, e lo dice prima di cominciare (vedi «Che cosa si salva»). Altrimenti si copia il riepilogo, o si preme **Salva l'ultima partita** e si consegna il file.
 6. Risponde alle domande del §4 dopo ogni livello, prima di vedere i voti automatici.
-7. `npm run plays -- <livelli> <partite>` rigioca ogni file. Una partita che non si ripete identica è esclusa, e si dice perché.
+7. `npm run plays -- <livelli> <partite>` rigioca ogni partita, da un file singolo o dall'archivio scaricato. Una partita che non si ripete identica è esclusa, e si dice perché.
 
 Servono almeno cinque persone. Chi ha sviluppato il livello può giocare, ma non conta.
 
 **Il posto conta quanto il passaggio.** Chi comincia è più distratto e sta ancora prendendo la mano: una caduta all'inizio non dimostra che quel punto sia difficile. Prima di dare la colpa a un passaggio lo si prova anche in un altro punto del livello, oppure si guarda se la mira è peggiore in tutti i primi salti.
+
+**Che cosa si salva.** Comandi, esito, nome della versione, ora, misura dello schermo e se è a tocco. Niente nome, contatti o identificativi. Tre conseguenze da tenere presenti:
+
+- **non è anonimato perfetto:** se gioca una persona sola, l'ora basta a riconoscerla. Per questo legge solo chi gestisce la pagina;
+- **scrive solo chi gestisce la pagina.** Se la si condivide con altri, a loro resta il riepilogo da copiare, e la pagina lo dice. Per raccogliere le partite di cinque persone serve un altro modo: è da decidere;
+- **chi chiude la pagina a metà partita non lascia traccia.** È il caso che più interesserebbe, perché dice dove si smette.
 
 ## 4. Domande dopo ogni livello
 

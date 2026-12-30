@@ -5,6 +5,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import type { Page } from 'playwright-core';
+import type { PlayRecord } from '../src/game/play_record.ts';
+import { replayPlay } from '../src/game/play_review.ts';
+import type { Level } from '../src/game/types.ts';
 import { launchBrowser } from '../src/render/renderer.ts';
 
 const app = (file: string) => fileURLToPath(new URL(`../app/${file}`, import.meta.url));
@@ -13,7 +16,7 @@ interface Film { step(seconds: number): string }
 
 /** Apre la pagina vera con un orologio finto e la passa alla prova. Il gioco è quello dimostrativo. */
 const DEMO = JSON.parse(readFileSync(new URL('../../../examples/demo_game/levels/versions.json', import.meta.url), 'utf8')) as { label: string }[];
-async function withPage(trial: unknown, run: (page: Page, problems: string[]) => Promise<void>, music: string | null = null): Promise<void> {
+async function withPage(trial: unknown, run: (page: Page, problems: string[]) => Promise<void>, music: string | null = null, prepare: (page: Page) => Promise<void> = async () => {}): Promise<void> {
   const { outputFiles } = await build({ entryPoints: [app('main.ts')], bundle: true, write: false, format: 'esm', target: 'es2022', legalComments: 'none' });
   const browser = await launchBrowser();
   try {
@@ -39,6 +42,7 @@ async function withPage(trial: unknown, run: (page: Page, problems: string[]) =>
       };
       Object.assign(globalThis, { film: { step }, dreamforgeGame: given });
     }, { title: 'Gioco di prova', lead: 'Una frase.', versions: DEMO, trial, music });
+    await prepare(page);
     await page.goto('http://game.local/');
     await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')!.disabled);
     await run(page, problems);
@@ -143,4 +147,53 @@ test('un gioco senza musica, o con un file rovinato, tiene gli effetti sonori', 
       assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true');
     }, file);
   }
+});
+
+type Saved = [path: string, body: { record: PlayRecord; label: string; saved_at: string; screen: { width: number; height: number; touch: boolean } }];
+/** Un archivio finto, come quello che offre la piattaforma. `refuse` è il codice con cui rifiuta di scrivere. */
+const archive = (refuse: string | null) => async (page: Page) => void await page.addInitScript((code) => {
+  const saved: unknown[] = [];
+  const db = { doc: (path: string) => ({ set: async (body: unknown) => { if (code) throw { code, message: 'rifiutato' }; saved.push([path, JSON.parse(JSON.stringify(body))]); } }) };
+  Object.assign(globalThis, { saved, claude: { use: async (name: string) => (name === 'db' ? db : null) } });
+}, refuse);
+const saved = (page: Page) => page.evaluate(() => (globalThis as unknown as { saved: unknown[] }).saved) as Promise<Saved[]>;
+async function walkOff(page: Page, from: number): Promise<void> {
+  await page.click('#play');
+  await step(page, from);
+  await page.keyboard.down('KeyW');
+  for (let at = from + 0.1; at < from + 3; at += 0.1) await step(page, at);
+  await page.keyboard.up('KeyW');
+  await page.click('#menu');
+}
+
+test('dove c’è un archivio la partita ci finisce intera, e rigiocandola dà lo stesso risultato', () => withPage(null, async (page) => {
+  await page.waitForSelector('#notice:not([hidden])');
+  assert.match((await page.textContent('#notice'))!, /comandi, tempi, cadute e misura dello schermo/, 'chi gioca lo sa prima di cominciare');
+  await walkOff(page, 0.1);
+  await page.waitForFunction(() => document.querySelector('#saved')!.textContent !== '', null, { polling: 50 });
+  assert.match((await page.textContent('#saved'))!, /Partita salvata/);
+  assert.equal(await page.isVisible('#save'), false, 'il file non serve più');
+  const [[path, body], ...others] = await saved(page) as [Saved, ...Saved[]];
+  assert.equal(others.length, 0);
+  assert.equal(path, `plays/${body.record.record_id}`);
+  assert.deepEqual(body.screen, { width: 320, height: 200, touch: false });
+  const { level } = DEMO.at(-1) as unknown as { level: Level };
+  const { problem, falls } = replayPlay(level, body.record);
+  assert.equal(problem, null);
+  assert.ok(falls.length > 0);
+}, null, archive(null)));
+
+test('se l’archivio rifiuta o non c’è, il gioco continua e resta il riepilogo da copiare', async () => {
+  await withPage(null, async (page) => {
+    await walkOff(page, 0.1);
+    await page.waitForFunction(() => document.querySelector('#saved')!.textContent !== '', null, { polling: 50 });
+    assert.match((await page.textContent('#saved'))!, /copia il riepilogo/i);
+    assert.equal(await page.isVisible('#save'), true);
+    assert.equal(await page.isVisible('#recap'), true);
+  }, null, archive('quota_exceeded'));
+  await withPage(null, async (page) => {
+    await walkOff(page, 0.1);
+    assert.equal(await page.isVisible('#notice'), false, 'niente archivio, niente avviso');
+    assert.equal(await page.textContent('#saved'), '');
+  });
 });

@@ -1,10 +1,11 @@
 /**
- * Legge le partite salvate dalla pagina del gioco, le rigioca e dice dove le persone cadono o smettono,
+ * Legge le partite salvate dalla pagina del gioco, o il suo archivio, le rigioca e dice dove le persone cadono o smettono,
  * accanto a ciò che prevede il giocatore simulato. Non invia nulla: lavora sui file indicati.
  * Uso: `npm run plays -- <livello o versions.json> <partita.json>...`.
  */
 import { readFileSync } from 'node:fs';
 import { levelHash, playtest, replayPlay, TICK_RATE, type Level, type PlayRecord } from '@dreamforge/engine-web';
+import { readPlays } from './play_files.ts';
 
 const [levelFile, ...files] = process.argv.slice(2);
 if (!levelFile || files.length === 0) {
@@ -17,17 +18,23 @@ const levels = new Map((Array.isArray(content) ? content.map(({ level }) => leve
 
 const played = new Map<string, { record: PlayRecord; falls: (string | null)[] }[]>();
 let refused = 0;
+const records: [name: string, record: PlayRecord][] = [];
 for (const file of files) {
-  const record: PlayRecord = read(file);
+  const { records: found, incomplete } = readPlays(readFileSync(file, 'utf8'));
+  records.push(...found.map((record): [string, PlayRecord] => [found.length === 1 ? file : record.record_id, record]));
+  refused += incomplete.length;
+  for (const id of incomplete) console.log(`${id}: RIFIUTATA, manca una parte dei comandi`);
+}
+for (const [name, record] of records) {
   const level = levels.get(record.level_hash);
   const { problem, falls, left_at } = level ? replayPlay(level, record) : { problem: 'il livello non è tra quelli indicati', falls: [], left_at: null };
   if (problem) {
     refused++;
-    console.log(`${file}: RIFIUTATA, ${problem}`);
+    console.log(`${name}: RIFIUTATA, ${problem}`);
     continue;
   }
   const { status, ticks, deaths, collected } = record.outcome;
-  console.log(`${file}: ${record.level_id}, ${status === 'completed' ? 'finita' : `interrotta su ${left_at}`} in ${(ticks / TICK_RATE).toFixed(1)} s, ${deaths} cadute, ${collected.length} monete`);
+  console.log(`${name}: ${record.level_id}, ${status === 'completed' ? 'finita' : `interrotta su ${left_at}`} in ${(ticks / TICK_RATE).toFixed(1)} s, ${deaths} cadute, ${collected.length} monete`);
   played.set(record.level_hash, [...(played.get(record.level_hash) ?? []), { record, falls: falls.map(({ after }) => after) }]);
 }
 

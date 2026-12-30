@@ -30,7 +30,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run vram -- --label <nome>`: misura la VRAM su Windows.
 - `npm run design -- --concept <file> --out <cartella>`: progetta e migliora un livello.
 - `npm run studio -- --concept <file> --mandate <file> --out <cartella>`: avvia o riprende lo studio completo. Con `--replay` ripete il registro, con `--no-images` lavora senza browser.
-- `npm run plays -- <livello> <partita>...`: rigioca le partite di persone e dice dove cadono.
+- `npm run plays -- <livello> <partita>...`: rigioca le partite di persone, da file singoli o dall'archivio della pagina, e dice dove cadono.
 - `npm run film -- <livello o versions.json> --out <cartella>`: filma una partita e ne ricava fotogrammi e audio per chi deve giudicarla. Con `--video` salva anche il filmato, con `--play <partita>` filma quella di una persona.
 - `npm run build:game -- <cartella del gioco>`: controlla il gioco e ne costruisce la pagina.
 

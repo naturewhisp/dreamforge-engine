@@ -10,6 +10,7 @@ export { aimOf, type Aim } from './game/aim.ts';
 export { JumpLog, type JumpEntry } from './game/jump_log.ts';
 export { checkLevel } from './game/level.ts';
 export { applyLevelDelta, applyLevelOperations, levelHash, type ApplyLevelResult, type LevelDeltaError } from './game/level_delta.ts';
+export { archiveDocuments, playsFromArchive, type ArchivedPlay } from './game/play_archive.ts';
 export { PlayRecorder, type PlayRecord } from './game/play_record.ts';
 export { replayPlay, type PlayReview } from './game/play_review.ts';
 export { playtest, tour, type EdgeReport, type PlaytestReport, type Tour } from './game/playtest.ts';
