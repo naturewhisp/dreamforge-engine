@@ -161,6 +161,7 @@ Un ruolo è formato da quattro elementi: un prompt, una vista della lavagna, uno
 
 | Ruolo | Decide | Vede | Produce |
 |---|---|---|---|
+| **Ricercatore**, da M3 e fuori dalla missione (ADR-026) | quali fonti contano per una domanda | la domanda, la rete | scheda di ricerca, non fidata |
 | **Director** | concept, priorità tra gli aspetti, quando abbandonare | mandato, riepilogo dei compiti, budget residuo | compiti, decisioni strategiche |
 | **Architect** | come realizzare un compito, in una disciplina alla volta (§4.2) | un compito, la parte di scena rilevante, ultimo rapporto, lezioni pertinenti | `SceneDelta` |
 | **Critic** | se il risultato visivo soddisfa il compito | immagini, criteri, **non** l'intento dichiarato dall'Architect | `CritiqueReport` |
@@ -489,7 +490,7 @@ Il ciclo dream è un'esecuzione a sé, con un proprio budget nel mandato e un te
 
 ### 7.3 Che cosa può imparare
 
-In ordine di costo crescente. Si passa al livello successivo solo quando il precedente non migliora più.
+In ordine di costo crescente. Il metodo si sceglie con una gara, in base a che cosa si impara (ADR-027); a parità vince il più semplice.
 
 | Livello | Che cosa cambia | Costo | Da quando |
 |---|---|---|---|

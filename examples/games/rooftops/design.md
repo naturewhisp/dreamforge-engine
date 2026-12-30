@@ -1,6 +1,6 @@
 # Tetti al tramonto: documento di design
 
-Documento vivo (ADR-026, proposta). Dice che cosa vogliamo e **perché è cambiato**. I numeri che contano per il motore stanno in `concept.json`.
+Documento vivo (ADR-026). Dice che cosa vogliamo e **perché è cambiato**. I numeri che contano per il motore stanno in `concept.json`.
 
 ## Idea
 

@@ -35,8 +35,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 023 | Si salvano le ricette, si impara dalle sorprese | Accettata |
 | 024 | Il gusto è una previsione da verificare con le persone | Accettata |
 | 025 | Il sogno propone, il risveglio verifica | Accettata |
-| 026 | Uno studio completo: ricerca, design vivo, valutatori | Proposta |
-| 027 | Il metodo di apprendimento si sceglie con una gara | Proposta |
+| 026 | Uno studio completo: ricerca, design vivo, valutatori | Accettata |
+| 027 | Il metodo di apprendimento si sceglie con una gara | Accettata |
 
 ---
 
@@ -115,7 +115,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 
 La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
-**Revisione proposta il 2026-12-30.** Il responsabile del progetto è interessato ad A2A. Il protocollo è alla 1.0.1 e da agosto 2026 sta nella stessa fondazione di MCP [F43]. C'è ora un primo caso d'uso concreto: il **Ricercatore** (ADR-026) ha bisogno della rete, che gli agenti interni non devono avere. È il candidato naturale a stare fuori ed essere chiamato con A2A. Un secondo caso è lo scambio tra progetti dello stesso autore: DreamForge chiede una musica a Cymatica, o un personaggio ad Aura.
+**Revisione 2026-12-30.** Il responsabile del progetto è interessato ad A2A. Il protocollo è alla 1.0.1 e da agosto 2026 sta nella stessa fondazione di MCP [F43]. C'è ora un primo caso d'uso concreto: il **Ricercatore** (ADR-026) ha bisogno della rete, che gli agenti interni non devono avere. È il candidato naturale a stare fuori ed essere chiamato con A2A. Un secondo caso è lo scambio tra progetti dello stesso autore: DreamForge chiede una musica a Cymatica, o un personaggio ad Aura.
 
 - **Fuori sì, dentro no.** Dentro c'è un solo modello, che lavora a turno su uno stato condiviso: un protocollo di rete aggiungerebbe messaggi senza aggiungere informazione.
 - **A2A dice chi sa fare un compito, non che cosa gli è permesso.** Uno studio sui protocolli rileva che nessuno dei tre esaminati descrive le regole di governo [F43]. Permessi, budget e verifica restano del kernel.
@@ -251,7 +251,7 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 ## ADR-014: apprendimento a livelli con suite riservata
 
-**Stato:** Accettata.
+**Stato:** Accettata. L'ordine dei metodi è sostituito dall'ADR-027.
 
 **Decisione.** Il ciclo dream prova i miglioramenti in ordine di costo: lezioni, skill, controlli, prompt, infine LoRA. Nulla diventa attivo senza superare le regole di promozione della specifica (§7.4), che tengono conto della variabilità dell'inferenza. Le skill sono composizioni di operazioni del contratto, non codice.
 
@@ -545,7 +545,7 @@ Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si �
 
 ## ADR-026: uno studio completo, con ricerca, design vivo e valutatori
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-30.
 
 **Contesto.** L'idea è del responsabile del progetto: il collegio di agenti gestisce il progetto a 360 gradi, come una vera squadra di sviluppo. Si parte dal design e dalla sua documentazione, che poi evolvono insieme al resto. Ricerca e sviluppo vanno di pari passo: si studia che cosa è stato fatto, che cosa c'è oggi e che cosa può piacere, **per prendere spunto e non per copiare**. Servono quindi agenti ricercatori e valutatori di ogni aspetto. Oggi la squadra ha cinque ruoli, nessuno cerca niente, e il concept nasce da una frase e non cambia più.
 
@@ -591,7 +591,7 @@ Sognare cose strane migliora in tutte e quattro le ripetizioni ciò che non si �
 
 ## ADR-027: il metodo di apprendimento si sceglie con una gara
 
-**Stato:** Proposta il 2026-12-30. Se accettata, sostituisce l'ordine fisso dell'ADR-014; suite riservata e regole di promozione restano.
+**Stato:** Accettata il 2026-12-30. Sostituisce l'ordine fisso dell'ADR-014; suite riservata e regole di promozione restano.
 
 **Contesto.** Il responsabile del progetto dubita che gli adattatori LoRA siano il metodo migliore. L'ADR-014 li mette in fondo a una scala: lezioni, skill, controlli, prompt, LoRA. Le prove uscite da allora dicono che il dubbio è giusto, e che **anche la scala è sbagliata**: l'ordine dipende da che cosa si deve imparare.
 

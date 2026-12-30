@@ -107,7 +107,7 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 
 ## Non ancora
 
-- LoRA o QLoRA: solo in M5, alle condizioni della roadmap.
+- LoRA o QLoRA sul modello principale: solo in M5, alle condizioni della roadmap. Per i giudizi ristretti è un concorrente come gli altri da M4 (ADR-027).
 - Engine nativo: solo se scatta una soglia dell'ADR-003.
 - MCP e A2A: solo in M7.
 - Zero-copy GPU, editor visuale, plugin marketplace, asset fotorealistici: fuori perimetro.
