@@ -116,6 +116,7 @@ jobs:
           name: risultati
           path: arrivi
       - run: |
-          mkdir -p arrivi
-          for file in arrivi/*.json; do cat "$file"; echo; done
+          # Una riga per partenza anche come nota: si legge dalla pagina e dall'API, senza scaricare niente.
+          echo "::notice title=Risultati::$(cat arrivi/*.json | sed ':a;N;$!ba;s/\n/%0A/g')"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
           npm run -s race -- "$PROJECT" --race "$RACE" --collect arrivi 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

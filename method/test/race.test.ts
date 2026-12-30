@@ -78,6 +78,12 @@ test('una gara si può dividere su tante macchine, e raccolta in qualunque ordin
   assert.match(first.stdout, /in corso dopo 2 partenze.*\n.*manca la 4/);
   assert.deepEqual(JSON.parse(race('--plan', '--starts', '2').stdout).seeds, [4, 7], 'il giro dopo riempie il buco');
 
+  assert.match(first.stdout, /partenza 1: 41 contro 40\n/, 'chi legge vede ogni partenza');
+
+  const oneFile = join(folder, 'nota.jsonl');
+  writeFileSync(oneFile, readdirSync(into).map((file) => readFileSync(join(into, file), 'utf8')).join(''));
+  assert.match(race('--collect', oneFile).stdout, /5 partenze già note, tutte uguali/, 'vale anche un file solo, una partenza per riga');
+
   const again = race('--collect', into);
   assert.match(again.stdout, /5 partenze già note, tutte uguali/);
   assert.equal(outcomesOf(folder, 'gradi').length, 5, 'raccogliere due volte non raddoppia');
@@ -102,7 +108,7 @@ test('una partenza rifatta con un numero diverso ferma la raccolta, e un file es
   writeFileSync(join(into, 'gradi-9.json'), JSON.stringify({ race: 'gradi', seed: 9, current: 49, challenger: 48 }));
   const changed = race('--collect', into);
   assert.equal(changed.status, 1);
-  assert.match(changed.stderr, /partenza 1: era 41 e 40, ora 41 e 40.5/);
+  assert.match(changed.stderr, /partenza 1: era 41 contro 40, ora 41 contro 40.5/);
   writeFileSync(join(into, 'gradi-1.json'), JSON.stringify({ race: 'gradi', seed: 1, current: 'alto', challenger: 40 }));
   assert.match(race('--collect', into).stderr, /gradi-1\.json non è il risultato di una partenza di «gradi»/);
   assert.equal(readFileSync(join(folder, 'races.jsonl'), 'utf8'), before, 'il registro resta com’era');

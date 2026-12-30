@@ -12,12 +12,12 @@
  * La stessa gara si può dividere su tante macchine (`.github/workflows/gara.yml`, ADR-037):
  *   --plan [--starts 15]        dice quali partenze servono; con --again quelle già note, per controllare una macchina
  *   --only N --into <cartella>  fa una partenza e ne scrive il risultato in un file, senza toccare il registro
- *   --collect <cartella>        mette i risultati nel registro. Se una partenza già nota è cambiata, si ferma
+ *   --collect <cartella o file> mette i risultati nel registro. Se una partenza già nota è cambiata, si ferma
  * I due modi di lavorare di una partenza girano sempre sulla stessa macchina: una macchina diversa non sposta il confronto.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { Lease } from './lease.ts';
@@ -43,22 +43,27 @@ function missingSeeds(folder: string, race: Race, count: number): number[] {
   return seeds;
 }
 
-/** Legge i risultati arrivati da altre macchine. Tutto o niente: un file estraneo o una partenza cambiata fermano tutto. */
-function collect(folder: string, race: Race, from: string): { fresh: Outcome[]; same: number; problems: string[] } {
+/** Il modo attuale contro la sfidante, in parole. */
+const said = (outcome: Outcome) => ('reserved' in outcome ? 'riservata' : `${outcome.current} contro ${outcome.challenger}`);
+const bySeed = (outcomes: Outcome[]) => outcomes.toSorted((a, b) => a.seed - b.seed);
+
+/** Legge i risultati arrivati da altre macchine: una cartella di file, o un file con una partenza per riga. Tutto o niente: un file estraneo o una partenza cambiata fermano tutto. */
+function collect(folder: string, race: Race, from: string): { arrived: Outcome[]; fresh: Outcome[]; same: number; problems: string[] } {
   const known = new Map(outcomesOf(folder, race.id).map((outcome) => [outcome.seed, outcome]));
-  const [fresh, problems]: [Outcome[], string[]] = [[], []];
-  const said = (outcome: Outcome) => ('reserved' in outcome ? 'riservata' : `${outcome.current} e ${outcome.challenger}`);
+  const [arrived, fresh, problems]: [Outcome[], Outcome[], string[]] = [[], [], []];
   let same = 0;
-  for (const file of readdirSync(from).filter((name) => name.endsWith('.json')).sort()) {
-    const outcome = JSON.parse(readFileSync(join(from, file), 'utf8')) as Outcome;
+  const files = statSync(from).isDirectory() ? readdirSync(from).filter((name) => name.endsWith('.json')).map((name) => join(from, name)) : [from];
+  for (const [file, line] of files.flatMap((path) => readFileSync(path, 'utf8').split('\n').filter((text) => text.trim() !== '').map((text) => [basename(path), text] as const))) {
+    const outcome = JSON.parse(line) as Outcome;
     const valid = outcome.race === race.id && Number.isSafeInteger(outcome.seed) && ('reserved' in outcome ? outcome.reserved === true : Number.isFinite(outcome.current) && Number.isFinite(outcome.challenger));
     if (!valid) { problems.push(`${file} non è il risultato di una partenza di «${race.id}»`); continue; }
+    arrived.push(outcome);
     const before = known.get(outcome.seed);
     if (!before) fresh.push(outcome);
     else if (said(before) === said(outcome)) same++;
     else problems.push(`partenza ${outcome.seed}: era ${said(before)}, ora ${said(outcome)}. O è cambiato il progetto, o questa macchina fa conti diversi`);
   }
-  return { fresh: fresh.sort((a, b) => a.seed - b.seed), same, problems };
+  return { arrived: bySeed(arrived), fresh: bySeed(fresh), same, problems };
 }
 
 async function main(): Promise<void> {
@@ -106,7 +111,7 @@ async function main(): Promise<void> {
     const result = outcome(seed, ...await Promise.all([measure(seed, race.current), measure(seed, race.challenger)]));
     if (!result) { process.exitCode = 3; return; }
     mkdirSync(values.into, { recursive: true });
-    writeFileSync(join(values.into, `${race.id}-${seed}.json`), JSON.stringify(result));
+    writeFileSync(join(values.into, `${race.id}-${seed}.json`), `${JSON.stringify(result)}\n`);
     console.log(JSON.stringify(result));
     return;
   }
@@ -118,7 +123,8 @@ async function main(): Promise<void> {
     if (missing !== undefined) console.log(`Le partenze successive aspettano: manca la ${missing}.`);
   };
   if (values.collect !== undefined) {
-    const { fresh, same, problems } = collect(folder, race, values.collect);
+    const { arrived, fresh, same, problems } = collect(folder, race, values.collect);
+    for (const one of arrived) console.log(`partenza ${one.seed}: ${said(one)}`);
     if (problems.length > 0) { console.error(problems.join('\n')); process.exitCode = 1; }
     else {
       for (const one of fresh) record(folder, one);
