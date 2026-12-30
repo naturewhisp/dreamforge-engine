@@ -1,0 +1,61 @@
+{
+  "avviso": "Previsione sigillata: chi deve giocare non la legga prima di aver risposto. Contiene anche l'ordine dei livelli.",
+  "pilot_id": "taste_pilot_002",
+  "written_at": "2026-12-30",
+  "predictor": "claude-opus-5-6, nel ruolo di chi sviluppa, non del Critic",
+  "levels": "examples/games/rooftops/trial.json",
+  "built_by": "tools/spikes/taste_variants.ts",
+  "order": {
+    "A": "shorter",
+    "B": "original",
+    "C": "obstacles"
+  },
+  "scope": "Una sola persona, che conosce il livello originale e sa quali modifiche si stanno provando. Prova del metodo, non una misura.",
+  "question": "La noia dipendeva dalla mancanza di ostacoli? Due livelli hanno la stessa difficoltà e differiscono solo per quelli.",
+  "corrected_from_pilot_001": [
+    "le previsioni stavano troppo vicine al centro: qui le distanze sono più nette",
+    "il motivo era sbagliato: qui si prevede prima il motivo e poi il voto"
+  ],
+  "predictions": {
+    "original": {
+      "fun_1_5": 3.5,
+      "why": "già giocato; restano i due salti che avevano innervosito"
+    },
+    "shorter": {
+      "fun_1_5": 3.8,
+      "why": "via i salti troppo lunghi, ma restano 14 secondi senza ostacoli"
+    },
+    "obstacles": {
+      "fun_1_5": 4.5,
+      "why": "stessa difficoltà della variante corta, ma c'è sempre qualcosa da fare"
+    }
+  },
+  "ranking": [
+    "obstacles",
+    "shorter",
+    "original"
+  ],
+  "ranking_confidence": 0.6,
+  "falls": {
+    "original": [
+      "platform_11",
+      "platform_13"
+    ],
+    "shorter": [
+      "platform_07",
+      "platform_09"
+    ],
+    "obstacles": [
+      "platform_07",
+      "platform_09",
+      "platform_13"
+    ],
+    "note": "superfici da cui si cadrà più spesso, dalle prove del giocatore simulato"
+  },
+  "possible_surprise": "La piattaforma mobile vicino alla fine potrebbe innervosire quanto i salti lunghi: se si arriva nel momento sbagliato fallisce oltre metà dei tentativi.",
+  "how_it_is_scored": {
+    "fun": "errore assoluto medio, contro chi ripete per tutti il voto dato all'originale nel primo pilota, cioè 4",
+    "ranking": "coppie ordinate allo stesso modo, su tre",
+    "falls": "quante delle superfici previste compaiono tra le prime due del riepilogo"
+  }
+}

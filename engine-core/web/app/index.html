@@ -64,6 +64,10 @@ h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.0
 #watch{flex:1 1 180px}
 #sound[aria-pressed=true]{background:var(--sun);color:var(--ink)}
 #hint{font-size:14px}
+#swap{background:none;text-decoration:underline;padding:0 6px;font-size:15px}
+#recap{display:grid;gap:8px;margin:0 0 16px}
+#recap textarea{width:100%;border:2px solid #f6dcc0;border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink);font:600 15px/1.45 Nunito,system-ui,sans-serif;resize:none;user-select:text;-webkit-user-select:text}
+#copy{background:#f6dcc0}
 </style>
 <main id="panel">
   <section id="card">
@@ -71,8 +75,10 @@ h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.0
     <p id="lead">Salta da un tetto all'altro e raggiungi la lanterna. Stesso concept, tre momenti del miglioramento automatico: provali e senti la differenza.</p>
     <div id="versions" role="group" aria-label="Versione del livello"></div>
     <ul id="aspects" aria-label="Voti misurati, da 0 a 100"></ul>
+    <div id="recap" hidden><textarea readonly rows="4" aria-label="Riepilogo delle tue partite"></textarea><button id="copy">Copia il riepilogo</button></div>
     <div id="go"><button id="play" disabled>Carico…</button><button id="watch" disabled>Guarda il simulato</button><button id="sound" aria-pressed="false">Suono</button><button id="save" hidden>Salva l'ultima partita</button></div>
     <p id="hint">Telefono: leva a sinistra, salto a destra, trascina per girare la vista. Computer: frecce o WASD, spazio, mouse.</p>
+    <button id="swap" hidden></button>
   </section>
 </main>
 <script type="module" src="game.js"></script>

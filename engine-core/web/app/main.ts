@@ -1,4 +1,5 @@
 import versions from '../../../examples/games/rooftops/versions.json' with { type: 'json' };
+import trial from '../../../examples/games/rooftops/trial.json' with { type: 'json' };
 import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
 import { GameSimulation, TICK_RATE, type GameEvent, type GameState, type Input } from '../src/game/simulation.ts';
 import type { Level } from '../src/game/types.ts';
@@ -15,15 +16,26 @@ interface Version {
   tour: { tape: Tape; duration_s: number; collected: number };
 }
 /** Chi filma può far girare la pagina su un livello qualunque, al posto di quelli pubblicati. */
-const VERSIONS = ((globalThis as { dreamforgeVersions?: unknown }).dreamforgeVersions ?? versions) as Version[];
+const given = globalThis as { dreamforgeVersions?: unknown; dreamforgeTrial?: unknown };
+const VERSIONS = (given.dreamforgeVersions ?? versions) as Version[];
+/** Prova alla cieca (ADR-024): livelli in ordine sparso, senza voti e senza il simulato che mostra la strada. */
+interface Trial { trial_id: string; open: boolean; levels: Pick<Version, 'label' | 'level_hash' | 'level'>[] }
+const offered = (given.dreamforgeVersions ? null : given.dreamforgeTrial === undefined ? trial : given.dreamforgeTrial) as Trial | null;
+const TRIAL = offered?.open ? offered : null;
 const ASPECTS: [string, string][] = [['difficulty', 'Difficoltà'], ['variety', 'Varietà'], ['pacing', 'Ritmo'], ['exploration', 'Deviazioni'], ['readability', 'Leggibilità']];
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 /** Quanto dura la festa prima del pannello, in secondi. */
 const PARTY = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.8 : 4;
 const number = (value: number, digits = 1) => value.toFixed(digits).replace('.', ',');
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+/** Da dove si è caduti, con parole che chi gioca riconosce. */
+const place = (id: string): string => {
+  const [kind, index] = id.split('_') as [string, string];
+  return Number(index) === 0 ? 'dalla partenza' : `${kind === 'ledge' ? 'dalla terrazza' : 'dal tetto'} ${Number(index)}`;
+};
 
-function start(saved: { version?: number }): void {
+function start(saved: { version?: number; blind?: boolean }): void {
   const canvas = $<HTMLCanvasElement>('view');
   let view: View;
   try {
@@ -35,7 +47,10 @@ function start(saved: { version?: number }): void {
   }
   const controls = createControls(canvas, $('stick'), $('jump'));
   const sound = new Sound();
-  let selected = Math.min(saved.version ?? VERSIONS.length - 1, VERSIONS.length - 1);
+  /** Si apre sulla prova, se ce n'è una: chi vede prima i voti non risponde più alla cieca. */
+  let blind = TRIAL !== null && (saved.blind ?? true);
+  let selected = Math.min(saved.version ?? (blind ? 0 : VERSIONS.length - 1), (blind ? TRIAL!.levels : VERSIONS).length - 1);
+  const current = () => (blind ? TRIAL!.levels : VERSIONS)[selected]!;
   let sim: GameSimulation;
   let before: GameState;
   /** Che cosa è successo in questa partita, e quando. */
@@ -45,28 +60,39 @@ function start(saved: { version?: number }): void {
   /** Registra la partita di una persona. Resta in memoria finché non decide di salvarla. */
   let recorder: PlayRecorder | null = null;
   let lastPlay: PlayRecord | null = null;
+  /** Ultima superficie toccata, e cadute contate per superficie di partenza. */
+  let ground = 'platform_00';
+  let falls = new Map<string, number>();
+  /** Una riga per ogni partita della prova alla cieca. */
+  const recap: string[] = [];
   let mode: 'menu' | 'playing' | 'party' = 'menu';
   let party = 0;
   let lastDrag = -10;
 
   const load = () => {
     sim?.dispose();
-    sim = new GameSimulation(VERSIONS[selected]!.level);
+    sim = new GameSimulation(current().level);
     before = sim.save();
     view.load(sim.level);
   };
 
   const showVersion = () => {
-    const version = VERSIONS[selected]!;
-    $('versions').replaceChildren(...VERSIONS.map(({ label, total }, index) => {
-      const [button, score] = [document.createElement('button'), document.createElement('b')];
-      button.textContent = label;
-      score.textContent = String(Math.round(total * 100));
-      button.append(score);
+    $('aspects').hidden = $('watch').hidden = blind;
+    $('swap').hidden = TRIAL === null;
+    $('swap').textContent = blind ? 'Rivedi le tre versioni con i voti' : 'Torna alla prova alla cieca';
+    $('recap').hidden = !blind || recap.length === 0;
+    $('recap').querySelector('textarea')!.value = recap.join('\n');
+    $('versions').replaceChildren(...(blind ? TRIAL!.levels : VERSIONS).map((entry, index) => {
+      const [button, big] = [document.createElement('button'), document.createElement('b')];
+      button.textContent = blind ? 'Livello' : entry.label;
+      big.textContent = blind ? entry.label : String(Math.round((entry as Version).total * 100));
+      button.append(big);
       button.setAttribute('aria-pressed', String(index === selected));
       button.addEventListener('click', () => { selected = index; load(); showVersion(); });
       return button;
     }));
+    if (blind) return;
+    const version = VERSIONS[selected]!;
     const rows = $('aspects').children.length > 0 ? [...$('aspects').children] : ASPECTS.map(([, name]) => {
       const row = document.createElement('li');
       const [label, bar, value] = [document.createElement('span'), document.createElement('span'), document.createElement('em')];
@@ -84,8 +110,19 @@ function start(saved: { version?: number }): void {
     });
   };
 
+  /** Una partita in una riga: com'è finita, quanto è durata, da dove si è caduti. */
+  const tell = ({ outcome }: PlayRecord): string => {
+    const time = number(outcome.ticks / TICK_RATE);
+    const spots = [...falls].sort(([, a], [, b]) => b - a).map(([id, count]) => `${count} ${place(id)}`);
+    const coins = outcome.collected.length > 0 ? `, ${plural(outcome.collected.length, 'moneta', 'monete')}` : '';
+    return `${current().label}: ${outcome.status === 'completed' ? `lanterna in ${time} s` : `lasciato dopo ${time} s`}${coins}, ${plural(outcome.deaths, 'caduta', 'cadute')}${spots.length > 0 ? `: ${spots.join(', ')}` : ''}`;
+  };
+
   const openMenu = (title: string, lead: string) => {
-    if (recorder) lastPlay = recorder.finish(`play_${Date.now().toString(36)}`, sim.state);
+    if (recorder) {
+      lastPlay = recorder.finish(`play_${Date.now().toString(36)}`, sim.state);
+      if (blind) recap.push(tell(lastPlay));
+    }
     $('save').hidden = !lastPlay;
     recorder = null;
     mode = 'menu';
@@ -94,13 +131,16 @@ function start(saved: { version?: number }): void {
     $('lead').textContent = lead;
     $('hud').hidden = true;
     $('panel').hidden = false;
+    showVersion();
   };
 
   const begin = (simulated: boolean) => {
     load();
     happened = [];
+    ground = 'platform_00';
+    falls = new Map();
     tape = simulated ? VERSIONS[selected]!.tour.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
-    recorder = simulated ? null : new PlayRecorder(VERSIONS[selected]!.level.level_id, VERSIONS[selected]!.level_hash);
+    recorder = simulated ? null : new PlayRecorder(current().level.level_id, current().level_hash);
     $('ghost').hidden = !simulated;
     $('panel').hidden = true;
     $('hud').hidden = false;
@@ -112,10 +152,11 @@ function start(saved: { version?: number }): void {
     const { tick, deaths, collected } = sim.state;
     const { collectible_ids } = sim.level.rules;
     const seconds = number(tick / TICK_RATE);
+    const coins = `${plural(collected.length, 'moneta', 'monete')} su ${collectible_ids.length}`;
+    if (blind) return openMenu('Lanterna raggiunta', `Livello ${current().label}: ${seconds} secondi, ${coins}, ${plural(deaths, 'caduta', 'cadute')}. Provali tutti, poi confrontali.`);
     const { duration_s, tour } = VERSIONS[selected]!;
-    const coins = `${collected.length} ${collected.length === 1 ? 'moneta' : 'monete'} su ${collectible_ids.length}`;
     if (tape) openMenu('Si può fare', `Il giocatore simulato arriva alla lanterna in ${seconds} secondi${collectible_ids.length > 0 ? `, con ${coins}` : ''} e senza cadere. Tocca a te.`);
-    else openMenu('Lanterna raggiunta', `${seconds} secondi, ${coins}, ${deaths} ${deaths === 1 ? 'caduta' : 'cadute'}. Il giocatore simulato ci mette ${number(duration_s)} secondi${tour.collected > 0 ? `, ${number(tour.duration_s)} con tutte le monete` : ''}.`);
+    else openMenu('Lanterna raggiunta', `${seconds} secondi, ${coins}, ${plural(deaths, 'caduta', 'cadute')}. Il giocatore simulato ci mette ${number(duration_s)} secondi${tour.collected > 0 ? `, ${number(tour.duration_s)} con tutte le monete` : ''}.`);
   };
 
   const readInput = (): Input => {
@@ -126,7 +167,25 @@ function start(saved: { version?: number }): void {
 
   $('play').addEventListener('click', () => begin(false));
   $('watch').addEventListener('click', () => begin(true));
-  $('menu').addEventListener('click', () => { openMenu('Tetti al tramonto', 'Scegli la versione e riparti.'); load(); });
+  $('menu').addEventListener('click', () => { openMenu(heading(), blind ? 'Scegli il livello e riparti.' : 'Scegli la versione e riparti.'); load(); });
+  $('swap').addEventListener('click', () => {
+    blind = !blind;
+    selected = blind ? 0 : VERSIONS.length - 1;
+    load();
+    introduce();
+  });
+  $('copy').addEventListener('click', async () => {
+    const text = $('recap').querySelector('textarea')!;
+    try {
+      await navigator.clipboard.writeText(text.value);
+    } catch {
+      // In alcune cornici gli appunti sono vietati: resta la selezione, da copiare a mano.
+      text.select();
+      document.execCommand('copy');
+    }
+    $('copy').textContent = 'Copiato';
+    setTimeout(() => { $('copy').textContent = 'Copia il riepilogo'; }, 1500);
+  });
   $('save').addEventListener('click', () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify(lastPlay)], { type: 'application/json' }));
@@ -136,8 +195,15 @@ function start(saved: { version?: number }): void {
   });
   $('sound').addEventListener('click', () => { $('sound').setAttribute('aria-pressed', String(sound.toggle())); });
 
+  const heading = () => (blind ? 'Prova alla cieca' : 'Tetti al tramonto');
+  const published = $('lead').textContent!;
+  const introduce = () => {
+    $('title').textContent = heading();
+    $('lead').textContent = blind ? 'Tre livelli in ordine sparso e senza voti. Giocali tutti, anche più volte, poi di’ quale ti è piaciuto di più.' : published;
+    showVersion();
+  };
   load();
-  showVersion();
+  introduce();
   $('play').textContent = 'Gioca';
   $<HTMLButtonElement>('play').disabled = $<HTMLButtonElement>('watch').disabled = false;
 
@@ -150,9 +216,11 @@ function start(saved: { version?: number }): void {
       while (pending >= 1 / TICK_RATE && mode === 'playing') {
         pending -= 1 / TICK_RATE;
         before = sim.save();
+        ground = before.ground ?? ground;
         sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : recorder!.push(readInput()));
         for (const event of sim.events) {
           sound.play(event);
+          if (event === 'death') falls.set(ground, (falls.get(ground) ?? 0) + 1);
           happened.push({ tick: sim.state.tick, event });
           if (event === 'land' || event === 'collect' || event === 'death') view.burst(event);
           if (event === 'complete') {
@@ -165,7 +233,7 @@ function start(saved: { version?: number }): void {
       const { tick, deaths, collected } = sim.state;
       $('time').textContent = `${number(tick / TICK_RATE)} s`;
       $('coins').textContent = `${collected.length}/${sim.level.rules.collectible_ids.length} monete`;
-      $('falls').textContent = `${deaths} ${deaths === 1 ? 'caduta' : 'cadute'}`;
+      $('falls').textContent = plural(deaths, 'caduta', 'cadute');
     } else if (mode === 'party') {
       party -= dt;
       if (party <= 0) finish();
@@ -182,10 +250,10 @@ function start(saved: { version?: number }): void {
   requestAnimationFrame(frame);
 
   const hot = (globalThis as { claude?: { hot?: { snapshot?: (save: () => unknown) => void } } }).claude?.hot;
-  hot?.snapshot?.(() => ({ version: selected }));
+  hot?.snapshot?.(() => ({ version: selected, blind }));
   Object.assign(globalThis, { dreamforge: { state: () => sim.state, mode: () => mode, film: () => ({ mode, tick: sim.state.tick, events: happened }) } });
 }
 
 const hot = (globalThis as { claude?: { hot?: { ready?: (run: (data: unknown) => void) => void; data?: unknown } } }).claude?.hot;
-if (hot?.ready) hot.ready((data) => start((data as { version?: number }) ?? {}));
-else start((hot?.data as { version?: number }) ?? {});
+if (hot?.ready) hot.ready((data) => start((data as { version?: number; blind?: boolean }) ?? {}));
+else start((hot?.data as { version?: number; blind?: boolean }) ?? {});
