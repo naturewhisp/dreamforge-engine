@@ -52,7 +52,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 040 | La squadra ascolta sempre e non aspetta mai | Accettata, corregge la 009 |
 | 041 | La plancia, un posto solo per vedere e guidare lo studio | Accettata |
 | 042 | Quando si crea, quando si sogna, quando ci si ferma | Accettata, corretta dalla 043 |
-| 043 | Si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa | Proposta |
+| 043 | Si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa | Accettata |
 
 ---
 
@@ -1164,7 +1164,7 @@ Le ultime tre valgono solo dopo almeno 30 minuti di veglia, altrimenti si passer
 
 ## ADR-043: si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa
 
-**Stato:** Proposta il 2026-12-31. Corregge ADR-042 su richiesta del responsabile del progetto.
+**Stato:** Accettata il 2026-12-31. Corregge ADR-042 su richiesta del responsabile del progetto.
 
 **Contesto.** Il responsabile del progetto precisa: «il giorno è lo sviluppo, la notte è l'apprendimento. Non devono per forza avere tempi predefiniti rigidi, magari pilotati e pianificati in base a fasi di sviluppo? Può funzionare anche mentre il PC è in uso e adattarsi in base al carico di CPU e GPU oppure gestire nelle preferenze.» ADR-042 diceva già che non decide l'orologio, ma metteva comunque dei minuti: almeno 30 di veglia, 2 ore al massimo, un quarto del tempo a dormire. Numeri scelti a ragionamento, senza una ragione legata al lavoro.
 
