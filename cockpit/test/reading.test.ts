@@ -51,7 +51,9 @@ test('la roadmap si legge dal documento: che cosa è fatto, dove siamo, che cosa
 test('la roadmap vera ha tutte le tappe, in ordine', async () => {
   const { readFileSync } = await import('node:fs');
   const milestones = readRoadmap(readFileSync(new URL('../../docs/02_roadmap_implementazione_agent_native_graphics_engine.md', import.meta.url), 'utf8'));
-  assert.deepEqual(milestones.map(({ id }) => id), ['M0', 'M1a', 'M1b', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7']);
+  assert.deepEqual(milestones.map(({ id }) => id), ['M0', 'M1a', 'M1b', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8']);
+  assert.equal(milestones.at(-1)!.state, 'dopo', 'la meta finale non è facoltativa');
+  assert.deepEqual([milestones.at(-1)!.steps.length, milestones.at(-1)!.exits.length], [4, 4]);
   assert.equal(milestones.filter(({ state }) => state === 'adesso').length, 1);
   assert.ok(milestones.find(({ id }) => id === 'M2')!.steps.length > 5);
 });

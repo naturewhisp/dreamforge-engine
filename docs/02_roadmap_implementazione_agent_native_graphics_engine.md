@@ -20,6 +20,7 @@ Le durate sono stime indicative per una persona, ricavate in parte dalla version
 | **M5** | Adapter LoRA | da stimare dopo M4 | opzionale |
 | **M6** | Engine nativo in Rust | 6-10 settimane | opzionale |
 | **M7** | MCP e A2A | da stimare dopo M4 | opzionale |
+| **M8** | Dai giochi noti a un genere nuovo, per gradini | da stimare dopo M4 | meta finale |
 
 Fino all'MVP servono 12-20 settimane. Con il ciclo dream, 16-26. La versione 2.0 ne stimava 10-16 e 14-22 per arrivare a scene statiche.
 
@@ -129,7 +130,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 8. Far prevedere all'agente l'esito di ogni prova prima di simularla, e registrare l'errore (ADR-023). Costa un campo in più e raccoglie il materiale per M4 fin dal primo sogno.
 9. Far prevedere al Critic, prima della prova con persone, che cosa risponderanno e in quale punto si annoieranno (ADR-024).
 10. Tenere il documento di design di una pagina e confrontare i risultati con e senza una ricerca scritta prima (ADR-026).
-11. **Per prima cosa** giudicare su partite nuove il giocatore con limiti umani ([ricerca 006](ricerche/006_un_giocatore_che_vede.md), ADR-044), che prende il posto di quello smentito su dove si cade: finché non batte «si cade ugualmente dappertutto» nessuna modifica si giustifica solo con lui (ADR-032). Collegarlo al verificatore come secondo parere sui livelli «impossibili». Poi controllare ogni svolta su schermo verticale; poi far giocare l'agente a passi, con il gioco fermo mentre pensa (ADR-029).
+11. **Per prima cosa** giudicare su partite nuove il giocatore con limiti umani ([ricerca 006](ricerche/006_un_giocatore_che_vede.md), ADR-044), che prende il posto di quello smentito su dove si cade: finché non batte «si cade ugualmente dappertutto» nessuna modifica si giustifica solo con lui (ADR-032). Il secondo parere sui livelli «impossibili» è già collegato. Poi controllare ogni svolta su schermo verticale; poi far giocare l'agente a passi, con il gioco fermo mentre pensa (ADR-029).
 12. Il Producer: trasformare una frase della persona in una delle cinque cose di ADR-040. Esame: i messaggi veri di questo progetto e ciò che ne è nato.
 13. Provare inclinazione (prova `telecamera_001`, pronta: la pagina registra dove si guarda), svolte in verticale e un livello costruito a battiti ([ricerca 005](ricerche/005_vista_e_ritmo.md), ipotesi V1, V2 e M1). Poi la telecamera che all'atterraggio si gira da sola verso la meta dopo: chi gioca la gira a mano di continuo (ricerca 006, ipotesi V3).
 
@@ -231,7 +232,33 @@ Ognuna parte solo se la sua condizione è soddisfatta.
 
 ---
 
-## 8. Rischi principali
+## 8. M8: un genere nuovo, per gradini
+
+**Obiettivo:** gestire giochi molto più complessi e, in cima, inventare un genere. Parte quando M4 è superato.
+
+È la meta finale, indicata dal responsabile del progetto. Prove e fonti sono nella [ricerca 007](ricerche/007_inventare_un_genere.md). **Ogni gradino chiede una cosa che il precedente non ha dimostrato.**
+
+**Attività**
+
+1. G1: un secondo gioco, di un genere noto diverso dai salti, fatto dalla squadra. Può essere quello del punto 8 di M4.
+2. G2: un incrocio di due generi.
+3. G3: una regola mai vista, in un gioco piccolo.
+4. G4: un genere, cioè più giochi diversi sulla stessa regola.
+
+**Criteri di uscita**
+
+- G1: nessuno ha toccato a mano motore e metodo; regole, vista e mosse le hanno scritte gli agenti dentro il progetto; il giocatore senza limiti lo finisce, i quattro giocatori arrivano nell'ordine della loro bravura, una persona lo gioca fino in fondo;
+- G2: servono tutti e due i generi: tolto uno, si gioca in un altro modo;
+- G3: il Ricercatore non trova la regola altrove; tolta la regola cambia il modo di giocare; la bravura conta; più persone la capiscono senza spiegazioni e vogliono rigiocare;
+- G4: almeno tre giochi diversi stanno in piedi sulla stessa regola. Che altri la riprendano non dipende da noi, e non si può promettere.
+
+**G1 è il più importante:** dice se DreamForge è un generatore o una fabbrica di giochi di salti.
+
+**Che cosa serve prima di G1.** Le regole di un gioco devono stare nel progetto e non nel motore, ed essere scritte dagli agenti in modo isolato. Oggi gli agenti possono solo proporre modifiche dichiarative (`04`, §10): è una scelta di sicurezza, e cambiarla chiede una decisione a parte.
+
+---
+
+## 9. Rischi principali
 
 | Rischio | Segnale | Risposta |
 |---|---|---|
@@ -243,11 +270,11 @@ Ognuna parte solo se la sua condizione è soddisfatta.
 | Chromium instabile su esecuzioni lunghe | crash in M1 o M3 | riavvio periodico del renderer, poi M6 |
 | I voti salgono ma il livello annoia | partite di prova in M2 | correggere gli aspetti misurati, dare più peso al Critic |
 | Il ciclo si ferma presto | molti `Q3` e `Q4` di fila | partenze multiple, modifiche più ampie |
-| Il progetto si allarga | lavoro su M5, M6 o M7 prima di M3 | rileggere §9 |
+| Il progetto si allarga | lavoro su M5, M6, M7 o M8 prima di M3 | rileggere §10 |
 
 ---
 
-## 9. Ordine delle priorità
+## 10. Ordine delle priorità
 
 1. Un livello piccolo e giocabile prima di uno grande.
 2. Verificatore e giocatore simulato prima del critic visivo.
@@ -259,7 +286,7 @@ Ognuna parte solo se la sua condizione è soddisfatta.
 
 ---
 
-## 10. Corrispondenza con la versione 1.0
+## 11. Corrispondenza con la versione 1.0
 
 | Fase 1.0 | Dove è finita |
 |---|---|

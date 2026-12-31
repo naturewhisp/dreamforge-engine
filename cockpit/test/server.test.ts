@@ -38,7 +38,7 @@ const overview = async () => JSON.parse((await ask(local.port, '/data/overview.j
 test('mostra il quadro, i documenti e i filmati, e dei filmati anche un pezzo solo', async () => {
   assert.match((await ask(local.port, '/')).body, /<main/);
   const { projects: [project], roadmap, live } = await overview();
-  assert.ok(live && roadmap.length === 9);
+  assert.ok(live && roadmap.length === 10);
   assert.equal(project!.name, 'Il gioco');
   assert.equal(project!.creates, false, 'senza mandato può solo imparare');
   const [film, note] = project!.materials;
