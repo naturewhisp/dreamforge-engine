@@ -64,5 +64,5 @@ for (const folder of folders) {
   if (urgent.length + open.length > 0 || near) console.log('\nChe cosa conviene fare adesso');
   for (const { name, then } of urgent) console.log(`- ${name}: no. ${then}`);
   if (near) console.log(`- La risposta più vicina: «${near.name}», con circa ${count(near.left!, near.unit)} in più.`);
-  for (const { name } of open) console.log(`- Gara aperta: ${name}. \`npm run race -- ${folder}\` aggiunge partenze, anche di notte.`);
+  for (const { name } of open) console.log(`- Gara aperta: ${name}. \`npm run race -- ${folder}\` aggiunge partenze, anche poche alla volta.`);
 }

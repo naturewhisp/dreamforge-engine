@@ -1,5 +1,6 @@
 /**
  * Quando si crea e quando si sogna (ADR-042). Non sa che cosa si costruisce.
+ * Veglia, sonno, giorno e notte sono analogie: succede tutto nelle ore in cui il computer è acceso, a qualsiasi ora.
  *
  * Non decide l'orologio, decide la stanchezza: ci si addormenta quando il lavoro è finito, quando non si va più avanti,
  * o quando ci sono abbastanza sorprese da capire. La pausa è un'altra cosa: non succede niente, e non conta come sonno.
@@ -10,12 +11,13 @@ export type Phase = 'veglia' | 'sonno' | 'pausa' | 'riposo';
 export const HABITS = {
   /** Sotto questo tempo ci si riaddormenta solo se lo chiede la persona o se il lavoro è finito. */
   min_awake: 30,
-  max_awake: 480,
+  /** Il tempo si somma da una sessione all'altra. Due ore, perché il sogno stia dentro una normale sessione al computer. */
+  max_awake: 120,
   /** Prove nuove, indicazioni e compiti parcheggiati ancora da capire. */
   surprises: 10,
   /** Un ciclo di sonno si finisce sempre: svegliarsi prima vorrebbe dire buttarlo. */
   cycle: 20,
-  /** Quota della giornata da passare a sognare. */
+  /** Quanto sognare, rispetto a quanto si è creato. */
   share: 0.25,
 };
 export type Habits = typeof HABITS;
@@ -43,6 +45,6 @@ export function rested({ minutes, day_minutes, asked, empty }: Night, habits: Ha
 }
 
 export const BECAUSE: Record<SleepRule | WakeRule, string> = {
-  S1_asked: 'lo hai chiesto tu', S1_finished: 'il lavoro del giorno è finito', S1_stuck: 'non si andava più avanti', S1_full: 'ci sono abbastanza sorprese da capire', S1_tired: 'la giornata è stata lunga',
+  S1_asked: 'lo hai chiesto tu', S1_finished: 'il lavoro del giorno è finito', S1_stuck: 'non si andava più avanti', S1_full: 'ci sono abbastanza sorprese da capire', S1_tired: 'creava da molto',
   S2_asked: 'lo hai chiesto tu', S2_empty: 'non c’è più niente da sognare', S2_rested: 'ha dormito abbastanza',
 };

@@ -46,6 +46,12 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 034 | Fermare e riprendere una sessione di agenti | Accettata |
 | 035 | Metodo generale, regole proprie di ogni progetto | Accettata |
 | 036 | Uno standard per far nascere le regole | Accettata |
+| 037 | Gare su macchine a noleggio, gratis quando si può | Accettata |
+| 038 | Una gara vinta si adotta, ma si conferma solo con una rivincita | Accettata |
+| 039 | Prima di dire «difficile», guardare che cosa si poteva percepire | Accettata |
+| 040 | La squadra ascolta sempre e non aspetta mai | Accettata, corregge la 009 |
+| 041 | La plancia, un posto solo per vedere e guidare lo studio | Accettata |
+| 042 | Quando si crea, quando si sogna, quando ci si ferma | Accettata |
 
 ---
 
@@ -994,7 +1000,7 @@ Ventidue partenze sono circa due ore di macchina. Quelle della gara nuova, quind
 
 ## ADR-038: una gara vinta si adotta, ma si conferma solo con una rivincita
 
-**Stato:** Proposta il 2026-12-31.
+**Stato:** Accettata il 2026-12-31.
 
 **Contesto.** Il 30 dicembre perdonare 0,20 in un aspetto ha battuto 0,10, con cinque partenze che dicevano qualcosa (ADR-037). Lo standard dava per confermata una manopola appena vinta la gara. Il giorno dopo le due strade si sono riaffrontate su quindici partenze mai usate, con la regola da seguire scritta prima.
 
@@ -1023,7 +1029,7 @@ Sulle trenta partenze insieme: 22 uguali, 5 a favore di 0,20 e 3 contro, in medi
 
 ## ADR-039: prima di dire «difficile», guardare che cosa si poteva percepire
 
-**Stato:** Proposta il 2026-12-31.
+**Stato:** Accettata il 2026-12-31.
 
 **Contesto.** Dopo sei partite il responsabile del progetto propone di valutare che cosa si vede con inclinazioni diverse della telecamera, e una musica che inviti al ritmo giusto. Chiede poi che considerazioni di questo tipo le faccia la squadra da sola, in qualunque progetto. Le misure danno ragione al punto di partenza: gli errori hanno un meccanismo preciso, che la parola «difficile» avrebbe nascosto ([ricerca 005](ricerche/005_vista_e_ritmo.md)).
 
@@ -1079,7 +1085,7 @@ Il testo sta in [`10_regole_di_progetto.md`](10_regole_di_progetto.md), §3, che
 
 ## ADR-041: la plancia, un posto solo per vedere e guidare lo studio
 
-**Stato:** Proposta il 2026-12-31.
+**Stato:** Accettata il 2026-12-31.
 
 **Contesto.** Il responsabile del progetto vuole un vero ambiente di lavoro: il quadro generale sempre visibile, che cosa fanno gli agenti adesso, a che punto è la roadmap, i documenti, i filmati e le registrazioni, e la possibilità di spegnere il computer durante un lavoro lungo e riprendere dopo. Finora ogni cosa aveva il suo comando e la sua cartella.
 
@@ -1115,9 +1121,11 @@ Il testo sta in [`10_regole_di_progetto.md`](10_regole_di_progetto.md), §3, che
 
 ## ADR-042: quando si crea, quando si sogna, quando ci si ferma
 
-**Stato:** Proposta il 2026-12-31.
+**Stato:** Accettata il 2026-12-31.
 
 **Contesto.** La specifica diceva che la notte comincia a lavoro finito e non dipende dall'orologio. Mancava il resto: che cosa fa addormentare prima, quanto si dorme, che cosa sveglia, che cosa succede se si spegne il computer. Il responsabile del progetto chiede di regolare il ciclo.
+
+**È un'analogia.** Il responsabile del progetto precisa che il computer di notte è spento. Giorno e notte, veglia e sonno sono due modi di lavorare: si alternano nelle ore in cui il computer è acceso, a qualsiasi ora, anche più volte in una sessione.
 
 **Decisione.** Non decide l'orologio, decide la **stanchezza**.
 
@@ -1127,11 +1135,11 @@ Il testo sta in [`10_regole_di_progetto.md`](10_regole_di_progetto.md), §3, che
 | il lavoro del giorno è finito | `S1_finished` |
 | si è già cambiato approccio e non si va avanti | `S1_stuck` |
 | ci sono 10 sorprese da capire: prove nuove, indicazioni, compiti messi da parte | `S1_full` |
-| si crea da 8 ore | `S1_tired` |
+| si crea da 2 ore, sommate anche tra sessioni diverse | `S1_tired` |
 
-Le ultime tre valgono solo dopo almeno 30 minuti di veglia, altrimenti si passerebbe la giornata ad addormentarsi e svegliarsi.
+Le ultime tre valgono solo dopo almeno 30 minuti di veglia, altrimenti si passerebbe il tempo ad addormentarsi e svegliarsi. Le due ore servono a far stare almeno un sogno in una normale sessione al computer: con le otto della prima stesura non si sarebbe sognato quasi mai.
 
-**La notte va a cicli,** e in ogni ciclo ci si allontana un po' di più da ciò che è successo: **rivivere** le partite, **variare** una cosa alla volta, **immaginare** soluzioni mai viste. Al **risveglio** si racconta che cosa si è trovato.
+**Il sonno va a cicli,** e in ogni ciclo ci si allontana un po' di più da ciò che è successo: **rivivere** le partite, **variare** una cosa alla volta, **immaginare** soluzioni mai viste. Al **risveglio** si racconta che cosa si è trovato.
 
 | Ci si sveglia quando | Regola |
 |---|---|
@@ -1141,12 +1149,12 @@ Le ultime tre valgono solo dopo almeno 30 minuti di veglia, altrimenti si passer
 
 **Tre regole che non si negoziano.**
 
-1. **Il sogno propone, il risveglio verifica** (ADR-025). Di notte non si toccano livello migliore, regole e mandato.
-2. **La pausa non è sonno.** Non succede niente e non conta. Chi si ferma di notte riprende la notte, dal punto in cui era.
-3. **Si dorme anche se la giornata è andata bene.** Un lavoro finito è il materiale migliore da studiare.
+1. **Il sogno propone, il risveglio verifica** (ADR-025). Sognando non si toccano livello migliore, regole e mandato.
+2. **La pausa non è sonno.** Non succede niente e non conta. Il computer si può spegnere anche a metà di un sogno: si riprende da lì.
+3. **Si sogna anche quando è andata bene.** Un lavoro finito è il materiale migliore da studiare.
 
-**Che cosa c'è già.** Le regole (`method/rhythm.ts`, che non sa che cosa si costruisce) e una notte vera ma povera: rivive le partite registrate e aggiorna la fiducia negli strumenti, varia con le gare aperte, racconta al risveglio. **Immaginare arriva con M4,** con il Dreamer.
+**Che cosa c'è già.** Le regole (`method/rhythm.ts`, che non sa che cosa si costruisce) e un sonno vero ma povero: rivive le partite registrate e aggiorna la fiducia negli strumenti, varia con le gare aperte, racconta al risveglio. **Immaginare arriva con M4,** con il Dreamer.
 
-**Limiti.** Tutti i numeri sono valori iniziali, scelti a ragionamento. In M4 si confrontano notti diverse a parità di tempo totale; se dormire non aiuta, si dorme meno. L'analogia con il sonno guida le domande, non dimostra le risposte.
+**Limiti.** Tutti i numeri sono valori iniziali, scelti a ragionamento. Mentre lo studio lavora, la persona può voler usare il computer: per ora si mette in pausa a mano; accorgersene da soli è da valutare in M2, quando ci sarà un modello sulla scheda grafica. In M4 si confrontano ritmi diversi a parità di tempo totale; se dormire non aiuta, si dorme meno. L'analogia con il sonno guida le domande, non dimostra le risposte.
 
-**Alternative.** Un orario fisso, per esempio dalle 23 alle 7: comodo per chi usa il computer di giorno, ma si dormirebbe anche senza niente da sognare. Si può aggiungere come preferenza. Sognare in parallelo mentre si crea: su una sola scheda grafica i due lavori si rallenterebbero a vicenda.
+**Alternative.** Un orario fisso: il computer a quell'ora può essere spento, e si dormirebbe anche senza niente da sognare. Sognare in parallelo mentre si crea: su una sola scheda grafica i due lavori si rallenterebbero a vicenda.

@@ -182,7 +182,7 @@ export class Supervisor {
     }
     life.asked = null;
     this.beat(project, { phase: 'sonno', stage: 'risveglio', seen: measure(project).surprises, because: BECAUSE[rule] });
-    appendFileSync(join(work(project), 'mattino.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), because: BECAUSE[rule], dreamed: dreamed(project, memory) })}\n`);
+    appendFileSync(join(work(project), 'risvegli.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), because: BECAUSE[rule], dreamed: dreamed(project, memory) })}\n`);
     return true;
   }
 

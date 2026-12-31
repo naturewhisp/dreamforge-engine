@@ -31,6 +31,8 @@ export interface FilmRequest {
   fps?: number;
   /** Salva anche il filmato intero. Serve `ffmpeg`; se manca, `video` resta `null`. */
   video?: boolean;
+  /** Chi gioca, scritto in alto. Se manca è il giocatore simulato. */
+  player?: string;
 }
 
 export type FilmEvent = 'start' | Exclude<GameEvent, 'land'> | 'after' | 'end';
@@ -69,7 +71,7 @@ function outcomeOf(level: Level, tape: Input[]): Film['outcome'] {
   return { status: status === 'completed' ? 'completed' : 'abandoned', ticks: tick, deaths, collected: [...collected] };
 }
 
-export async function filmPlay({ level, tape, directory, size = SIZE, video = false, fps = video ? 30 : 15 }: FilmRequest): Promise<Film> {
+export async function filmPlay({ level, tape, directory, size = SIZE, video = false, fps = video ? 30 : 15, player }: FilmRequest): Promise<Film> {
   mkdirSync(directory, { recursive: true });
   const outcome = outcomeOf(level, tape);
   const end = outcome.ticks / TICK_RATE;
@@ -94,6 +96,7 @@ export async function filmPlay({ level, tape, directory, size = SIZE, video = fa
     await page.addInitScript({ content: `globalThis.filmSettings = ${JSON.stringify(settings)};\n${clock}` });
     await page.goto('http://game.local/');
     await page.click('#watch:enabled', { trial: true });
+    if (player) await page.locator('#ghost').evaluate((label, text) => { label.textContent = text; }, player);
     await page.click('#sound');
     const step = (at: number): Promise<FilmStep> => page.evaluate((seconds) => (globalThis as unknown as { film: FilmClock }).film.step(seconds), at);
     // La pagina deve partire da zero: senza questo passo il primo fotogramma sarebbe già avanti.

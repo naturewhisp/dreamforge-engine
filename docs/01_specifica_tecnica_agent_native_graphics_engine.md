@@ -79,7 +79,7 @@ Poche cose sono fuori dalla portata degli agenti. Non richiedono un permesso: so
 | Kernel e verificatore | chi viene giudicato non può modificare il giudice |
 | Suite di controllo riservata (holdout) | se gli agenti la vedono, smette di misurare |
 | Mandato e budget | definiscono il perimetro |
-| Rete, shell, file fuori dall'area di lavoro | una giornata senza supervisione amplifica qualsiasi errore |
+| Rete, shell, file fuori dall'area di lavoro | un lavoro lungo senza supervisione amplifica qualsiasi errore |
 
 Il motivo è concreto. La manipolazione del valutatore è un rischio documentato negli agenti che ottimizzano una metrica [F9], e l'auto-addestramento può ridurre la sicurezza di un modello anche a partire da dati innocui [F10].
 
@@ -464,6 +464,8 @@ La definizione è del responsabile del progetto, e l'analogia con il sogno è vo
 
 > Di "giorno" crea. Di "notte" sogna quello che ha creato, ne analizza i difetti, valuta nuove soluzioni e impara, acquisendo nuova conoscenza che applicherà nel "giorno" seguente.
 
+**È un'analogia, non un orario.** Il computer di notte è spento: giorno e notte, veglia e sonno sono due modi di lavorare che si alternano nelle ore in cui è acceso, anche più volte nella stessa sessione.
+
 Il **giorno** è una missione: esecuzioni di tipo `mission`. La **notte** è un'esecuzione di tipo `dream`, che non dipende dall'orologio ma dalla stanchezza: parte quando il lavoro è finito, quando non si va avanti o quando ci sono abbastanza sorprese da capire. Le regole complete sono nell'ADR-042. Su una sola GPU la separazione è anche pratica: di notte il modello non serve a nessun altro.
 
 Come nel sonno, sognare non è solo ricordare (ADR-025):
@@ -597,7 +599,7 @@ Per un sistema senza supervisione la sicurezza è un requisito funzionale.
 | Vicoli ciechi | superfici raggiungibili senza strada per il traguardo | 0 nei livelli consegnati |
 | Miglioramento | voto finale rimisurato, rispetto alla prima versione | sempre maggiore |
 | Squadra contro progettista senza AI | voto a parità di tentativi | misurato e pubblicato |
-| Durata senza supervisione | esecuzione continua, anche con più mandati in coda | 8 ore |
+| Durata senza supervisione | lavoro totale, anche in più sessioni e con il computer spento in mezzo | 8 ore |
 | Compiti accettati | senza riserva, sulla lista fissa di compiti | almeno 70% |
 | Accettazioni sbagliate | 100 tentativi accettati, scelti a caso e rivisti da una persona dopo l'esecuzione | al massimo 5 |
 | Precisione del verificatore | casi sintetici di verifica, diversi da quelli usati per calibrare | 100% |

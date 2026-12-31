@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { HABITS } from '../../method/rhythm.ts';
-import { Supervisor, readBeats, type Jobs } from '../src/supervisor.ts';
+import { Supervisor, minutesIn, readBeats, type Beat, type Jobs } from '../src/supervisor.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'ritmo-'));
 after(() => rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
@@ -43,7 +43,7 @@ test('finito il lavoro del giorno si sogna, poi ci si riposa', async () => {
   await until('riposo', () => phases().at(-1) === 'riposo');
   assert.deepEqual(phases(), ['veglia', 'sonno:rivivere', 'sonno:variare', 'sonno:risveglio', 'riposo']);
   assert.equal(readBeats(work('uno'))[1]!.because, 'il lavoro del giorno è finito');
-  assert.ok(existsSync(join(work('uno'), 'mattino.jsonl')), 'al risveglio racconta la notte');
+  assert.ok(existsSync(join(work('uno'), 'risvegli.jsonl')), 'al risveglio racconta la notte');
   await supervisor.close();
 });
 
@@ -69,6 +69,12 @@ test('se la persona manda a dormire si sogna subito, poi si torna a creare', asy
   await until('si è svegliato', () => phases().filter((phase) => phase === 'veglia').length === 2);
   assert.deepEqual(phases(), ['veglia', 'sonno:rivivere', 'sonno:variare', 'sonno:risveglio', 'veglia']);
   await supervisor.close();
+});
+
+test('il tempo di veglia si somma tra una sessione e l’altra: il computer spento in mezzo non conta', () => {
+  const at = (hour: number, minute = 0) => new Date(Date.UTC(2026, 11, 31, hour, minute)).toISOString();
+  const beats: Beat[] = [{ at: at(8), phase: 'sonno', stage: 'rivivere' }, { at: at(9), phase: 'veglia' }, { at: at(9, 50), phase: 'pausa' }, { at: at(17), phase: 'veglia' }];
+  assert.equal(minutesIn(beats, 'veglia', ({ phase }) => phase === 'sonno', Date.parse(at(17, 40))), 90);
 });
 
 test('una pausa di notte riprende la notte, dal punto in cui era', async () => {

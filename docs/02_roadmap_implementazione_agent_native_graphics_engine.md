@@ -15,7 +15,7 @@ Le durate sono stime indicative per una persona, ricavate in parte dalla version
 | **M0** | Contratti e verificatore geometrico | 2-3 settimane | necessaria |
 | **M1** | Livello giocabile e ciclo completo, con agenti simulati | 3-5 settimane | necessaria |
 | **M2** | Primo agente reale su modello locale, che progetta livelli | 2-4 settimane | necessaria |
-| **M3** | Studio autonomo: da una frase a un livello giocabile, in 8 ore senza interventi | 5-8 settimane | necessaria, **MVP** |
+| **M3** | Studio autonomo: da una frase a un livello giocabile, in 8 ore di lavoro senza interventi, anche in più sessioni | 5-8 settimane | necessaria, **MVP** |
 | **M4** | Ciclo dream: lo studio migliora da un livello all'altro | 4-6 settimane | necessaria |
 | **M5** | Adapter LoRA | da stimare dopo M4 | opzionale |
 | **M6** | Engine nativo in Rust | 6-10 settimane | opzionale |
@@ -126,7 +126,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 5. Misurare VRAM, RAM e tempi per contesti da 8k, 16k e 32k, **con le immagini**: è la parte che le misure di Aura non coprono.
 6. Creare le suite `train`, `validation` e `holdout`, più la lista fissa di circa 30 compiti per i confronti.
 7. Far guardare e ascoltare la partita al Critic (ADR-022). Il registratore è pronto: `npm run film`. Resta da confrontare viste ferme, video intero, striscia muta e striscia con audio. Primo caso di prova: i tre difetti del 2026-12-28, ancora presenti nella pagina del commit `c62ef5a`.
-8. Far prevedere all'agente l'esito di ogni prova prima di simularla, e registrare l'errore (ADR-023). Costa un campo in più e raccoglie il materiale per M4 fin dalla prima notte.
+8. Far prevedere all'agente l'esito di ogni prova prima di simularla, e registrare l'errore (ADR-023). Costa un campo in più e raccoglie il materiale per M4 fin dal primo sogno.
 9. Far prevedere al Critic, prima della prova con persone, che cosa risponderanno e in quale punto si annoieranno (ADR-024).
 10. Tenere il documento di design di una pagina e confrontare i risultati con e senza una ricerca scritta prima (ADR-026).
 11. **Per prima cosa** ritarare il giocatore simulato sulle partite salvate: oggi non sa dove si cade, e finché non batte «si cade ugualmente dappertutto» nessuna modifica si giustifica solo con lui (ADR-032). Poi controllare ogni svolta su schermo verticale; poi far giocare l'agente a passi, con il gioco fermo mentre pensa (ADR-029).
@@ -147,7 +147,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 ## 5. M3: squadra autonoma (MVP)
 
-**Obiettivo:** scrivere una frase la sera e trovare al mattino un livello giocabile, verificato e spiegato.
+**Obiettivo:** scrivere una frase, lasciar lavorare lo studio nelle ore in cui il computer è acceso, e trovare un livello giocabile, verificato e spiegato.
 
 **Attività**
 
@@ -167,7 +167,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 - da una frase il sistema ricava da solo concept, compiti e criteri;
 - ogni livello consegnato si può finire, con la registrazione che lo dimostra;
 - ogni versione accettata è migliore della precedente, con voto finale rimisurato;
-- 8 ore di esecuzione continua, anche con più mandati in coda, zero interventi, zero crash;
+- 8 ore di lavoro in più sessioni, con il computer spento almeno una volta in mezzo, anche con più mandati in coda: zero interventi, zero crash, niente da rifare;
 - almeno 70% dei compiti della lista fissa accettati senza riserva;
 - al massimo 5 accettazioni sbagliate su 100 riviste a campione;
 - ogni decisione ricostruibile dal registro;

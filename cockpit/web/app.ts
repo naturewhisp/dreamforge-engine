@@ -29,7 +29,7 @@ const TABS = [['adesso', 'Adesso'], ['strada', 'Strada'], ['filmati', 'Filmati']
 type Tab = (typeof TABS)[number][0];
 const ACTORS: Record<Who, string> = { director: 'Il Director', architect: 'L’Architect', verificatore: 'Il Verificatore', critic: 'Il Critic', kernel: 'Il kernel' };
 const NAMES: Record<Who, string> = { director: 'Director', architect: 'Architect', verificatore: 'Verificatore', critic: 'Critic', kernel: 'Kernel' };
-const JOBS: Record<string, string> = { director: 'sceglie che cosa fare', architect: 'progetta le modifiche', verificatore: 'gioca e misura', critic: 'guarda il risultato', dreamer: 'rivive la giornata mentre lo studio dorme' };
+const JOBS: Record<string, string> = { director: 'sceglie che cosa fare', architect: 'progetta le modifiche', verificatore: 'gioca e misura', critic: 'guarda il risultato', dreamer: 'rivive ciò che si è creato, quando lo studio dorme' };
 const DREAMS = { rivivere: 'Rigioca le partite del giorno e cerca che cosa non aveva previsto.', variare: 'Cambia una cosa alla volta e misura che cosa succede.', immaginare: 'Prova soluzioni mai viste.', risveglio: 'Mette in ordine ciò che ha sognato.' };
 
 let data: Overview | null = null;
@@ -121,7 +121,7 @@ function now({ work, phase, mornings, creates }: ProjectView): Child[] {
   const [morning] = mornings;
   const diary = work?.diary.slice(0, wholeDiary ? undefined : 10) ?? [];
   return [
-    morning && block(`Al risveglio, ${when(morning.at)}`, morning.dreamed.length > 0 ? h('ul', { class: 'read' }, ...morning.dreamed.map((text) => h('li', {}, text))) : h('p', { class: 'soft' }, 'Ha riguardato la giornata e non ha trovato niente di nuovo.')),
+    morning && block(`Al risveglio, ${when(morning.at)}`, morning.dreamed.length > 0 ? h('ul', { class: 'read' }, ...morning.dreamed.map((text) => h('li', {}, text))) : h('p', { class: 'soft' }, 'Ha riguardato ciò che aveva creato e non ha trovato niente di nuovo.')),
     block('La squadra', creates ? '' : h('p', { class: 'empty' }, 'Questo progetto non ha un mandato: di giorno non crea, ma può sognare.'), work?.simulated ? h('p', { class: 'soft' }, 'Per ora i ruoli sono regole programmate. Il primo agente con un modello vero arriva con M2.') : '', h('ul', { class: 'team' }, ...team)),
     work && work.versions.length > 0 && block('Come cresce il voto', h('figure', {}, curve(work, innerWidth < 700 ? 360 : 640)), h('p', { class: 'soft' }, `Ultimo passo: ${work.versions.at(-1)!.why}. È un voto automatico: guida il lavoro, non dice se diverte.`)),
     work && block('Diario', h('ul', { class: 'diary num' }, ...diary.map(({ at, who, text }) => h('li', {}, h('time', { datetime: at }, time(at)), h('span', {}, `${who === 'kernel' ? '' : `${NAMES[who]}. `}${text}`)))),

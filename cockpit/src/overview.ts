@@ -126,7 +126,7 @@ export class Desk {
       id, name: project.project, goal: set?.charter?.['goal'] ?? '', creates: this.jobs(id).day !== null,
       phase: last?.phase ?? 'riposo', stage: last?.stage ?? null, since: beats[since]?.at ?? null, because: beats.slice(since).findLast(({ because }) => because)?.because ?? null,
       beats: beats.slice(-BEATS), awake_minutes: minutesIn(beats, 'veglia', () => false), asleep_minutes: minutesIn(beats, 'sonno', () => false),
-      work: readWork(this.work(id)), mornings: lines<Morning>(join(this.work(id), 'mattino.jsonl')).slice(-MORNINGS).reverse(),
+      work: readWork(this.work(id)), mornings: lines<Morning>(join(this.work(id), 'risvegli.jsonl')).slice(-MORNINGS).reverse(),
       trust: readings(project).map(({ name, state, then, data, unit, left, capital, rival, bet }) => ({
         name, state, then, data: count(data, unit), left: left ? count(left, unit) : null,
         odds: bet === 'regola' ? 'nessuna eccezione' : `${Math.max(capital, rival) >= 1000 ? 'oltre 1000' : Math.max(capital, rival).toLocaleString('it', { maximumFractionDigits: 1 })} a 1 ${capital >= rival ? 'a favore' : 'contro'}`,
