@@ -33,6 +33,18 @@ for (const [name, path, change] of broken) {
   });
 }
 
+test('non si riparte mai dentro un pericolo, nemmeno se lo si tocca mentre il gioco salva il punto di ripartenza', () => {
+  // Trovato dal giocatore con limiti umani: 10.529 morti di fila, una a ogni passo, senza premere niente.
+  const [left, right] = [block('platform_00', [-10, -0.5, 0], [20, 1, 60]), block('platform_01', [20, -0.5, 0], [40, 1, 60])];
+  for (let far = 0.8; far < 2.4; far += 0.05) {
+    const sim = new GameSimulation(levelWith([left, right], { goalAt: [25, 25], hazards: [[far, 0]] }));
+    sim.step(IDLE);
+    for (let tick = 0; tick < 180 && sim.state.deaths === 0; tick++) sim.step(RIGHT);
+    run(sim, IDLE, 30);
+    assert.equal(sim.state.deaths, 1, `pericolo a ${far.toFixed(2)} m dal bordo`);
+  }
+});
+
 test('il giocatore parte appoggiato e fermo', () => {
   const sim = new GameSimulation(flat());
   run(sim, IDLE, 30);

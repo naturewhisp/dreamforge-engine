@@ -260,7 +260,8 @@ export class GameSimulation {
       return;
     }
     if ([...this.movers.values()].some(({ entity, mover }) => inSweep(entity, mover, this.feet))) return;
-    if (++checkpoint.steady >= CHECKPOINT_TICKS) this.state.checkpoint = { position: [...position], ground, steady: 0 };
+    // Toccare un pericolo proprio adesso farebbe ripartire lì dentro, e morire a ogni passo per sempre.
+    if (++checkpoint.steady >= CHECKPOINT_TICKS && !this.hazards.some((hazard) => this.touches(hazard))) this.state.checkpoint = { position: [...position], ground, steady: 0 };
   }
 
   private spawn(): Vec3 {
