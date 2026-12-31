@@ -44,6 +44,16 @@ test('un saltello sullo stesso tetto non è un errore di mira', () => {
   assert.deepEqual(still, [{ from: 'platform_00', to: 'platform_00', degrees: null, standing: true, end: 'stesso tetto' }]);
 });
 
+test('chi prende gli spuntoni del tetto da cui è saltato non mirava al tetto dopo', () => {
+  // Partite del 30 e 31 dicembre: sul tetto 3 il diario diceva -43 e -40 gradi. Erano salti dritti sopra gli spuntoni, col tetto dopo in diagonale.
+  const [first, second] = play([step({ gap: 4, hazard: true }), step({ direction: 1, gap: 3 })], (sim) => {
+    const [x] = sim.feet;
+    return x > 8.8 ? { x: 0, z: 0, jump: false } : { ...degrees(0), jump: (sim.state.ground === 'platform_00' && x > 2.3) || (sim.state.ground === 'platform_01' && x > 7.4) };
+  }, 150);
+  assert.equal(first?.end, 'arrivato');
+  assert.deepEqual(second, { from: 'platform_01', to: null, degrees: null, standing: false, end: 'spuntoni' });
+});
+
 test('anche un salto da fermi ha una mira, presa dalla strada fatta in aria', () => {
   // Da fermi al bordo: leva e salto nello stesso istante, come fa chi aspetta e poi parte.
   let ready = 0;

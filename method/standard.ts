@@ -12,6 +12,7 @@ export const QUESTIONS: Record<string, string> = {
   never: 'Che cosa non deve succedere mai?',
   judge: 'Chi o che cosa dice se è venuto bene?',
   baseline: 'Qual è la risposta banale, quella da battere?',
+  conditions: 'In quali condizioni si userà, e che cosa si percepisce in ciascuna?',
   measurable: 'Che cosa si misura da soli, e che cosa si sa soltanto chiedendo?',
   known: 'Che cosa sappiamo già da progetti simili, e quanto ci somigliano?',
   reversible: 'Quali scelte si possono rimettere com’erano, e quali no?',

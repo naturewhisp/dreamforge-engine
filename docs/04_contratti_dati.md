@@ -630,7 +630,7 @@ CREATE TABLE evaluations (
 
 ## 9. Mandato
 
-È l'unico input umano. I limiti verificabili sono campi, non testo, così li controlla il kernel.
+Solo una persona può cambiarlo (ADR-040). I limiti verificabili sono campi, non testo, così li controlla il kernel.
 
 ```json
 {

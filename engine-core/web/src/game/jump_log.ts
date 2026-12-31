@@ -50,7 +50,9 @@ export class JumpLog {
       const surface = sim.level.scene.entities.find(({ id }) => id === this.ground)!;
       const top = surface.transform.position[1] + surface.transform.scale[1] / 2;
       const end = before.position[1] < top ? 'vuoto' : 'spuntoni';
-      this.entries.push(this.flight ? { from: this.flight.from, to: null, degrees: this.flight.degrees, standing: this.flight.standing, end } : { from: this.ground, to: null, degrees: null, standing: false, end, jumped: false });
+      // Sopra gli spuntoni del proprio tetto si salta dritti, non verso il tetto dopo: lì una mira non c'è.
+      const own = this.flight?.from === this.ground && end === 'spuntoni' && [0, 2].every((axis) => Math.abs(before.position[axis]! - surface.transform.position[axis]!) <= surface.transform.scale[axis]! / 2);
+      this.entries.push(this.flight ? { from: this.flight.from, to: null, degrees: own ? null : this.flight.degrees, standing: this.flight.standing, end } : { from: this.ground, to: null, degrees: null, standing: false, end, jumped: false });
       this.flight = null;
     } else if (landed && this.flight) {
       const same = state.ground === this.flight.from;

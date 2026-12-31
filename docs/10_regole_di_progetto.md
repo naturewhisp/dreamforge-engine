@@ -1,11 +1,11 @@
 # Come nascono le regole di un progetto
 
-**Versione:** 1.1, 2026-12-31 (ADR-036, ADR-038)
+**Versione:** 1.2, 2026-12-31 (ADR-036, ADR-038, ADR-039)
 **Per chi:** chiunque scriva regole per un progetto, persona o agente. Vale per un gioco, un motore di ricerca, un forno.
 
 Non esiste una ricetta che produca le regole giuste per qualsiasi cosa. Esiste però un modo di farle nascere che evita gli errori più comuni: scriverne troppe, scambiare un'impressione per una legge, non sapere più perché una regola c'è. Questo documento è quello standard. `npm run rules -- <progetto>` controlla la parte che una macchina può controllare.
 
-## 1. Prima delle regole: sette domande
+## 1. Prima delle regole: otto domande
 
 Si risponde in `charter`, dentro `rules.json`, prima di scrivere la prima regola. `npm run rules -- --new <cartella> <nome>` prepara il file.
 
@@ -15,6 +15,7 @@ Si risponde in `charter`, dentro `rules.json`, prima di scrivere la prima regola
 | Che cosa non deve succedere mai? | i primi vincoli |
 | Chi o che cosa dice se è venuto bene? | gli strumenti di `method.json` |
 | Qual è la risposta banale, quella da battere? | l'avversario di ogni strumento |
+| In quali condizioni si userà, e che cosa si percepisce in ciascuna? | dove va provato: ciò che è chiaro in una condizione può sparire in un'altra |
 | Che cosa si misura da soli, e che cosa si sa soltanto chiedendo? | quali regole può controllare una macchina |
 | Che cosa sappiamo già da progetti simili, e quanto ci somigliano? | ipotesi di partenza, **solo ipotesi** |
 | Quali scelte si possono rimettere com'erano, e quali no? | che cosa si prova in fretta, e che cosa con prudenza |
@@ -40,6 +41,21 @@ Un'idea venuta a un agente non è una provenienza. Prima diventa una prova, poi 
 3. **Cerca una misura.** Se c'è, dai un limite che cada bene in mezzo tra un caso sbagliato e uno giusto: 6 secondi, se quello noioso ne ha 8 e quello piaciuto 3. Se non c'è, di' che cosa si vedrebbe. Meglio un confronto con la risposta banale che un numero fisso: il numero cambia con il computer e con il tempo, il confronto regge.
 4. **Scrivi che cosa la smentirebbe**, prima di usarla.
 5. **Decidi chi la deve sapere.** Se può controllarla la macchina, forse nessuno: `for` vuoto.
+
+### Quando chi usa il risultato sbaglia
+
+Prima di chiamarlo «difficile», o «distrazione», ci si fanno quattro domande, in quest'ordine (ADR-039):
+
+1. **Lo strumento ha letto bene?** Un numero strano si riguarda alla fonte, prima di spiegarlo.
+2. **Se ne poteva accorgere?** Che cosa vedeva, sentiva o leggeva nel momento della scelta, in ogni condizione in cui il risultato si usa.
+3. **Che cosa ha fatto di diverso da quando gli riesce?** Si confrontano gli errori con i successi **nello stesso punto**, non con la media.
+4. **È difficile perché lo vogliamo?** Solo adesso. Se sì, resta; se no, si corregge la causa, non il sintomo.
+
+Poi si guarda l'insieme: **tutto ciò che si percepisce invita alla stessa cosa?** Se l'occhio, l'orecchio e la mano ricevono inviti diversi, chi usa il risultato paga la differenza.
+
+### Quando una persona propone un'idea
+
+L'idea si conserva con le sue parole. Diventa un'ipotesi quando ha una misura, un avversario banale e una smentita; poi si cerca la prova più piccola che la metta in difficoltà. **Chi l'ha proposta deve poter sapere com'è finita**, anche se è finita male.
 
 ## 4. Com'è scritta una regola
 
@@ -73,9 +89,9 @@ osservazione → ipotesi → confermata → (vincolo, se serve bloccare)
 
 ## 7. Che cosa controlla la macchina, e che cosa no
 
-`npm run rules` controlla: le sette risposte, la provenienza e il peso, la lunghezza, le parole vaghe, gli esempi (li misura davvero), il numero per ruolo, le contraddizioni, i doppioni, le regole ritirate che ritornano.
+`npm run rules` controlla: le otto risposte, la provenienza e il peso, la lunghezza, le parole vaghe, gli esempi (li misura davvero), il numero per ruolo, le contraddizioni, i doppioni, le regole ritirate che ritornano.
 
-Non può dire se una regola è **vera**, se manca quella importante, o se una risposta alle sette domande è onesta. Quello resta a chi conosce il progetto, e alle prove.
+Non può dire se una regola è **vera**, se manca quella importante, o se una risposta alle otto domande è onesta. Quello resta a chi conosce il progetto, e alle prove.
 
 ## 8. Due progetti in regola
 

@@ -34,7 +34,7 @@ function create(folder: string, name: string): void {
   const write = (file: string, content: object) => writeFileSync(join(folder, file), `${JSON.stringify(content, null, 2)}\n`);
   write('method.json', { project: name, knobs: [], instruments: [], races: [] });
   write('rules.json', { name, charter: Object.fromEntries(Object.keys(QUESTIONS).map((question) => [question, ''])), rules: [], retired: [] });
-  console.log(`Creato ${folder}. Si comincia dalle sette domande di \`charter\`, in rules.json:\n${Object.entries(QUESTIONS).map(([id, question]) => `- ${id}: ${question}`).join('\n')}`);
+  console.log(`Creato ${folder}. Si comincia dalle otto domande di \`charter\`, in rules.json:\n${Object.entries(QUESTIONS).map(([id, question]) => `- ${id}: ${question}`).join('\n')}`);
 }
 
 function check(folder: string): void {

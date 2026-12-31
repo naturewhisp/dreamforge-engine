@@ -130,6 +130,8 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 9. Far prevedere al Critic, prima della prova con persone, che cosa risponderanno e in quale punto si annoieranno (ADR-024).
 10. Tenere il documento di design di una pagina e confrontare i risultati con e senza una ricerca scritta prima (ADR-026).
 11. **Per prima cosa** ritarare il giocatore simulato sulle partite salvate: oggi non sa dove si cade, e finché non batte «si cade ugualmente dappertutto» nessuna modifica si giustifica solo con lui (ADR-032). Poi controllare ogni svolta su schermo verticale; poi far giocare l'agente a passi, con il gioco fermo mentre pensa (ADR-029).
+12. Il Producer: trasformare una frase della persona in una delle cinque cose di ADR-040. Esame: i messaggi veri di questo progetto e ciò che ne è nato.
+13. Registrare nella partita anche dove si guarda, poi provare inclinazione, svolte in verticale e un livello costruito a battiti ([ricerca 005](ricerche/005_vista_e_ritmo.md), ipotesi V1, V2 e M1).
 
 **Criteri di uscita**
 

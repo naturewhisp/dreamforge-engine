@@ -52,17 +52,17 @@ Quando una scelta tecnica non serve a uno di questi punti, va rimandata.
 
 ### 2.1 Livello di riferimento
 
-Usiamo la scala a cinque livelli di Feng, McDonald e Zhang, basata sul ruolo della persona: operatore, collaboratore, consulente, approvatore, osservatore [F14]. DreamForge punta al quinto: **la persona è osservatrice**.
+Usiamo la scala a cinque livelli di Feng, McDonald e Zhang, basata sul ruolo della persona: operatore, collaboratore, consulente, approvatore, osservatore [F14]. DreamForge punta al quinto per ciò che si decide da soli: la persona **non approva i passi**. Non è però muta: **la squadra ascolta sempre e non aspetta mai** (ADR-040).
 
 | Momento | Che cosa fa la persona | Che cosa fanno gli agenti |
 |---|---|---|
-| Prima | scrive il mandato | niente |
-| Durante | può guardare e può fermare tutto | decidono ed eseguono |
+| Prima | racconta che cosa vuole e conferma il mandato | il Producer fa le domande |
+| Durante | può guardare, dare indicazioni e fermare tutto | decidono ed eseguono, senza aspettarla |
 | Dopo | legge il report, cambia il mandato se vuole | avviano il ciclo dream |
 
 ### 2.2 Il mandato
 
-Il mandato è l'unico input umano. Contiene missione, obiettivi numerici facoltativi, limiti verificabili e budget. Il formato è in `04_contratti_dati.md`, §9. Più mandati possono stare in coda: finito uno, il sistema passa al successivo.
+Il mandato delimita il lavoro, e solo una persona può cambiarlo. Nasce da una conversazione con il Producer, o si scrive a mano. Le indicazioni date durante il lavoro entrano nel registro, dove la squadra le trova (ADR-040). Contiene missione, obiettivi numerici facoltativi, limiti verificabili e budget. Il formato è in `04_contratti_dati.md`, §9. Più mandati possono stare in coda: finito uno, il sistema passa al successivo.
 
 Una missione vaga è ammessa. Interpretarla è una decisione strategica del Director, che registra l'interpretazione scelta e quelle scartate.
 
@@ -162,6 +162,7 @@ Un ruolo è formato da quattro elementi: un prompt, una vista della lavagna, uno
 | Ruolo | Decide | Vede | Produce |
 |---|---|---|---|
 | **Ricercatore**, da M3 e fuori dalla missione (ADR-026) | quali fonti contano per una domanda | la domanda, la rete | scheda di ricerca, non fidata |
+| **Producer**, da M2 (ADR-040) | che cosa ha voluto dire la persona | la conversazione, il registro, **non** le suite riservate | decisioni, osservazioni e ipotesi con le parole originali |
 | **Director** | concept, priorità tra gli aspetti, quando abbandonare | mandato, riepilogo dei compiti, budget residuo | compiti, decisioni strategiche |
 | **Architect** | come realizzare un compito, in una disciplina alla volta (§4.2) | un compito, la parte di scena rilevante, ultimo rapporto, lezioni pertinenti | `SceneDelta` |
 | **Critic** | se il risultato visivo soddisfa il compito | immagini, criteri, **non** l'intento dichiarato dall'Architect | `CritiqueReport` |

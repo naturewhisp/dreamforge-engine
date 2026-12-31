@@ -1,5 +1,5 @@
 {
-  "note": "Le prove raccolte finora, in una forma che l'autodiagnosi sa leggere (`npm run method`). `places`: tetti da cui si è caduti o toccato gli spuntoni, una volta sola ciascuno. Le partite salvate intere si citano con `file` e si rigiocano. `vote` lo dà chi gioca, da 1 a 5; `predicted` è la previsione sigillata; `score` il voto automatico.",
+  "note": "Le prove raccolte finora, in una forma che l'autodiagnosi sa leggere (`npm run method`). `places`: tetti da cui si è caduti o toccato gli spuntoni, una volta sola ciascuno. Le partite salvate intere si citano con `file` e si rigiocano. Quelle del 31 dicembre stanno in `archivio_2026-12-31.jsonl`: tutte e sette, compresa la 004, da un Chromebook con tastiera. `vote` lo dà chi gioca, da 1 a 5; `predicted` è la previsione sigillata; `score` il voto automatico.",
   "plays": [
     { "play": "pilota 002, A", "label": "A", "places": [3, 5, 11] },
     { "play": "pilota 002, B", "label": "B", "places": [3] },

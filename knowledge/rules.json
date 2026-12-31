@@ -5,6 +5,7 @@
     "never": "Rispondere con una decisione sostituita senza dire che lo è, o far credere che una cosa non esista perché non è uscita",
     "judge": "Domande scritte prima del motore di ricerca, con la risposta già nota",
     "baseline": "Cercare le stesse parole, senza concetti",
+    "conditions": "Da un agente con poco contesto, dal terminale o come strumento MCP. Vede solo i primi risultati: ciò che non esce, per lui non esiste",
     "measurable": "Da soli: se la risposta nota è tra le prime sei, e in quanto tempo si rifà l'indice. Solo usandola: se ha aiutato a decidere",
     "known": "Su un documento di 780 pagine cercare per parole batteva la somiglianza, 51 a 16 (F45)",
     "reversible": "Tutto: l'indice si butta e si rifà in un secondo. Non si recuperano le domande riservate, una volta usate per la messa a punto"

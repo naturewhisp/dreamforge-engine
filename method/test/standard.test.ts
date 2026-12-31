@@ -29,11 +29,12 @@ test('un insieme in regola non ha niente da segnalare', () => {
   ] }), []);
 });
 
-test('la carta: senza risposta alle sette domande le regole non hanno da dove nascere', () => {
+test('la carta: senza risposta alle otto domande le regole non hanno da dove nascere', () => {
   const list = problems({ charter: { ...charter, never: '', judge: 'boh' } });
   has(list, /never: .*Che cosa non deve succedere mai\?/);
   has(list, /judge: .*troppo breve/);
-  assert.equal(Object.keys(QUESTIONS).length, 7);
+  assert.equal(Object.keys(QUESTIONS).length, 8);
+  has(problems({ charter: { ...charter, conditions: '' } }), /conditions: manca la risposta: In quali condizioni si userà/);
 });
 
 test('la provenienza decide quanto può pesare una regola', () => {
@@ -80,6 +81,6 @@ test('il comando crea un progetto nuovo con le domande, e dice che cosa manca', 
   assert.equal(JSON.parse(readFileSync(join(place, 'rules.json'), 'utf8')).name, 'La falegnameria');
   const checked = run(place);
   assert.equal(checked.status, 1);
-  assert.equal(checked.stdout.match(/manca la risposta/g)?.length, 7);
+  assert.equal(checked.stdout.match(/manca la risposta/g)?.length, 8);
   assert.equal(run('--new', place, 'Altro').status, 2, 'non sovrascrive un progetto che c’è già');
 });

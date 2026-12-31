@@ -14,3 +14,15 @@
 {"instrument":"che-cosa","source":"alla cieca vince la versione con più ostacoli","right":true}
 {"instrument":"perche","source":"perché riempie i vuoti","right":false}
 {"instrument":"perche","source":"la piattaforma mobile innervosisce perché dipende dal momento di arrivo","right":false}
+{"instrument":"ripetibile","source":"play_myb81cfh","ok":true}
+{"instrument":"simulato-dove","source":"play_myb81cfh","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.061,"platform_04":0.232,"platform_05":0.08,"platform_06":0.544,"platform_07":0.47,"platform_08":0.402,"platform_09":0.506,"platform_10":0.671,"platform_11":1.711,"platform_12":0.371,"platform_13":1.711,"platform_14":0.47},"happened":["platform_01","platform_10"]}
+{"instrument":"ripetibile","source":"play_myb84tf8","ok":true}
+{"instrument":"simulato-dove","source":"play_myb84tf8","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.008,"platform_04":0.284,"platform_05":0.119,"platform_06":0.584,"platform_07":0.506,"platform_08":0.371,"platform_09":0.506,"platform_10":0.671,"platform_11":0.435,"platform_12":0.506,"platform_13":1.14,"platform_14":0.008},"happened":["platform_03"]}
+{"instrument":"ripetibile","source":"play_myb85yl4","ok":true}
+{"instrument":"simulato-dove","source":"play_myb85yl4","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.061,"platform_04":0.232,"platform_05":0.08,"platform_06":0.544,"platform_07":0.47,"platform_08":0.402,"platform_09":0.506,"platform_10":0.671,"platform_11":1.711,"platform_12":0.371,"platform_13":1.711,"platform_14":0.47},"happened":[]}
+{"instrument":"ripetibile","source":"play_myb872ke","ok":true}
+{"instrument":"simulato-dove","source":"play_myb872ke","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.008,"platform_04":0.284,"platform_05":0.119,"platform_06":0.584,"platform_07":0.506,"platform_08":0.371,"platform_09":0.506,"platform_10":0.671,"platform_11":0.435,"platform_12":0.506,"platform_13":1.14,"platform_14":0.008},"happened":[]}
+{"instrument":"ripetibile","source":"play_myb884qv","ok":true}
+{"instrument":"simulato-dove","source":"play_myb884qv","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.061,"platform_04":0.232,"platform_05":0.08,"platform_06":0.544,"platform_07":0.47,"platform_08":0.402,"platform_09":0.506,"platform_10":0.671,"platform_11":1.711,"platform_12":0.371,"platform_13":1.711,"platform_14":0.47},"happened":[]}
+{"instrument":"ripetibile","source":"play_myb89e7c","ok":true}
+{"instrument":"simulato-dove","source":"play_myb89e7c","places":{"platform_00":0.008,"platform_01":0.008,"platform_02":0.061,"platform_03":0.008,"platform_04":0.284,"platform_05":0.119,"platform_06":0.584,"platform_07":0.506,"platform_08":0.371,"platform_09":0.506,"platform_10":0.671,"platform_11":0.435,"platform_12":0.506,"platform_13":1.14,"platform_14":0.008},"happened":["platform_03","platform_08","platform_10"]}

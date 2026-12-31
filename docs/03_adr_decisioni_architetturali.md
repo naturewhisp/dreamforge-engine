@@ -168,7 +168,7 @@ La cooperazione tra gli agenti **interni** non usa A2A (ADR-012).
 
 ## ADR-009: autonomia completa entro un mandato
 
-**Stato:** Accettata. Deriva dall'obiettivo dichiarato del progetto.
+**Stato:** Accettata. Deriva dall'obiettivo dichiarato del progetto. Corretta da ADR-040: la persona può dare indicazioni in qualsiasi momento.
 
 **Contesto.** Il progetto vuole agenti che cooperano e decidono da soli. I documenti 1.0 descrivevano i ruoli, ma non chi decide, come si chiudono i disaccordi e che cosa succede quando un compito non riesce.
 
@@ -1018,3 +1018,59 @@ Sulle trenta partenze insieme: 22 uguali, 5 a favore di 0,20 e 3 contro, in medi
 **Limiti.** Anche la vittoria di 0,10 su 0,02 non ha mai avuto una rivincita. Il giudice è sempre il voto automatico, non ancora convalidato da chi gioca.
 
 **Alternative.** Alzare l'asticella della prima gara a 20 a 1: servirebbero molte più partenze, e i pari esatti non dicono niente. Tornare a 0,10 perché la rivincita è pari: la regola scritta prima diceva di no, e cambiarla dopo aver visto i numeri è proprio ciò che si vuole evitare.
+
+---
+
+## ADR-039: prima di dire «difficile», guardare che cosa si poteva percepire
+
+**Stato:** Proposta il 2026-12-31.
+
+**Contesto.** Dopo sei partite il responsabile del progetto propone di valutare che cosa si vede con inclinazioni diverse della telecamera, e una musica che inviti al ritmo giusto. Chiede poi che considerazioni di questo tipo le faccia la squadra da sola, in qualunque progetto. Le misure danno ragione al punto di partenza: gli errori hanno un meccanismo preciso, che la parola «difficile» avrebbe nascosto ([ricerca 005](ricerche/005_vista_e_ritmo.md)).
+
+**Decisione.**
+
+1. **Davanti a un errore di chi usa il risultato si fanno quattro domande, in ordine:** lo strumento ha letto bene? se ne poteva accorgere? che cosa ha fatto di diverso da quando gli riesce, nello stesso punto? è difficile perché lo vogliamo?
+2. **Ogni progetto dice in quali condizioni si userà, e che cosa si percepisce in ciascuna.** È l'ottava domanda della carta, e lo standard la controlla.
+3. **Ciò che si vede, si sente e si tocca deve invitare alla stessa cosa.** Vale per una musica e una corsa, come per un pulsante e la sua etichetta.
+4. **L'idea di una persona diventa un'ipotesi** con misura, avversario banale e smentita, e chi l'ha proposta sa com'è finita.
+
+Il testo sta in [`10_regole_di_progetto.md`](10_regole_di_progetto.md), §3, che gli agenti consultano. In M2 entra nel lavoro del Critic (domande 1-3) e del Director (domanda 4).
+
+**Per «Tetti al tramonto»** restano ipotesi da provare: V1 e V2 sulla telecamera, M1 sul ritmo. Nessuna è ancora una regola.
+
+**Limiti.** Le quattro domande nascono da un caso solo. Se un secondo progetto non le trova utili, si tolgono. Che gli inviti siano coerenti, per ora, lo giudica chi guarda: non c'è una misura generale.
+
+---
+
+## ADR-040: la squadra ascolta sempre e non aspetta mai
+
+**Stato:** Accettata il 2026-12-31. Corregge ADR-009, dove il mandato era l'unico ingresso umano.
+
+**Contesto.** ADR-009 voleva evitare che la squadra restasse ferma in attesa di un'approvazione. È ancora giusto. Ma confondeva «non aspettare la persona» con «non ascoltarla». Il mandato di «Tetti al tramonto» era una frase; quasi tutto ciò che lo ha migliorato è arrivato dopo, a metà lavoro. Il responsabile del progetto trova riduttiva la vecchia regola, e chiede un punto d'ingresso: dialogare con un agente che informa la squadra, per avviare un progetto e per correggere la rotta mentre cresce.
+
+**Decisione.**
+
+> Il mandato delimita il lavoro. La persona può parlare in qualsiasi momento. La squadra ascolta sempre e non aspetta mai.
+
+1. **Un ruolo nuovo, il Producer**, è l'unico che parla con la persona. Non progetta e non giudica: ascolta, traduce, riferisce. Gli altri continuano a non parlarsi (ADR-012): il Producer scrive sulla lavagna come tutti.
+2. **Un progetto nuovo nasce da una conversazione.** Il Producer fa le otto domande della carta, una alla volta, proponendo lui una risposta quando può. Alla fine mostra mandato e carta: si parte quando la persona conferma.
+3. **Durante il lavoro ogni messaggio diventa una di cinque cose**, e il Producer dice quale:
+
+| Che cosa dice la persona | Che cosa diventa | Quando ha effetto |
+|---|---|---|
+| una **decisione** («niente nemici») | nuova versione del mandato o della carta | dal compito successivo |
+| un'**osservazione** («qui mi annoio») | un fatto, di cui si cerca la causa (ADR-039) | alla prossima scelta del Director |
+| un'**idea** («musica a tempo») | un'ipotesi con misura e smentita | quando la prova è pronta |
+| una **domanda** | una risposta dal registro, con le fonti | subito |
+| un **fermo** | pausa o fine | subito |
+
+4. **Le parole originali si conservano sempre**, accanto alla traduzione. Se il Producer ha capito male, si corregge quella.
+5. **Ogni indicazione ha un seguito visibile:** ricevuta, in prova, adottata, scartata e perché.
+6. **Se un'indicazione va contro le misure**, una decisione vince sempre: la squadra dice quanto costa e poi la esegue. Un'osservazione si mette alla prova.
+7. **I controlli restano controlli.** Un «mi piace» non fa passare un livello che non si può finire. Il Producer non può approvare un risultato né vedere le suite riservate.
+
+**In che ordine si costruisce.** Subito, senza modello: si scrive l'indicazione e si sceglie il tipo con un tocco (ADR-041). In M2 il Producer, come prova del modello locale: trasformare una frase in una delle cinque cose. I messaggi veri di questo progetto, con ciò che ne è nato, sono un buon esame; restano fuori dal repository pubblico.
+
+**Limiti.** Finora questo lavoro lo ha fatto un modello molto più grande di quello previsto in locale. Se quello piccolo traduce male, la persona se ne accorge solo perché vede la traduzione: per questo il punto 4 non è un dettaglio. E chi ascolta sempre rischia di inseguire l'ultima frase sentita: per questo un'osservazione non è subito una regola.
+
+**Alternative.** Parlare con ogni agente: più diretto, ma le indicazioni si contraddirebbero e nessuno ne terrebbe il filo. Modificare a mano mandato e regole: resta possibile, ma chiede di conoscerne il formato.

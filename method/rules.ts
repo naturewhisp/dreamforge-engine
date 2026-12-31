@@ -47,7 +47,7 @@ export interface Rule {
 }
 export interface RuleSet {
   name: string;
-  /** Le risposte alle sette domande di partenza (`standard.ts`). */
+  /** Le risposte alle otto domande di partenza (`standard.ts`). */
   charter?: Record<string, string>;
   /** Vero per l'insieme di un genere, che altri progetti ereditano. */
   shared?: boolean;
