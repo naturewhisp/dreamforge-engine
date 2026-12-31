@@ -12,6 +12,7 @@ import { visibleFraction } from '../visibility.ts';
 import { CAMERA, gameCamera } from './camera.ts';
 import { checkLevel } from './level.ts';
 import { playtest, type EdgeReport, type PlaytestReport } from './playtest.ts';
+import { showWay } from '../play/second_opinion.ts';
 import { moverPosition } from './simulation.ts';
 import type { GameConcept, Level } from './types.ts';
 
@@ -54,7 +55,8 @@ export function evaluateLevel(level: Level, concept: GameConcept, { base, target
   const defects = verification.checks.filter(({ status, origin }) => status === 'fail' && origin !== 'inherited').map(({ check, quantity, entity_ids }) => `${check}.${quantity}: ${entity_ids.join(', ')}`);
   defects.push(...moverCollisions(level));
   if (defects.length > 0) return blocked(defects);
-  const report = playtest(level, options);
+  // Prima di buttare un livello si sente un secondo parere (ADR-044).
+  const report = playtest(level, { show: showWay, ...options });
   if (!report.completable) return blocked([report.reason!], report);
   if (report.dead_ends.length > 0) return blocked(report.dead_ends.map((id) => `vicolo cieco: da ${id} non si arriva più al traguardo`), report);
   const hidden = hiddenGoal(report.edges, level);

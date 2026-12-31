@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import {
-  applyDelta, checkLevel, checkScene, playtest, SCHEMA_NAMES, stateHash, validateContract, verify,
+  applyDelta, checkLevel, checkScene, playtest, SCHEMA_NAMES, showWay, stateHash, validateContract, verify,
   type CheckName, type CheckResult, type Level, type Scene, type SchemaName, type Target, type VerificationReport,
 } from './index.ts';
 
@@ -68,7 +68,7 @@ async function snapshot(value: unknown, out: string): Promise<number> {
   if (errors.length > 0) throw new UsageError(errors.map(({ path, message }) => `${path || '/'}: ${message}`).join('\n'));
   const { levelViews, SnapshotRenderer, standardViews } = await import('./render/index.ts');
   const scene = isLevel ? (value as Level).scene : (value as Scene);
-  const cameras = isLevel ? levelViews(scene, playtest(value as Level, { trials: 0 }).edges) : standardViews(scene);
+  const cameras = isLevel ? levelViews(scene, playtest(value as Level, { trials: 0, show: showWay }).edges) : standardViews(scene);
   const renderer = new SnapshotRenderer();
   try {
     const { views, renderer: { adapter } } = await renderer.snapshot({ scene, cameras, directory: out, snapshotId: 'snap_cli' });

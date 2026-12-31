@@ -349,7 +349,7 @@ Le regole di un livello sono dati: partenza, traguardo, pericoli, oggetti da rac
 
 Il giocatore simulato non usa AI e risponde a tre domande:
 
-1. **Il livello si può finire?** Esplora le superfici raggiungibili e produce una registrazione di comandi. Se rigiocata arriva al traguardo, la prova è valida; se manca, il livello è bloccato e il rapporto dice fin dove si arriva.
+1. **Il livello si può finire?** Esplora le superfici raggiungibili e produce una registrazione di comandi. Se rigiocata arriva al traguardo, la prova è valida; se manca, si sente un secondo giocatore (sotto); se nemmeno lui arriva, il livello è bloccato e il rapporto dice fin dove si arriva.
 2. **Ci si può bloccare?** Da ogni superficie fissa che si può raggiungere deve esistere una strada per il traguardo. Dove manca c'è un **vicolo cieco**: chi ci finisce riparte sempre da lì e non può più vincere. Il livello è bloccato e il rapporto dice dove. È l'idea delle vie d'uscita di Cymatica [F24]: dimostrare che *una* strada esiste non basta.
 3. **Quanto è difficile ogni passaggio?** Lo ripete decine di volte con errori di tempo, mira e spinta, e conta i successi.
 

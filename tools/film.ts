@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { checkLevel, levelHash, tour, type Input, type Level, type PlayRecord } from '@dreamforge/engine-web';
+import { checkLevel, fullTour, levelHash, type Input, type Level, type PlayRecord } from '@dreamforge/engine-web';
 import { filmPlay } from '@dreamforge/engine-web/render';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, play: { type: 'string' }, version: { type: 'string' }, video: { type: 'boolean', default: false } } });
@@ -29,7 +29,7 @@ if (values.play) {
   if (record.level_hash !== levelHash(level)) fail('la partita è stata giocata su un altro livello');
   tape = record.inputs.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 })));
 } else {
-  tape = tour(level)?.tape ?? fail('il giocatore simulato non riesce a finire questo livello');
+  tape = fullTour(level)?.tape ?? fail('il giocatore simulato non riesce a finire questo livello');
 }
 const started = performance.now();
 const { frames, duration_s, outcome, video } = await filmPlay({ level, tape, directory: values.out!, video: values.video, ...(values.play ? { player: 'Partita di una persona' } : {}) });

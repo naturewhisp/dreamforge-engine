@@ -14,6 +14,7 @@ export { archiveDocuments, playsFromArchive, type ArchivedPlay } from './game/pl
 export { PlayRecorder, type PlayRecord } from './game/play_record.ts';
 export { replayPlay, type PlayReview } from './game/play_review.ts';
 export { play, type Played, type PlayOptions } from './play/jumper.ts';
+export { fullTour, showWay } from './play/second_opinion.ts';
 export { Player, type Game, type Limits, type Move } from './play/player.ts';
 export { PROFILES, type Profile, type ProfileName } from './play/profiles.ts';
 export { playtest, tour, type EdgeReport, type PlaytestReport, type Tour } from './game/playtest.ts';

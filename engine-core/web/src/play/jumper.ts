@@ -60,6 +60,8 @@ export interface Played {
   completed: boolean;
   seconds: number;
   collected: number;
+  /** Quali monete, in ordine di nome. */
+  taken: string[];
   /** Da quale superficie si è caduti, ogni volta. */
   falls: string[];
   /** Quota del tempo in cui non ci si muove, e quante volte ci si è girati a guardare. */
@@ -67,7 +69,7 @@ export interface Played {
   looks: number;
 }
 /** `lift`: quanto ci si fa ingannare dall'altezza, da 0 (si guarda solo l'ombra) a 1 (solo il personaggio). */
-export interface PlayOptions { limits: Limits; seed: number; tilt?: number; lift?: number; most_seconds?: number }
+export interface PlayOptions { limits: Limits; seed: number; tilt?: number; lift?: number; most_seconds?: number; /** Oltre questo numero di cadute si smette. */ most_falls?: number }
 
 const near = (value: number, target: number, change: number) => (value < target ? Math.min(target, value + change) : Math.max(target, value - change));
 const outside = (value: number, low: number, high: number) => Math.max(low - value, 0, value - high);
@@ -303,7 +305,7 @@ export class Jumping implements Game<Truth, Image, Plan> {
 }
 
 /** Una partita intera, con i comandi per rigiocarla. */
-export function play(level: Level, { limits, seed, tilt = TILT, lift = 0, most_seconds = 180 }: PlayOptions): Played {
+export function play(level: Level, { limits, seed, tilt = TILT, lift = 0, most_seconds = 180, most_falls = Infinity }: PlayOptions): Played {
   const game = new Jumping(level, lift);
   const { route } = game.world;
   const player = new Player(game, limits, seed);
@@ -314,7 +316,7 @@ export function play(level: Level, { limits, seed, tilt = TILT, lift = 0, most_s
   const falls: string[] = [];
   let [ground, idle, looks] = ['', 0, 0];
   try {
-    while (sim.state.status === 'playing' && sim.state.tick < most_seconds * TICK_RATE) {
+    while (sim.state.status === 'playing' && sim.state.tick < most_seconds * TICK_RATE && falls.length <= most_falls) {
       const { dir = -1, jump = 0, look = 0 } = player.act(truth);
       const [x, z] = heading(truth.yaw, dir).map((value) => Math.round(value * 1000) / 1000 + 0) as [number, number];
       const input: Input = dir < 0 ? { ...IDLE, jump: jump === 1 } : { x, z, jump: jump === 1 };
@@ -345,7 +347,7 @@ export function play(level: Level, { limits, seed, tilt = TILT, lift = 0, most_s
         if (moved) truth.next++;
       }
     }
-    return { inputs, completed: sim.state.status === 'completed', seconds: sim.state.tick / TICK_RATE, collected: sim.state.collected.length, falls, idle: idle / sim.state.tick, looks };
+    return { inputs, completed: sim.state.status === 'completed', seconds: sim.state.tick / TICK_RATE, collected: sim.state.collected.length, taken: [...sim.state.collected].sort(), falls, idle: idle / sim.state.tick, looks };
   } finally {
     sim.dispose();
   }

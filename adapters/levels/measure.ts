@@ -4,7 +4,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { playtest, type Level } from '@dreamforge/engine-web';
+import { playtest, showWay, type Level } from '@dreamforge/engine-web';
 import { levelMeasures } from '../../agent-runtime/src/project_rules.ts';
 
 const [game = '.', name = ''] = process.argv.slice(2);
@@ -12,4 +12,4 @@ type Named = { label: string; level: Level };
 const read = <T>(path: string): T | null => (existsSync(join(game, path)) ? (JSON.parse(readFileSync(join(game, path), 'utf8')) as T) : null);
 const found = [...(read<Named[]>('levels/versions.json') ?? []), ...(read<{ levels: Named[] }>('levels/trial.json')?.levels ?? [])].find(({ label }) => label === name);
 if (!found) process.exit(1);
-console.log(JSON.stringify(levelMeasures(playtest(found.level, { seed: 99, trials: 40 }))));
+console.log(JSON.stringify(levelMeasures(playtest(found.level, { seed: 99, trials: 40, show: showWay }))));

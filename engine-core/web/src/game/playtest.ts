@@ -43,9 +43,16 @@ export interface PlaytestReport {
   dead_ends: string[];
   /** `reachable`: si prende e si torna con i piedi per terra, senza perdere una vita. */
   collectibles: { id: string; reachable: boolean; on_path: boolean }[];
+  /** Passaggi, scritti «da a», che il giocatore non sapeva fare e che un altro gli ha mostrato. Manca se ha fatto tutto da solo. */
+  shown?: string[];
 }
 
-export interface PlaytestOptions { seed?: number; trials?: number }
+export interface PlaytestOptions {
+  seed?: number;
+  trials?: number;
+  /** Chi interpellare prima di dire che un livello non si può finire: i comandi di una partita senza cadute, o `null`. */
+  show?: (level: Level) => Input[] | null;
+}
 
 /** Una partita da guardare: prende più monete possibile, arriva al traguardo e non cade mai. */
 export interface Tour { tape: Input[]; duration_s: number; collected: string[] }
@@ -64,7 +71,9 @@ interface Surface {
 
 interface Obstacle { min: Vec3; max: Vec3 }
 
-interface Technique { mode: 'jump' | 'walk'; takeoff: number; wait: number }
+/** `trail`: non è una tecnica sua, è il passaggio visto fare da un altro, passo per passo. */
+interface Technique { mode: 'jump' | 'walk'; takeoff: number; wait: number; trail?: Trail }
+interface Trail { inputs: Input[]; feet: Vec3[] }
 
 /** Imprecisioni di una persona. A zero il giocatore è perfetto. */
 interface Error { takeoff: number; drift: number; push: number; wait: number }
@@ -77,6 +86,8 @@ const HAZARD_CLEARANCE = 0.55;
 const HAZARD_REACTION = 1;
 /** Dislivello che si supera camminando. */
 const STEP_HEIGHT = 0.2;
+/** Quanti passi avanti si guarda, rifacendo un passaggio visto fare. */
+const AHEAD = 12;
 const MAX_ATTEMPT_TICKS = 6 * TICK_RATE;
 const MAX_GAP = 7;
 const TAKEOFFS = [0.15, 0.45, 0.9];
@@ -84,10 +95,10 @@ const TAKEOFFS = [0.15, 0.45, 0.9];
 const COIN_REACH = 4;
 const COIN_JUMPS = [0.3, 0.9, 1.8, 3, -1];
 
-export function playtest(level: Level, { seed = 1, trials = 24 }: PlaytestOptions = {}): PlaytestReport {
+export function playtest(level: Level, { seed = 1, trials = 24, show }: PlaytestOptions = {}): PlaytestReport {
   const sim = new GameSimulation(level);
   try {
-    return new Playtester(level, sim, seed, trials).run();
+    return new Playtester(level, sim, seed, trials).run(show);
   } finally {
     sim.dispose();
   }
@@ -116,6 +127,8 @@ class Playtester {
   private readonly hazards: Obstacle[];
   private readonly surfaces: Map<string, Surface>;
   private readonly goal: Entity;
+  private readonly goalSurface: string | undefined;
+  private readonly start: GameState;
   private random: number;
 
   constructor(level: Level, sim: GameSimulation, seed: number, trials: number) {
@@ -128,20 +141,47 @@ class Playtester {
     const role = new Set([goal_id, ...hazard_ids, ...collectible_ids]);
     const moving = new Set(movers.map(({ entity_id }) => entity_id));
     this.goal = entities.find(({ id }) => id === goal_id)!;
+    this.goalSurface = this.goal.support.type === 'none' ? undefined : this.goal.support.target_id;
+    this.start = sim.save();
     this.hazards = entities.filter(({ id }) => hazard_ids.includes(id)).map(boundingBox);
     this.surfaces = new Map(entities.filter((entity) => !role.has(entity.id) && isWalkable(entity)).map((entity) => [entity.id, this.describe(entity, moving.has(entity.id))]));
   }
 
-  run(): PlaytestReport {
+  run(show?: (level: Level) => Input[] | null): PlaytestReport {
     const visits = this.explore();
-    const goalSurface = this.goal.support.type === 'none' ? undefined : this.goal.support.target_id;
+    const report = this.report(visits);
+    const tape = report.completable ? null : show?.(this.level);
+    if (!tape) return report;
+    // Dell'altro si prende solo ciò che manca: un passaggio alla volta, poi si riprova a proseguire da soli.
+    const { landings, finish } = this.follow(tape);
+    for (const landing of landings) if (!visits.has(this.goalSurface ?? '')) this.explore([landing], visits);
+    const second = this.report(visits);
+    if (second.completable) return { ...second, shown: this.shown(visits.get(this.goalSurface!)!) };
+    const last = landings.at(-1);
+    if (last?.surface.id !== this.goalSurface) return report;
+    visits.set(last!.surface.id, last!);
+    const third = this.report(visits, finish);
+    return third.completable ? { ...third, shown: this.shown(last!) } : report;
+  }
+
+  private shown({ steps }: Visit): string[] {
+    return steps.filter(({ technique }) => technique.trail).map(({ from, to }) => `${from.id} ${to.id}`);
+  }
+
+  /** `finish`: come toccare il traguardo dall'ultima superficie, se già si sa. */
+  private report(visits: Map<string, Visit>, finish: Input[] | null = null): PlaytestReport {
+    const { goalSurface } = this;
     const last = goalSurface ? visits.get(goalSurface) : undefined;
     const reachable = [...visits.keys()].sort();
     const empty = { path: [], edges: [], tape: [], duration_s: 0, reachable, dead_ends: [] };
     if (!last) return { completable: false, reason: `${goalSurface ?? 'il traguardo'} non è raggiungibile; si arriva a: ${reachable.join(', ')}`, ...empty, collectibles: this.checkCollectibles(visits, new Set()) };
 
     this.sim.restore(last.state);
-    const finish = this.goToGoal(last.surface);
+    if (finish) {
+      for (const input of finish) this.sim.step(input);
+      // Una dimostrazione vale solo se, rigiocata qui, tocca davvero il traguardo.
+      if (this.sim.state.status !== 'completed') finish = null;
+    } else finish = this.goToGoal(last.surface);
     if (!finish) return { completable: false, reason: `si arriva a ${goalSurface}, ma non a toccare il traguardo`, ...empty, collectibles: this.checkCollectibles(visits, new Set()) };
     const onPath = new Set(this.sim.state.collected);
     const tape = [...last.tape, ...finish];
@@ -157,6 +197,34 @@ class Playtester {
     };
   }
 
+  /** Rigioca la partita di un altro e ne ricava i passaggi. Quelli che si sanno fare restano come si sanno fare. */
+  private follow(tape: Input[]): { landings: Visit[]; finish: Input[] } {
+    const landings: Visit[] = [];
+    this.sim.restore(this.start);
+    let visit = null as Visit | null;
+    let feet: Vec3[] = [];
+    let from = 0;
+    for (const [index, input] of tape.entries()) {
+      this.sim.step(input);
+      feet.push([...this.sim.feet]);
+      const surface = this.sim.state.grounded && this.sim.state.ground ? this.surfaces.get(this.sim.state.ground) : undefined;
+      if (!surface || surface === visit?.surface) continue;
+      const state = this.sim.save();
+      const inputs = tape.slice(from, index + 1);
+      const steps: Step[] = [];
+      if (visit) {
+        const known = this.findTechnique(visit, surface)?.steps.at(-1)!.technique;
+        this.sim.restore(state);
+        const technique = known ?? { mode: inputs.some(({ jump }) => jump) ? 'jump' : 'walk', takeoff: 0, wait: 0, trail: { inputs, feet } };
+        steps.push(...visit.steps, { from: visit.surface, to: surface, technique, before: visit.state, ticks: inputs.length });
+      }
+      visit = { surface, state, tape: tape.slice(0, index + 1), path: [...(visit?.path ?? []), surface.id], steps };
+      landings.push(visit);
+      [feet, from] = [[], index + 1];
+    }
+    return { landings, finish: tape.slice(from) };
+  }
+
   // Esplorazione: dalla superficie raggiunta prima si provano tutte le vicine.
 
   private begin(): Visit | null {
@@ -169,7 +237,7 @@ class Playtester {
   tour(): Tour | null {
     const first = this.begin();
     if (!first) return null;
-    const goalSurface = this.goal.support.type === 'none' ? undefined : this.goal.support.target_id;
+    const { goalSurface } = this;
     const total = this.level.rules.collectible_ids.length;
     const seen = new Set<string>();
     let best: Tour | null = null;
@@ -224,11 +292,7 @@ class Playtester {
     return null;
   }
 
-  private explore(): Map<string, Visit> {
-    const visits = new Map<string, Visit>();
-    const first = this.begin();
-    if (!first) return visits;
-    const queue = [first];
+  private explore(queue = [this.begin()].filter((first) => first !== null), visits = new Map<string, Visit>()): Map<string, Visit> {
     while (queue.length > 0) {
       queue.sort((a, b) => a.tape.length - b.tape.length);
       const visit = queue.shift()!;
@@ -308,6 +372,7 @@ class Playtester {
 
   /** Prova a passare da una superficie a un'altra. Restituisce i comandi usati, o `null` se fallisce. */
   private goTo(from: Surface, to: Surface, technique: Technique, error: Error): Input[] | null {
+    if (technique.trail) return this.retrace(to, technique.trail, error);
     const { sim } = this;
     const { deaths } = sim.state;
     const inputs: Input[] = [];
@@ -343,6 +408,25 @@ class Playtester {
       }
       sim.step(input);
       inputs.push(input);
+    }
+    return null;
+  }
+
+  /** Rifà un passaggio visto fare, con gli errori di una persona: si guarda dove andare, non si ripetono i tasti. */
+  private retrace(to: Surface, { inputs: shown, feet }: Trail, error: Error): Input[] | null {
+    const { sim } = this;
+    const { deaths } = sim.state;
+    const inputs: Input[] = [];
+    const early = Math.round((error.takeoff / PLAYER.speed) * TICK_RATE);
+    while (inputs.length < shown.length + TICK_RATE) {
+      const tick = inputs.length - Math.round(error.wait);
+      const ahead = feet[Math.max(0, tick) + AHEAD];
+      const aim: Point = ahead ? [ahead[0], ahead[2]] : this.landingPoint(to, 10, null);
+      const input = this.steer(aim, shown[tick + early]?.jump ?? false, error, sim.state.grounded);
+      sim.step(input);
+      inputs.push(input);
+      if (sim.state.grounded && sim.state.ground === to.id) return inputs;
+      if (sim.state.deaths > deaths || sim.state.status === 'completed') return null;
     }
     return null;
   }

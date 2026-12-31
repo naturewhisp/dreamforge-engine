@@ -4,7 +4,7 @@
  * Uso: `npm run plays -- <livello o versions.json> <partita.json>...`.
  */
 import { readFileSync } from 'node:fs';
-import { levelHash, playtest, replayPlay, TICK_RATE, type Level, type PlayRecord } from '@dreamforge/engine-web';
+import { levelHash, playtest, replayPlay, showWay, TICK_RATE, type Level, type PlayRecord } from '@dreamforge/engine-web';
 import { readPlays } from './play_files.ts';
 
 const [levelFile, ...files] = process.argv.slice(2);
@@ -39,7 +39,7 @@ for (const [name, record] of records) {
 }
 
 for (const [hash, plays] of played) {
-  const { edges } = playtest(levels.get(hash)!, { seed: 99, trials: 60 });
+  const { edges } = playtest(levels.get(hash)!, { seed: 99, trials: 60, show: showWay });
   const completed = plays.filter(({ record }) => record.outcome.status === 'completed').length;
   console.log(`\n${plays[0]!.record.level_id}: ${plays.length} partite, ${completed} finite`);
   const falls = plays.flatMap((play) => play.falls);
