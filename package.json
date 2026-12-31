@@ -32,7 +32,8 @@
     "method": "node --disable-warning=ExperimentalWarning method/cli.ts",
     "race": "node --disable-warning=ExperimentalWarning method/race.ts",
     "autoplay": "node --disable-warning=ExperimentalWarning tools/play_alone.ts",
-    "rules": "node --disable-warning=ExperimentalWarning method/rules_cli.ts"
+    "rules": "node --disable-warning=ExperimentalWarning method/rules_cli.ts",
+    "skills": "node --disable-warning=ExperimentalWarning method/skills_cli.ts"
   },
   "devDependencies": {
     "@fontsource-variable/familjen-grotesk": "^6.0.2",
