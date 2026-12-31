@@ -428,6 +428,8 @@ Le misure vengono da Aura, un altro progetto dello stesso autore, che usa già q
 | Margine | 1,5 GB |
 | **Totale** | **12,0 GB** |
 
+**La prima voce suppone un desktop quasi vuoto.** Il computer però è quello che la persona usa (ADR-043): un browser con molte schede o un gioco ne chiedono molta di più. Quindi il profilo del modello si sceglie da quanta memoria è libera davvero, scende quando manca e **risale quando torna**; quando lo studio lascia il computer, il modello si scarica.
+
 La voce del modello è plausibile ma non dimostrata: Aura misura 8.105 MiB, circa 8,5 GB, con un contesto più lungo del nostro (24k) ma senza immagini [F23].
 
 Regole:

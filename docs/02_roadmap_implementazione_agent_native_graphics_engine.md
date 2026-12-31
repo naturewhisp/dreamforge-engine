@@ -123,7 +123,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 2. Confrontare `local_main` e `local_alt` sugli stessi compiti.
 3. Etichettare a mano circa 100 snapshot per luce, occlusione, composizione e aderenza alla richiesta.
 4. Misurare l'accordo del Critic su quel set, con una e con tre viste, con e senza `entity_id`.
-5. Misurare VRAM, RAM e tempi per contesti da 8k, 16k e 32k, **con le immagini**: è la parte che le misure di Aura non coprono.
+5. Misurare VRAM, RAM e tempi per contesti da 8k, 16k e 32k, **con le immagini**: è la parte che le misure di Aura non coprono. Due volte: a desktop vuoto e **con i programmi di tutti i giorni aperti**, perché non c'è una macchina dedicata (ADR-043). Il profilo del modello scende se la memoria manca e risale quando torna; quando lo studio lascia il computer, il modello si scarica. I tempi massimi delle chiamate si ricavano dalla velocità misurata in quel momento: un PC occupato è lento, non guasto.
 6. Creare le suite `train`, `validation` e `holdout`, più la lista fissa di circa 30 compiti per i confronti.
 7. Far guardare e ascoltare la partita al Critic (ADR-022). Il registratore è pronto: `npm run film`. Resta da confrontare viste ferme, video intero, striscia muta e striscia con audio. Primo caso di prova: i tre difetti del 2026-12-28, ancora presenti nella pagina del commit `c62ef5a`.
 8. Far prevedere all'agente l'esito di ogni prova prima di simularla, e registrare l'errore (ADR-023). Costa un campo in più e raccoglie il materiale per M4 fin dal primo sogno.
@@ -131,7 +131,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 10. Tenere il documento di design di una pagina e confrontare i risultati con e senza una ricerca scritta prima (ADR-026).
 11. **Per prima cosa** ritarare il giocatore simulato sulle partite salvate: oggi non sa dove si cade, e finché non batte «si cade ugualmente dappertutto» nessuna modifica si giustifica solo con lui (ADR-032). Poi controllare ogni svolta su schermo verticale; poi far giocare l'agente a passi, con il gioco fermo mentre pensa (ADR-029).
 12. Il Producer: trasformare una frase della persona in una delle cinque cose di ADR-040. Esame: i messaggi veri di questo progetto e ciò che ne è nato.
-13. Registrare nella partita anche dove si guarda, poi provare inclinazione, svolte in verticale e un livello costruito a battiti ([ricerca 005](ricerche/005_vista_e_ritmo.md), ipotesi V1, V2 e M1).
+13. Provare inclinazione (prova `telecamera_001`, pronta: la pagina registra dove si guarda), svolte in verticale e un livello costruito a battiti ([ricerca 005](ricerche/005_vista_e_ritmo.md), ipotesi V1, V2 e M1).
 
 **Criteri di uscita**
 
@@ -168,6 +168,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 - ogni livello consegnato si può finire, con la registrazione che lo dimostra;
 - ogni versione accettata è migliore della precedente, con voto finale rimisurato;
 - 8 ore di lavoro in più sessioni, con il computer spento almeno una volta in mezzo, anche con più mandati in coda: zero interventi, zero crash, niente da rifare;
+- almeno due di quelle ore **mentre il computer è usato per altro**: chi lo usa non nota rallentamenti, e il lavoro procede o aspetta da solo;
 - almeno 70% dei compiti della lista fissa accettati senza riserva;
 - al massimo 5 accettazioni sbagliate su 100 riviste a campione;
 - ogni decisione ricostruibile dal registro;
@@ -211,6 +212,7 @@ Ognuna parte solo se la sua condizione è soddisfatta.
 **Condizione:** lezioni, skill e prompt non migliorano più, e ci sono almeno 1.000 transizioni accettate, varie, e un numero paragonabile di tentativi falliti.
 
 - Engine e inferenza spenti durante il training.
+- Il training si salva di continuo e si riprende: si fa a pezzi, quando il computer è libero (ADR-043). Se così non finisce mai, una macchina a noleggio per quelle ore, solo se la persona lo decide.
 - Batch 1, gradient accumulation, gradient checkpointing, sequenze limitate.
 - Prima di iniziare, verificare che il modello scelto sia addestrabile entro 12 GB.
 - **Uscita:** stesso criterio di promozione del ciclo dream, con adapter disattivabile.

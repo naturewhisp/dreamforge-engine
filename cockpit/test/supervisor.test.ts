@@ -30,7 +30,7 @@ onPause(() => { clearInterval(clock); process.exit(3); });`);
 
 let serial = 0;
 function studio(steps: string, { projects = ['uno'], night = ['rivivere', 'variare'] as Stage[], place = join(folder, `studio${++serial}`), plan = [] as Step[], preferences = USUAL as Preferences, load = null as Load | null, measures = () => ({}) } = {}) {
-  const world = { preferences, load, hands: 0 };
+  const world = { preferences, load, hands: 0, skip: 0 };
   const work = (project: string) => { const path = join(place, project); mkdirSync(path, { recursive: true }); return path; };
   const count = (project: string) => { const file = join(work(project), 'conto'); return existsSync(file) ? Number(readFileSync(file, 'utf8')) : 0; };
   const jobs = (project: string, hands: number): Jobs => ({
@@ -38,7 +38,7 @@ function studio(steps: string, { projects = ['uno'], night = ['rivivere', 'varia
     night: night.map((stage) => ({ stage, command: [process.execPath, script, join(work(project), stage), '3'] })),
   });
   const supervisor = new Supervisor({
-    projects, work, jobs: (project, hands) => { world.hands = hands; return jobs(project, hands); }, look: 20, listen: 20, plan: () => plan, preferences: () => world.preferences, load: async () => world.load,
+    projects, work, jobs: (project, hands) => { world.hands = hands; return jobs(project, hands); }, look: 20, listen: 20, plan: () => plan, preferences: () => world.preferences, load: async () => world.load, clock: () => Date.now() + world.skip,
     measure: (project) => ({ known: 0, surprises: 0, impasse: null, scores: { conto: count(project) }, ...measures() }),
   });
   const phases = (project = 'uno') => readBeats(work(project)).map(({ phase, stage }) => (stage ? `${phase}:${stage}` : phase));
@@ -234,5 +234,20 @@ test('mentre aspetta il computer: la pausa della persona vale, e cambiare prefer
   world.load = { cpu: 0, gpu: null };
   await soon(250);
   assert.equal(count('uno'), held, 'chi è stato fermato da una persona aspetta lei');
+  await supervisor.close();
+});
+
+test('un computer in sospensione non sta lavorando: quelle ore non contano né come sviluppo né come apprendimento', async () => {
+  const { supervisor, count, phases, work, world } = studio('100000');
+  supervisor.resume('uno');
+  await until('ha cominciato', () => count('uno') > 5);
+  world.skip = 8 * 3_600_000;
+  await until('se ne accorge', () => phases().length === 3);
+  const beats = readBeats(work('uno'));
+  assert.deepEqual(phases(), ['sviluppo', 'pausa', 'sviluppo']);
+  assert.equal(beats[1]!.because, 'il computer era in sospensione');
+  assert.ok(minutesIn(beats, 'sviluppo', () => false, Date.now() + world.skip) < 1);
+  const before = count('uno');
+  await until('intanto il lavoro va avanti', () => count('uno') > before + 3);
   await supervisor.close();
 });

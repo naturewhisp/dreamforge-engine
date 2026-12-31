@@ -12,10 +12,10 @@
   },
   "rules": [
     {
-      "id": "non-perdere-risposte",
+      "id": "risposte-piu-in-alto",
       "kind": "vincolo",
-      "says": "Dopo una modifica, la ricerca trova tra le prime sei almeno una risposta in più di quella per sole parole",
-      "limit": { "measure": "gained_over_words", "min": 1 },
+      "says": "Dopo una modifica, la risposta sta in media più in alto che cercando le sole parole, di almeno un ventesimo",
+      "limit": { "measure": "higher_than_words", "min": 0.05 },
       "examples": { "bad": "solo parole", "good": "con i concetti" },
       "for": [],
       "state": "confermata",
@@ -44,5 +44,7 @@
       "refuted_if": "riprovando con altre parole la si trova meno di una volta su cinque"
     }
   ],
-  "retired": []
+  "retired": [
+    { "id": "non-perdere-risposte", "because": "contava le risposte tra le prime sei: con le sette domande a cui risponde questo repository da solo bastano due paragrafi nuovi a ribaltarla, anche se la risposta arriva prima. La sostituisce risposte-piu-in-alto" }
+  ]
 }

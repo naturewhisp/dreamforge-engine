@@ -46,12 +46,15 @@ export interface SupervisorOptions {
   /** Ogni quanto guardare se è ora di imparare, e ogni quanto sentire il carico, in millisecondi. */
   look?: number;
   listen?: number;
+  clock?: () => number;
 }
 interface Life { project: string; child: ChildProcess | null; asked: 'impara' | 'sviluppa' | null; stopping: { because: string; by?: 'persona' | 'carico' } | null; done: Promise<void> }
 
 const PAUSED = 3;
 const GRACE_MS = 15_000;
 const MINUTE = 60_000;
+/** Se tra due battiti passa più di così, il computer era in sospensione. */
+const ASLEEP_MS = 2 * MINUTE;
 /** Sotto il normale, non al minimo: chi usa il computer non se ne accorge, e lo studio non resta fermo per ore. */
 const YIELDING = constants.priority.PRIORITY_BELOW_NORMAL;
 /** Come si chiamavano le fasi prima di ADR-043. */
@@ -81,7 +84,7 @@ export class Supervisor {
   heard: Load | null = null;
 
   constructor(options: SupervisorOptions) {
-    this.options = { look: 1000, listen: 15_000, dreamed: () => [], remember: () => null, sign: () => null, plan: () => [], budget: () => 120, preferences: () => USUAL, load: async () => null, ...options };
+    this.options = { look: 1000, listen: 15_000, clock: Date.now, dreamed: () => [], remember: () => null, sign: () => null, plan: () => [], budget: () => 120, preferences: () => USUAL, load: async () => null, ...options };
   }
 
   get working(): string | null {
@@ -102,7 +105,8 @@ export class Supervisor {
     this.waiting = null;
     const life: Life = { project, child: null, asked: null, stopping: null, done: Promise.resolve() };
     this.life = life;
-    life.done = this.live(life).catch((error: Error) => this.beat(project, { phase: 'pausa', because: `errore: ${error.message}` })).finally(() => { this.life = null; });
+    const pulse = this.pulse(project);
+    life.done = this.live(life).catch((error: Error) => this.beat(project, { phase: 'pausa', because: `errore: ${error.message}` })).finally(() => { clearInterval(pulse); this.life = null; });
     this.clock ??= setTimeout(() => void this.listen(), this.options.listen);
   }
 
@@ -180,7 +184,21 @@ export class Supervisor {
   }
 
   private beat(project: string, beat: Omit<Beat, 'at'> & { at?: string }): void {
-    appendFileSync(join(this.options.work(project), 'ritmo.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), ...beat })}\n`);
+    appendFileSync(join(this.options.work(project), 'ritmo.jsonl'), `${JSON.stringify({ at: new Date(this.options.clock()).toISOString(), ...beat })}\n`);
+  }
+
+  /** Batte finché si lavora. Un salto dell'orologio è un computer in sospensione: si scrive come pausa, e si riprende da lì. */
+  private pulse(project: string): NodeJS.Timeout {
+    let seen = this.options.clock();
+    return setInterval(() => {
+      const [before, now] = [seen, this.options.clock()];
+      seen = now;
+      if (now - before < ASLEEP_MS) return;
+      const last = readBeats(this.options.work(project)).at(-1)!;
+      const { at, because: _why, asks: _asks, rule: _rule, ...same } = last;
+      this.beat(project, { at: at > new Date(before).toISOString() ? at : new Date(before).toISOString(), phase: 'pausa', because: 'il computer era in sospensione' });
+      this.beat(project, same);
+    }, this.options.look);
   }
 
   private async live(life: Life): Promise<void> {
@@ -264,13 +282,13 @@ export class Supervisor {
         if (life.stopping) return false;
         if (life.asked === 'sviluppa') break;
       }
-      const minutes = minutesIn(readBeats(work(project)), 'apprendimento', ({ phase }) => phase === 'sviluppo' || phase === 'riposo');
+      const minutes = minutesIn(readBeats(work(project)), 'apprendimento', ({ phase }) => phase === 'sviluppo' || phase === 'riposo', this.options.clock());
       rule = enough({ minutes, budget: budget(project), asked: life.asked === 'sviluppa', empty: measure(project).known === known });
       skip = null;
     }
     life.asked = null;
     this.beat(project, { phase: 'apprendimento', stage: 'risveglio', ...this.marks(project), rule, because: BECAUSE[rule], ...opening });
-    appendFileSync(join(work(project), 'risvegli.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), because: BECAUSE[rule], asks, dreamed: dreamed(project, memory) })}\n`);
+    appendFileSync(join(work(project), 'risvegli.jsonl'), `${JSON.stringify({ at: new Date(this.options.clock()).toISOString(), because: BECAUSE[rule], asks, dreamed: dreamed(project, memory) })}\n`);
     return true;
   }
 
