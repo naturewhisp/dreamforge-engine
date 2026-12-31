@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { reduce, type KernelEvent, type RunState } from '../../agent-runtime/src/kernel/state.ts';
+import { ASPECTS } from '../../agent-runtime/src/retrospect.ts';
 
 export type Who = 'director' | 'architect' | 'verificatore' | 'critic' | 'kernel';
 export interface Entry { at: string; who: Who; text: string }
@@ -19,7 +20,8 @@ export interface Work {
   budget: { minutes: { used: number; limit: number }; tasks: { used: number; limit: number } };
   attempts: number;
   parked: number;
-  stuck: boolean;
+  /** Il nome del blocco in cui ci si trova: cambia se se ne incontra un altro. `null` se si va avanti. */
+  impasse: string | null;
   target: number | null;
   /** I ruoli sono regole programmate, non un modello: chi guarda deve saperlo. */
   simulated: boolean;
@@ -27,8 +29,6 @@ export interface Work {
 }
 
 const DIARY = 40;
-/** Gli aspetti dei giochi di livelli, in parole. Un progetto diverso mostra i nomi che usa lui. */
-const ASPECTS: Record<string, string> = { difficulty: 'la difficoltà', variety: 'la varietà', pacing: 'il ritmo', exploration: 'le deviazioni', readability: 'la leggibilità' };
 const APPROACH: Record<string, string> = { weakest: 'dall’aspetto più debole', bold: 'modifiche più coraggiose', rotate: 'un aspetto alla volta, a rotazione' };
 const ENDINGS: Record<string, string> = { completed: 'obiettivo raggiunto', budget: 'il budget è finito', unreachable: 'nessun altro miglioramento trovato', stopped: 'chiuso da te', error: 'un errore' };
 const points = (value: number) => (value * 100).toLocaleString('it', { maximumFractionDigits: 1 });
@@ -87,7 +87,7 @@ export function readWork(folder: string): Work | null {
     const { mandate, evaluation, counts, ended, parked, changes_without_acceptance } = state!;
     const work: Work = {
       run_id: last.run_id, mission: mandate.mission, ended, now: doing(state!), last_at: rows.at(-1)!.created_at,
-      aspects: Object.fromEntries(Object.entries(evaluation.aspects)), versions, attempts: counts.attempts, parked: parked.length, stuck: changes_without_acceptance > 0, target: mandate.targets?.level_score ?? null, simulated,
+      aspects: Object.fromEntries(Object.entries(evaluation.aspects)), versions, attempts: counts.attempts, parked: parked.length, impasse: changes_without_acceptance > 0 ? `versione ${versions.length}, approccio ${changes_without_acceptance + 1}` : null, target: mandate.targets?.level_score ?? null, simulated,
       budget: { minutes: { used: rows.at(-1)!.active_ms / 60_000, limit: mandate.budget.wall_clock_minutes }, tasks: { used: counts.tasks, limit: mandate.budget.max_tasks } },
       diary: diary.slice(-DIARY).reverse(),
     };

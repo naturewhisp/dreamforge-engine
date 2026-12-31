@@ -42,7 +42,7 @@ A 36° la profondità si legge un quarto meglio, e un tetto a 16 m resta nell'in
 - **Ipotesi V2:** in verticale, girarsi da sola verso il tetto dopo toglie le cadute alle svolte. *Smentita se* restano uguali.
 - **Avversario banale:** un segno a terra dove si atterrerà. Se basta quello, la telecamera non serve toccarla.
 
-La telecamera non fa parte delle regole del gioco: cambiarla non invalida le partite registrate. Manca però un dato: **la pagina non registra dove si guarda**. Va aggiunto prima della prova.
+La telecamera non fa parte delle regole del gioco: cambiarla non invalida le partite registrate. Manca però un dato: la pagina non registrava dove si guarda. **Aggiunto il 2026-12-31**, insieme a una prova a turni con due inclinazioni (`telecamera_001`, protocollo in docs/08, §7).
 
 ## Il ritmo
 

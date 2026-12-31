@@ -51,7 +51,8 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 039 | Prima di dire «difficile», guardare che cosa si poteva percepire | Accettata |
 | 040 | La squadra ascolta sempre e non aspetta mai | Accettata, corregge la 009 |
 | 041 | La plancia, un posto solo per vedere e guidare lo studio | Accettata |
-| 042 | Quando si crea, quando si sogna, quando ci si ferma | Accettata |
+| 042 | Quando si crea, quando si sogna, quando ci si ferma | Accettata, corretta dalla 043 |
+| 043 | Si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa | Proposta |
 
 ---
 
@@ -1096,7 +1097,7 @@ Il testo sta in [`10_regole_di_progetto.md`](10_regole_di_progetto.md), §3, che
 
 | Scheda | Che cosa risponde |
 |---|---|
-| Adesso | che cosa fa ciascuno, come cresce il voto e perché, il diario, che cosa ha sognato |
+| Adesso | che cosa fa ciascuno, le fasi, come cresce il voto e perché, il diario, che cosa ha imparato, le preferenze |
 | Strada | quali tappe sono fatte, dove siamo, che cosa manca |
 | Filmati | video, partite registrate, musica, il gioco |
 | Scritti | documenti, decisioni, ricerche e lezioni, con i rimandi che funzionano |
@@ -1121,7 +1122,7 @@ Il testo sta in [`10_regole_di_progetto.md`](10_regole_di_progetto.md), §3, che
 
 ## ADR-042: quando si crea, quando si sogna, quando ci si ferma
 
-**Stato:** Accettata il 2026-12-31.
+**Stato:** Accettata il 2026-12-31. Corretta da ADR-043: i tempi in minuti non ci sono più, decidono le fasi del progetto.
 
 **Contesto.** La specifica diceva che la notte comincia a lavoro finito e non dipende dall'orologio. Mancava il resto: che cosa fa addormentare prima, quanto si dorme, che cosa sveglia, che cosa succede se si spegne il computer. Il responsabile del progetto chiede di regolare il ciclo.
 
@@ -1158,3 +1159,49 @@ Le ultime tre valgono solo dopo almeno 30 minuti di veglia, altrimenti si passer
 **Limiti.** Tutti i numeri sono valori iniziali, scelti a ragionamento. Mentre lo studio lavora, la persona può voler usare il computer: per ora si mette in pausa a mano; accorgersene da soli è da valutare in M2, quando ci sarà un modello sulla scheda grafica. In M4 si confrontano ritmi diversi a parità di tempo totale; se dormire non aiuta, si dorme meno. L'analogia con il sonno guida le domande, non dimostra le risposte.
 
 **Alternative.** Un orario fisso: il computer a quell'ora può essere spento, e si dormirebbe anche senza niente da sognare. Sognare in parallelo mentre si crea: su una sola scheda grafica i due lavori si rallenterebbero a vicenda.
+
+---
+
+## ADR-043: si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa
+
+**Stato:** Proposta il 2026-12-31. Corregge ADR-042 su richiesta del responsabile del progetto.
+
+**Contesto.** Il responsabile del progetto precisa: «il giorno è lo sviluppo, la notte è l'apprendimento. Non devono per forza avere tempi predefiniti rigidi, magari pilotati e pianificati in base a fasi di sviluppo? Può funzionare anche mentre il PC è in uso e adattarsi in base al carico di CPU e GPU oppure gestire nelle preferenze.» ADR-042 diceva già che non decide l'orologio, ma metteva comunque dei minuti: almeno 30 di veglia, 2 ore al massimo, un quarto del tempo a dormire. Numeri scelti a ragionamento, senza una ragione legata al lavoro.
+
+**Decisione, prima parte: decidono le fasi.** Un progetto ha un **piano** (`plan.json`): le fasi in cui si sviluppa, la misura che dice quando ciascuna è finita, e **la domanda da cui si vuole imparare**. La domanda si scrive prima, perché chi la sceglie dopo aver visto i risultati trova sempre una risposta comoda.
+
+| Ci si ferma a imparare quando | Regola |
+|---|---|
+| lo chiede la persona | `L1_asked`, sempre |
+| il lavoro è finito | `L1_finished` |
+| è finita una fase del piano | `L1_step` |
+| ci si è bloccati, e non è un blocco già studiato | `L1_stuck` |
+| ci sono 10 scoperte nuove da capire | `L1_full` |
+
+| Si torna a sviluppare quando | Regola |
+|---|---|
+| lo chiede la persona | `L2_asked`, subito |
+| un giro non ha trovato niente di nuovo | `L2_empty` |
+| è finito il tempo concesso dal mandato (`dream_budget`) | `L2_budget` |
+
+Nessuna regola guarda da quanto si lavora. L'unico tempo rimasto è un tetto di spesa, deciso da chi scrive il mandato. Un progetto senza piano funziona lo stesso: impara agli intoppi, alle scoperte e alla fine. **Una fase senza misura la giudica una persona:** il motore non può dichiararla finita.
+
+**Seconda parte: si impara dal lavoro appena fatto.** Provando il ritmo nuovo è venuto fuori un difetto di quello vecchio: ci si fermava con la domanda giusta e non si imparava niente, perché si studiavano solo le partite delle persone. Ora ogni volta comincia da una **retrospettiva** (`agent-runtime/src/retrospect.ts`), che non chiede niente a un modello: conta dal registro quale aspetto è costato più tentativi, che cosa si è perso per guadagnare altro e perché si è scartato, poi rimisura da capo per vedere se il guadagno è vero. Quelle che scrive sono osservazioni su questo lavoro: per diventare regole passano dall'esame di tutte le altre (docs/10).
+
+**Terza parte: il computer è di chi lo usa.** Tre preferenze, che valgono per il computer e non per il progetto (`runs/preferenze.json`, dalla plancia):
+
+| Mentre usi il computer | Che cosa fa |
+|---|---|
+| **Lavora, ma cede il passo** (di serie) | i comandi dello studio hanno una precedenza più bassa di tutti gli altri programmi |
+| Lavora solo se il PC è libero | si ferma se gli **altri** usano metà del processore o il 30% della scheda grafica per tre letture di fila, una ogni 15 secondi; riprende da solo dopo quattro letture sotto un quarto e il 15% |
+| Va al massimo | precedenza normale, più cose insieme |
+
+Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrimenti si fermerebbe da solo. Tra occupato e libero c'è una zona di mezzo, per non fermarsi e ripartire di continuo. Se la persona dice «riprendi lo stesso», vale finché il computer non si libera. Si può anche scegliere di imparare solo a lavoro finito, o solo a richiesta.
+
+**Che cosa resta di ADR-042.** Il sogno propone e il risveglio verifica; la pausa non è apprendimento; si impara anche quando è andata bene; i giri si allontanano dai fatti un po' alla volta: rivivere, variare, immaginare. Giorno, notte, veglia e sogno restano le analogie da cui l'idea nasce: nel codice e nella plancia si dice «sviluppo» e «apprendimento».
+
+**Che cosa si è visto provandolo.** Sul prototipo, dall'inizio alla fine: quattro fasi, quattro domande, 26 versioni. Dopo la seconda, alla domanda «quale aspetto è migliorato a spese di un altro?» la retrospettiva risponde che il ritmo è costato 5,1 punti di difficoltà. Nella terza, 68 tentativi su 89 sono andati al ritmo. I guadagni rimisurati sono veri in tutte e quattro. Con il processore occupato da altri programmi lo studio si è fermato dopo 47 secondi e ha ripreso da solo, 75 secondi dopo che si era liberato.
+
+**Limiti.** Il piano per ora lo scrive chi sviluppa; da M2 lo propone il Director, e la persona può cambiarlo. Le lezioni le legge la persona: entrano nel contesto degli agenti con M2, come ipotesi. La retrospettiva risponde con ciò che sa contare: alcune domande, come «dove il voto e chi gioca non sono d'accordo?», avranno risposta solo con le partite. Le soglie del carico sono valori iniziali. **La lettura della scheda grafica non è ancora stata provata su una scheda vera**; su Mac non c'è. Con un modello sulla scheda (M2) la memoria occupata conterà più dell'uso: quando serve a un altro programma si potrà imparare con il solo processore, invece di fermarsi.
+
+**Alternative.** Tarare meglio i minuti: resterebbero numeri senza un motivo. Imparare di continuo mentre si sviluppa: con una sola scheda grafica i due lavori si rallentano, e non ci sarebbe un momento in cui tirare le somme. Capire se la persona è al computer da mouse e tastiera: è un controllo su di lei, e un filmato si guarda senza toccare niente; il carico dice ciò che serve senza spiarla.

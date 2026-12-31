@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { appendEvidence, openProject, readings } from '../../method/project.ts';
+import { appendEvidence, knownEvidence, openProject, readings } from '../../method/project.ts';
 import { gather } from '../levels/collect.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -31,6 +31,8 @@ test('dalle partite vere: il giocatore simulato è smentito, il resto è in prov
   const evidence = gather(game, [], 12);
   assert.equal(appendEvidence(game, evidence), evidence.length);
   assert.equal(appendEvidence(game, evidence), 0);
+  assert.ok(evidence.some(({ instrument }) => instrument === 'simulato-dove'));
+  assert.ok(!gather(game, [], 12, knownEvidence(game)).some(({ instrument }) => instrument === 'simulato-dove' || instrument === 'ripetibile'), 'ciò che si sa già non si simula da capo');
   const state = Object.fromEntries(readings(openProject(game)).map((reading) => [reading.id, reading.state]));
   assert.deepEqual(state, { 'simulato-dove': 'smentito', 'voto-ordine': 'in prova', 'modello-ordine': 'in prova', 'che-cosa': 'in prova', perche: 'in prova', ripetibile: 'convalidato' });
 });

@@ -1,50 +1,55 @@
 /**
- * Quando si crea e quando si sogna (ADR-042). Non sa che cosa si costruisce.
- * Veglia, sonno, giorno e notte sono analogie: succede tutto nelle ore in cui il computer è acceso, a qualsiasi ora.
+ * Quando si sviluppa e quando si impara (ADR-042, corretta da ADR-043). Non sa che cosa si costruisce.
  *
- * Non decide l'orologio, decide la stanchezza: ci si addormenta quando il lavoro è finito, quando non si va più avanti,
- * o quando ci sono abbastanza sorprese da capire. La pausa è un'altra cosa: non succede niente, e non conta come sonno.
+ * «Giorno» e «notte», «veglia» e «sogno» sono le analogie da cui nasce: il giorno è lo sviluppo, la notte è l'apprendimento.
+ * Non c'entra l'orologio, e nemmeno quanto tempo è passato: ci si ferma a imparare quando c'è qualcosa da imparare.
  */
-export type Phase = 'veglia' | 'sonno' | 'pausa' | 'riposo';
+export type Phase = 'sviluppo' | 'apprendimento' | 'pausa' | 'riposo';
+/** Quando preferisce che si impari chi usa il computer. */
+export type When = 'fasi' | 'fine' | 'chiesto';
 
-/** Valori iniziali, in minuti di lavoro. Si tarano in M4, con una gara tra notti diverse. */
-export const HABITS = {
-  /** Sotto questo tempo ci si riaddormenta solo se lo chiede la persona o se il lavoro è finito. */
-  min_awake: 30,
-  /** Il tempo si somma da una sessione all'altra. Due ore, perché il sogno stia dentro una normale sessione al computer. */
-  max_awake: 120,
-  /** Prove nuove, indicazioni e compiti parcheggiati ancora da capire. */
-  surprises: 10,
-  /** Un ciclo di sonno si finisce sempre: svegliarsi prima vorrebbe dire buttarlo. */
-  cycle: 20,
-  /** Quanto sognare, rispetto a quanto si è creato. */
-  share: 0.25,
+/** Quante scoperte nuove bastano per fermarsi anche a metà di una fase. Valore iniziale: si tara in M4. */
+export const PLENTY = 10;
+
+export interface Day {
+  /** È finita una fase del piano da cui non si è ancora imparato. */
+  step: boolean;
+  /** Ci si è bloccati, e non è un blocco già studiato. */
+  stuck: boolean;
+  /** Prove, indicazioni e compiti messi da parte dopo l'ultima volta che si è imparato. */
+  surprises: number;
+  finished: boolean;
+  /** Lo ha chiesto la persona. */
+  asked: boolean;
+}
+export interface Lesson { minutes: number; /** Minuti concessi dal mandato. */ budget: number; asked: boolean; /** L'ultimo giro non ha trovato niente di nuovo. */ empty: boolean }
+export type LearnRule = 'L1_asked' | 'L1_finished' | 'L1_step' | 'L1_stuck' | 'L1_full';
+export type BuildRule = 'L2_asked' | 'L2_empty' | 'L2_budget';
+
+/** Perché è ora di imparare, o `null` se conviene continuare a sviluppare. */
+export function ripe({ step, stuck, surprises, finished, asked }: Day, when: When = 'fasi'): LearnRule | null {
+  if (asked) return 'L1_asked';
+  if (when === 'chiesto') return null;
+  if (finished) return 'L1_finished';
+  if (when === 'fine') return null;
+  if (step) return 'L1_step';
+  if (stuck) return 'L1_stuck';
+  return surprises >= PLENTY ? 'L1_full' : null;
+}
+
+/** Perché è ora di tornare a sviluppare, o `null`. Si chiede alla fine di ogni giro. */
+export function enough({ minutes, budget, asked, empty }: Lesson): BuildRule | null {
+  if (asked) return 'L2_asked';
+  if (empty) return 'L2_empty';
+  return minutes >= budget ? 'L2_budget' : null;
+}
+
+export const BECAUSE: Record<LearnRule | BuildRule, string> = {
+  L1_asked: 'lo hai chiesto tu', L1_finished: 'il lavoro è finito', L1_step: 'è finita una fase', L1_stuck: 'ci si era bloccati', L1_full: 'ci sono molte scoperte da capire',
+  L2_asked: 'lo hai chiesto tu', L2_empty: 'non c’è altro da imparare per ora', L2_budget: 'è finito il tempo che il mandato concede',
 };
-export type Habits = typeof HABITS;
-
-export interface Day { minutes: number; surprises: number; /** Si è già cambiato approccio, senza risultati. */ stuck: boolean; finished: boolean; /** Lo ha chiesto la persona. */ asked: boolean }
-export interface Night { minutes: number; day_minutes: number; asked: boolean; /** L'ultimo ciclo non ha trovato niente di nuovo. */ empty: boolean }
-export type SleepRule = 'S1_asked' | 'S1_finished' | 'S1_stuck' | 'S1_full' | 'S1_tired';
-export type WakeRule = 'S2_asked' | 'S2_empty' | 'S2_rested';
-
-/** Perché è ora di dormire, o `null`. */
-export function sleepy({ minutes, surprises, stuck, finished, asked }: Day, habits: Habits = HABITS): SleepRule | null {
-  if (asked) return 'S1_asked';
-  if (finished) return 'S1_finished';
-  if (minutes < habits.min_awake) return null;
-  if (stuck) return 'S1_stuck';
-  if (surprises >= habits.surprises) return 'S1_full';
-  return minutes >= habits.max_awake ? 'S1_tired' : null;
-}
-
-/** Perché è ora di svegliarsi, o `null`. Si chiede alla fine di ogni ciclo. */
-export function rested({ minutes, day_minutes, asked, empty }: Night, habits: Habits = HABITS): WakeRule | null {
-  if (asked) return 'S2_asked';
-  if (empty) return 'S2_empty';
-  return minutes >= Math.max(habits.cycle, day_minutes * habits.share) ? 'S2_rested' : null;
-}
-
-export const BECAUSE: Record<SleepRule | WakeRule, string> = {
-  S1_asked: 'lo hai chiesto tu', S1_finished: 'il lavoro del giorno è finito', S1_stuck: 'non si andava più avanti', S1_full: 'ci sono abbastanza sorprese da capire', S1_tired: 'creava da molto',
-  S2_asked: 'lo hai chiesto tu', S2_empty: 'non c’è più niente da sognare', S2_rested: 'ha dormito abbastanza',
+/** Da che domanda si parte, quando il piano non ne dà una. */
+export const ASKS: Record<LearnRule, string> = {
+  L1_asked: 'Che cosa è successo che non ci si aspettava?', L1_finished: 'Che cosa rifaremmo uguale, e che cosa no?', L1_step: 'Che cosa ha fatto finire questa fase?',
+  L1_stuck: 'Perché le ultime prove non hanno migliorato niente?', L1_full: 'Che cosa hanno in comune le ultime scoperte?',
 };

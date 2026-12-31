@@ -1,6 +1,6 @@
 # Protocollo delle prove con persone
 
-**Versione:** 1.1, 2026-12-28 (previsione sigillata e due domande in più, ADR-024; soglie invariate)
+**Versione:** 1.2, 2026-12-31 (confronto a turni con una persona sola, §7; soglie invariate)
 **Stato:** soglie confermate dal responsabile il 2026-12-27. La prova è ancora **chiusa**: si apre in M2, quando c'è un livello progettato da un agente. Fino ad allora domande e soglie si possono ancora correggere, dopo no.
 
 Metodo ripreso da Cymatica [F24]. Motivi nell'ADR-020 e nella specifica, §5.8.
@@ -40,7 +40,7 @@ Servono almeno cinque persone. Chi ha sviluppato il livello può giocare, ma non
 
 **Il posto conta quanto il passaggio.** Chi comincia è più distratto e sta ancora prendendo la mano: una caduta all'inizio non dimostra che quel punto sia difficile. Prima di dare la colpa a un passaggio lo si prova anche in un altro punto del livello, oppure si guarda se la mira è peggiore in tutti i primi salti.
 
-**Che cosa si salva.** Comandi, esito, nome della versione, ora, misura dello schermo e se è a tocco. Niente nome, contatti o identificativi. Tre conseguenze da tenere presenti:
+**Che cosa si salva.** Comandi, esito, nome della versione, ora, dove si guarda, misura dello schermo e se è a tocco. Niente nome, contatti o identificativi. Tre conseguenze da tenere presenti:
 
 - **non è anonimato perfetto:** se gioca una persona sola, l'ora basta a riconoscerla. Per questo legge solo chi gestisce la pagina;
 - **scrive solo chi gestisce la pagina.** Se la si condivide con altri, a loro resta il riepilogo da copiare, e la pagina lo dice. Per raccogliere le partite di cinque persone serve un altro modo: è da decidere;
@@ -83,3 +83,16 @@ Con cinque persone un risultato buono non dimostra che vada bene per tutti: escl
 - La previsione del Critic si confronta con le risposte, domanda per domanda, e con chi risponde sempre allo stesso modo. Solo dove vince, il suo giudizio smette di essere consultivo.
 - Le soglie non si toccano. Se risultano sbagliate si cambiano per la prova successiva, con il motivo.
 - Una prova si ripete su semi nuovi.
+
+## 7. Confronto a turni, con una persona sola
+
+Serve a scegliere tra due modi di fare la stessa cosa quando non ci sono cinque persone. Non dice che cosa piace alla gente: dice che cosa cambia per chi prova. Vale per qualunque progetto, non solo per i giochi.
+
+1. **Una differenza sola,** su cose altrimenti identiche. Chi prova può notarla, ma non sa che cosa si misura.
+2. **A turni: A B, B A, B A, A B.** Così l'effetto di imparare provando si annulla. Prima, una volta di riscaldamento che non conta. L'ordine lo dice la pagina: chi prova non deve ricordarsi niente.
+3. **Si misura quanto, non solo se.** Gli errori sono pochi: contarli butta quasi tutto ciò che una prova dice. Meglio quanto ci si è andati vicino.
+4. **L'unità è la coppia di prove, non ogni dettaglio.** In una giornata buona si fa meglio dappertutto: contare i dettagli uno per uno darebbe un vincitore falso fino al 29% delle volte per parte, invece del 6% (simulato con la dispersione vera delle prime sette partite).
+5. **Prima si calcola che cosa si potrà vedere.** Se con le prove che si possono chiedere una differenza utile non si vedrebbe quasi mai, la prova non si fa.
+6. Previsione sigillata, come sopra. Chi vince a 5 contro 1 è un'ipotesi, e deve vincere anche la rivincita (ADR-038).
+
+La prima è `telecamera_001`, nel prototipo. Il verdetto lo dà `node adapters/levels/trial.ts <gioco> <archivio>`. La previsione e il modo di misurare sono accanto alle partite: **chi deve giocare li legge dopo.**

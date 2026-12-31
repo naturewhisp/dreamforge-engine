@@ -8,8 +8,11 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { extname, join } from 'node:path';
+import { openPlan } from '../../method/plan.ts';
 import { Desk, type Memory } from './overview.ts';
 import { pageFiles } from './page.ts';
+import { LoadMeter } from './load.ts';
+import { prefer } from './preferences.ts';
 import { Supervisor } from './supervisor.ts';
 import { say, type Kind } from './voice.ts';
 import { readWork } from './work.ts';
@@ -27,8 +30,9 @@ export async function openCockpit({ root, folders, port, lan = false, studio = [
   const desk = new Desk(root, folders);
   const projects = folders.map(desk.idOf);
   for (const id of projects) mkdirSync(desk.work(id), { recursive: true });
+  const meter = new LoadMeter();
   const supervisor = new Supervisor({
-    projects, work: desk.work, jobs: (id) => desk.jobs(id, studio), measure: (id) => desk.measure(id), sign: (id) => readWork(desk.work(id))?.last_at ?? null,
+    projects, work: desk.work, jobs: (id, hands) => desk.jobs(id, studio, hands), plan: (id) => openPlan(desk.folderOf(id)), budget: (id) => desk.budget(id), preferences: desk.preferences, load: () => meter.read(), measure: (id) => desk.measure(id), sign: (id) => readWork(desk.work(id))?.last_at ?? null,
     remember: (id) => desk.remember(id), dreamed: (id, before) => desk.dreamed(id, before as Memory),
   });
   const key = keyOf(join(root, 'runs', 'plancia.key'));
@@ -39,8 +43,9 @@ export async function openCockpit({ root, folders, port, lan = false, studio = [
   const ORDERS: Record<string, (body: Record<string, unknown>) => unknown> = {
     resume: ({ project }) => supervisor.resume(known(project)),
     pause: ({ project }) => supervisor.pause(known(project)),
-    sleep: ({ project }) => supervisor.sleep(known(project)),
-    wake: ({ project }) => supervisor.wake(known(project)),
+    learn: ({ project }) => supervisor.learn(known(project)),
+    develop: ({ project }) => supervisor.develop(known(project)),
+    prefer: ({ pace, learn }) => { prefer(desk.preferenceFile, { pace, learn }); supervisor.tune(); },
     say: ({ project, kind, text }) => say(desk.voice(known(project)), { kind: kind as Kind, text: String(text ?? '') }),
   };
 
@@ -72,7 +77,7 @@ export async function openCockpit({ root, folders, port, lan = false, studio = [
       return send(response, 'risposta.json', JSON.stringify({ ok: true }));
     }
     if (method !== 'GET' && method !== 'HEAD') throw new Refused(405, 'si può solo guardare');
-    if (path === '/data/overview.json') return send(response, path, JSON.stringify(desk.overview(true)));
+    if (path === '/data/overview.json') return send(response, path, JSON.stringify(desk.overview(true, supervisor.heard)));
     const asset = page[path === '/' ? 'index.html' : path.slice(1)];
     if (asset) return send(response, path === '/' ? 'index.html' : path, asset);
     const [, area, id, file] = path.split('/');

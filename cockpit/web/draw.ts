@@ -1,4 +1,4 @@
-/** I due disegni della plancia: il tracciato del sonno e la curva del voto. */
+/** I due disegni della plancia: quando si sviluppa e quando si impara, e la curva del voto. */
 import type { Beat } from '../src/supervisor.ts';
 import type { Work } from '../src/work.ts';
 
@@ -11,13 +11,13 @@ export function shape(tag: string, attributes: Attributes = {}, ...children: (SV
   return node;
 }
 
-const ROWS = ['crea', 'risveglio', 'rivive', 'varia', 'immagina'];
+const ROWS = ['sviluppa', 'racconta', 'rivive', 'varia', 'immagina'];
 const STAGE_ROW = { risveglio: 1, rivivere: 2, variare: 3, immaginare: 4 } as const;
-const rowOf = ({ phase, stage }: Beat): number => (phase === 'sonno' ? STAGE_ROW[stage ?? 'rivivere'] : 0);
+const rowOf = ({ phase, stage }: Beat): number => (phase === 'apprendimento' ? STAGE_ROW[stage ?? 'rivivere'] : 0);
 const HOUR = 3_600_000;
 const hour = (time: number) => new Date(time).toLocaleTimeString('it', { hour: '2-digit', minute: '2-digit' });
 
-/** Come nei laboratori del sonno: in alto si è svegli, più si scende più il sogno si allontana da ciò che è successo. */
+/** Come i tracciati dei laboratori del sonno: in alto si sviluppa, più si scende più ci si allontana da ciò che è successo. */
 export function hypnogram(beats: Beat[], now: number): SVGElement {
   const [W, left, top, gap] = [340, 62, 10, 21];
   const bottom = top + gap * (ROWS.length - 1);
@@ -26,7 +26,7 @@ export function hypnogram(beats: Beat[], now: number): SVGElement {
   const from = Math.max(now - 24 * HOUR, recent.length > 0 ? Date.parse(recent[0]!.at) : now - HOUR);
   const span = Math.max(now - from, 60_000);
   const x = (time: number) => left + ((Math.max(time, from) - from) / span) * (W - left - 6);
-  const svg = shape('svg', { class: 'night', viewBox: `0 0 ${W} ${bottom + 26}`, role: 'img', 'aria-label': 'Quando lo studio ha creato, sognato e fatto pausa' });
+  const svg = shape('svg', { class: 'night', viewBox: `0 0 ${W} ${bottom + 26}`, role: 'img', 'aria-label': 'Quando lo studio ha sviluppato, imparato e fatto pausa' });
   ROWS.forEach((name, row) => svg.append(shape('text', { x: 0, y: y(row) + 4 }, name), shape('line', { class: 'grid', x1: left, x2: W, y1: y(row), y2: y(row) })));
   let before: number | null = null;
   recent.forEach((beat, index) => {

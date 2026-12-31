@@ -1,0 +1,36 @@
+{
+  "steps": [
+    {
+      "name": "Si attraversa",
+      "aim": "C'è un percorso che si finisce, con qualche motivo per percorrerlo",
+      "until": {
+        "measure": "level_score",
+        "min": 0.5
+      },
+      "learn": "Che cosa ha richiesto più tentativi prima di avere un percorso che regge?"
+    },
+    {
+      "name": "Non annoia",
+      "aim": "Ostacoli, monete e pause si alternano, senza tratti vuoti",
+      "until": {
+        "measure": "level_score",
+        "min": 0.75
+      },
+      "learn": "Quale aspetto è migliorato a spese di un altro?"
+    },
+    {
+      "name": "È rifinito",
+      "aim": "Le modifiche che restano sono piccole",
+      "until": {
+        "measure": "level_score",
+        "min": 0.9
+      },
+      "learn": "Gli ultimi miglioramenti sono veri, o stanno dentro l'errore della misura?"
+    },
+    {
+      "name": "Piace a chi gioca",
+      "aim": "Una persona lo gioca alla cieca e lo preferisce alla versione di prima",
+      "learn": "Dove il voto automatico e chi gioca non sono d'accordo?"
+    }
+  ]
+}

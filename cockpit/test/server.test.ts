@@ -40,7 +40,7 @@ test('mostra il quadro, i documenti e i filmati, e dei filmati anche un pezzo so
   const { projects: [project], roadmap, live } = await overview();
   assert.ok(live && roadmap.length === 9);
   assert.equal(project!.name, 'Il gioco');
-  assert.equal(project!.creates, false, 'senza mandato può solo sognare');
+  assert.equal(project!.creates, false, 'senza mandato può solo imparare');
   const [film, note] = project!.materials;
   assert.equal((await ask(local.port, `/data/doc/${note!.id}`)).body, '# Appunti\n\n<script>alert(1)</script>');
   const piece = await ask(local.port, `/data/media/${film!.id}`, { headers: { range: 'bytes=2-4' } });
@@ -70,9 +70,26 @@ test('le indicazioni arrivano, e gli errori si spiegano', async () => {
   assert.match(readFileSync(join(root, 'runs/gioco/indicazioni.jsonl'), 'utf8'), /Qui mi annoio/);
   const refused = await send('/do/say', { project: 'gioco', kind: 'idea', text: '' });
   assert.deepEqual([refused.status, JSON.parse(refused.body).problem], [400, 'l’indicazione è vuota']);
-  assert.equal((await send('/do/sleep', { project: 'gioco' })).status, 400);
+  assert.equal((await send('/do/learn', { project: 'gioco' })).status, 400);
   assert.equal((await send('/do/resume', { project: '../altro' })).status, 400);
   assert.equal((await send('/do/niente', { project: 'gioco' })).status, 404);
+});
+
+test('le preferenze valgono per questo computer: si cambiano, restano, e quelle inventate si rifiutano', async () => {
+  const send = (body: unknown) => ask(local.port, '/do/prefer', { method: 'POST', body, headers: own(local.port) });
+  assert.deepEqual((await overview()).preferences, { pace: 'cede', learn: 'fasi' });
+  assert.equal((await send({ pace: 'libero' })).status, 200);
+  assert.equal((await send({ learn: 'fine' })).status, 200);
+  assert.deepEqual((await overview()).preferences, { pace: 'libero', learn: 'fine' });
+  assert.equal((await send({ pace: 'a palla' })).status, 400);
+  writeFileSync(join(root, 'runs/preferenze.json'), '{ rovinato');
+  assert.deepEqual((await overview()).preferences, { pace: 'cede', learn: 'fasi' }, 'un file rovinato non ferma niente');
+});
+
+test('il piano si vede fase per fase, con ciò che si vuole imparare', async () => {
+  writeFileSync(join(root, 'gioco/plan.json'), JSON.stringify({ steps: [{ name: 'Regge', aim: 'sta in piedi', until: { measure: 'level_score', min: 0.5 }, learn: 'Che cosa cedeva?' }, { name: 'Finita', aim: 'non resta niente da togliere', learn: 'Che cosa rifaremmo?' }] }));
+  const { projects: [project] } = await overview();
+  assert.deepEqual(project!.plan.map(({ name, state, until }) => [name, state, until]), [['Regge', 'adesso', 'Finisce a voto 50'], ['Finita', 'dopo', 'La giudica una persona']]);
 });
 
 test('sulla rete di casa serve la chiave, una volta sola', async () => {

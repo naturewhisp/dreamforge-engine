@@ -4,7 +4,7 @@ Uno studio di agenti AI che progetta livelli 3D giocabili. Scrivi una frase; gli
 
 > Gli agenti decidono tutto ciò che è decidibile. Il motore stabilisce ciò che è vero.
 
-**Perché "Dream".** Di giorno la squadra crea. Di notte sogna quello che ha creato, ne analizza i difetti, valuta nuove soluzioni e impara, per applicarlo il giorno dopo. È un'analogia: giorno e notte sono due modi di lavorare, non due momenti della giornata, e si alternano mentre il computer è acceso. Creare funziona già in parte; sognare davvero arriva con M4.
+**Perché "Dream".** Di giorno la squadra crea. Di notte sogna quello che ha creato, ne analizza i difetti, valuta nuove soluzioni e impara, per applicarlo il giorno dopo. È un'analogia: il giorno è lo sviluppo, la notte è l'apprendimento. Si alternano secondo le fasi del progetto, non secondo l'orologio. Sviluppare funziona già in parte; imparare per ora vuol dire tirare le somme di ogni fase e rimisurare, immaginare soluzioni nuove arriva con M4.
 
 **Stato:** il primo gioco, "Tetti al tramonto", è giocabile. Per ora lo progetta un programma senza AI, che farà da termine di paragone; il primo agente vero arriva con M2 ([a che punto siamo](docs/09_risultati_m1b.md)).
 
@@ -53,7 +53,7 @@ Per vedere e guidare tutto da un posto solo, la **plancia**:
 npm run plancia
 ```
 
-Mostra che cosa fanno gli agenti, a che punto è la roadmap, i documenti, i filmati e ciò che si è imparato. Da lì si mette in pausa, si riprende, si manda a dormire e si parla con la squadra. Si può spegnere il computer in qualsiasi momento: se la pausa l'hai messa tu aspetta te, altrimenti alla riapertura riparte da sola. Con `-- --lan` si apre anche dal telefono, sulla rete di casa; senza Chrome o Edge aggiungi `-- --no-images`.
+Mostra che cosa fanno gli agenti, a che punto è la roadmap, i documenti, i filmati e ciò che si è imparato. Da lì si mette in pausa, si riprende, si chiede di fermarsi a imparare e si parla con la squadra. Nelle preferenze si sceglie come lavora mentre usi il computer: cedendo il passo agli altri programmi, solo quando è libero, o al massimo. Si può spegnere il computer in qualsiasi momento: se la pausa l'hai messa tu aspetta te, altrimenti alla riapertura riparte da sola. Con `-- --lan` si apre anche dal telefono, sulla rete di casa; senza Chrome o Edge aggiungi `-- --no-images`.
 
 Per sapere di quali strumenti del metodo ci si può fidare oggi, e per provare una regola nuova contro quella attuale:
 

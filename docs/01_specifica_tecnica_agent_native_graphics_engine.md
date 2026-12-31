@@ -466,7 +466,11 @@ La definizione è del responsabile del progetto, e l'analogia con il sogno è vo
 
 **È un'analogia, non un orario.** Il computer di notte è spento: giorno e notte, veglia e sonno sono due modi di lavorare che si alternano nelle ore in cui è acceso, anche più volte nella stessa sessione.
 
-Il **giorno** è una missione: esecuzioni di tipo `mission`. La **notte** è un'esecuzione di tipo `dream`, che non dipende dall'orologio ma dalla stanchezza: parte quando il lavoro è finito, quando non si va avanti o quando ci sono abbastanza sorprese da capire. Le regole complete sono nell'ADR-042. Su una sola GPU la separazione è anche pratica: di notte il modello non serve a nessun altro.
+Il **giorno** è una missione: esecuzioni di tipo `mission`. La **notte** è un'esecuzione di tipo `dream`. Più semplicemente: **il giorno è lo sviluppo, la notte è l'apprendimento**.
+
+Il passaggio non dipende dall'orologio né da quanto si è lavorato. Ogni progetto ha un piano a fasi (`plan.json`), e di ogni fase dice quando è finita e che cosa si vuole imparare. Ci si ferma a imparare a fine fase, quando ci si blocca, quando ci sono molte scoperte da capire, o quando lo chiede la persona. Le regole complete sono nell'ADR-043. Su una sola GPU la separazione è anche pratica: mentre si impara il modello non serve a nessun altro.
+
+Tutto questo può succedere mentre la persona usa il computer: lo studio cede il passo agli altri programmi, oppure si ferma quando il computer serve e riprende da solo, secondo le preferenze.
 
 Come nel sonno, sognare non è solo ricordare (ADR-025):
 

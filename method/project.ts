@@ -95,6 +95,14 @@ const lines = (file: string): Evidence[] => (existsSync(file) ? readFileSync(fil
 const key = ({ instrument, source, version = 1 }: Evidence): string => JSON.stringify([instrument, version, source]);
 
 /** Aggiunge al diario le prove che non ci sono ancora, e dice quante erano nuove: raccogliere due volte non fa danni. */
+/** Dice se una prova è già nel diario, per la versione attuale dello strumento: chi raccoglie può non rifarne il lavoro. */
+export function knownEvidence(folder: string): (instrument: string, source: string) => boolean {
+  const { evidence, instruments } = openProject(folder);
+  const versions = new Map(instruments.map(({ id, version }) => [id, version]));
+  const known = new Set(lines(join(folder, evidence)).map(key));
+  return (instrument, source) => known.has(key({ instrument, source, version: versions.get(instrument) ?? 1 } as Evidence));
+}
+
 export function appendEvidence(folder: string, evidence: Evidence[]): number {
   const file = join(folder, openProject(folder).evidence);
   const known = new Set(lines(file).map(key));

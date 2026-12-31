@@ -2,6 +2,7 @@
 import { marked } from 'marked';
 import type { Material } from '../src/library.ts';
 import type { Overview, ProjectView } from '../src/overview.ts';
+import type { Pace, Preferences } from '../src/preferences.ts';
 import type { Indication, Kind } from '../src/voice.ts';
 import type { Who } from '../src/work.ts';
 import { curve, hypnogram } from './draw.ts';
@@ -29,8 +30,8 @@ const TABS = [['adesso', 'Adesso'], ['strada', 'Strada'], ['filmati', 'Filmati']
 type Tab = (typeof TABS)[number][0];
 const ACTORS: Record<Who, string> = { director: 'Il Director', architect: 'L’Architect', verificatore: 'Il Verificatore', critic: 'Il Critic', kernel: 'Il kernel' };
 const NAMES: Record<Who, string> = { director: 'Director', architect: 'Architect', verificatore: 'Verificatore', critic: 'Critic', kernel: 'Kernel' };
-const JOBS: Record<string, string> = { director: 'sceglie che cosa fare', architect: 'progetta le modifiche', verificatore: 'gioca e misura', critic: 'guarda il risultato', dreamer: 'rivive ciò che si è creato, quando lo studio dorme' };
-const DREAMS = { rivivere: 'Rigioca le partite del giorno e cerca che cosa non aveva previsto.', variare: 'Cambia una cosa alla volta e misura che cosa succede.', immaginare: 'Prova soluzioni mai viste.', risveglio: 'Mette in ordine ciò che ha sognato.' };
+const JOBS: Record<string, string> = { director: 'sceglie che cosa fare', architect: 'progetta le modifiche', verificatore: 'gioca e misura', critic: 'guarda il risultato', dreamer: 'ripensa a ciò che si è fatto, quando lo studio impara' };
+const LESSONS = { rivivere: 'Rigioca le partite e cerca che cosa non aveva previsto.', variare: 'Cambia una cosa alla volta e misura che cosa succede.', immaginare: 'Prova soluzioni mai viste.', risveglio: 'Mette in ordine ciò che ha imparato.' };
 
 let data: Overview | null = null;
 let problem: string | null = null;
@@ -64,42 +65,46 @@ async function order(name: string, body: object): Promise<boolean> {
 
 // ---------- il quadro, sempre visibile
 
-function sentence({ phase, stage, work, because, since, name }: ProjectView): [string, string] {
+function sentence({ phase, stage, work, because, since, name, yielding }: ProjectView): [string, string] {
   const from = since ? `, dalle ${time(since)}` : '';
   switch (phase) {
-    case 'veglia': return ['Lo studio crea', work?.now ? `${ACTORS[work.now.who]} ${work.now.doing}.` : 'Sta preparando il lavoro.'];
-    case 'sonno': return ['Lo studio sogna', `${DREAMS[stage ?? 'rivivere']}${because ? ` Si è addormentato perché ${because}.` : ''}`];
-    case 'pausa': return because?.startsWith('errore') ? ['Si è fermato', `${because.charAt(0).toUpperCase()}${because.slice(1)}.`] : ['In pausa', `Tutto è salvato${from}. ${because === 'il computer si è spento' ? 'Il computer si era spento.' : 'Riprende esattamente da qui.'}`];
+    case 'sviluppo': return ['Lo studio sviluppa', work?.now ? `${ACTORS[work.now.who]} ${work.now.doing}.` : 'Sta preparando il lavoro.'];
+    case 'apprendimento': return ['Lo studio impara', `${LESSONS[stage ?? 'rivivere']}${because ? ` Si è fermato a farlo perché ${because}.` : ''}`];
+    case 'pausa': if (yielding) return ['Ti lascia il computer', `Serve ad altro${from}. Tutto è salvato, e riprende da solo appena si libera.`];
+      return because?.startsWith('errore') ? ['Si è fermato', `${because.charAt(0).toUpperCase()}${because.slice(1)}.`] : ['In pausa', `Tutto è salvato${from}. ${because === 'il computer si è spento' ? 'Il computer si era spento.' : 'Riprende esattamente da qui.'}`];
     default: return work || since ? ['Riposa', because ? `${because.charAt(0).toUpperCase()}${because.slice(1)}.` : 'Il lavoro è finito.'] : ['Pronto a cominciare', `«${name}» aspetta il via.`];
   }
 }
 
-const SHORT = { veglia: 'Crea', sonno: 'Sogna', pausa: 'In pausa', riposo: 'Riposa' };
+const SHORT = { sviluppo: 'Sviluppa', apprendimento: 'Impara', pausa: 'In pausa', riposo: 'Riposa' };
 function mainOrder(view: ProjectView): HTMLElement | null {
   if (!data!.live) return null;
-  const working = view.phase === 'veglia' || view.phase === 'sonno';
+  const working = view.phase === 'sviluppo' || view.phase === 'apprendimento';
   const finished = view.phase === 'riposo' && view.work?.ended;
   if (finished) return null;
-  return h('button', { class: 'act', type: 'button', disabled: busy, click: () => void order(working ? 'pause' : 'resume', {}) }, working ? 'Metti in pausa' : view.phase === 'pausa' ? 'Riprendi' : 'Comincia');
+  return h('button', { class: 'act', type: 'button', disabled: busy, click: () => void order(working ? 'pause' : 'resume', {}) }, working ? 'Metti in pausa' : view.yielding ? 'Riprendi lo stesso' : view.phase === 'pausa' ? 'Riprendi' : 'Comincia');
 }
 
 function paintSky(view: ProjectView): void {
   const [says, detail] = sentence(view);
-  const { work, phase } = view;
+  const { work, phase, plan, asks, yielding } = view;
+  const at = plan.findIndex(({ state }) => state === 'adesso');
   document.documentElement.dataset['phase'] = phase;
-  document.body.classList.toggle('working', data!.live && (phase === 'veglia' || phase === 'sonno'));
+  document.body.classList.toggle('working', data!.live && (phase === 'sviluppo' || phase === 'apprendimento'));
   $('bar').replaceChildren(h('p', { class: 'state' }, h('span', { class: 'dot' }), h('span', {}, `${SHORT[phase]}: ${view.name}`)), mainOrder(view) ?? '');
   $('sky').replaceChildren(
     data!.projects.length > 1 ? h('div', { class: 'projects', role: 'group', 'aria-label': 'Progetti' }, ...data!.projects.map(({ id, name }) => h('button', { type: 'button', 'aria-pressed': String(id === view.id), click: () => { chosen = id; doc = null; remember(); paint(true); } }, name))) : '',
     h('h1', { class: 'says' }, says), h('p', { class: 'detail' }, detail),
     problem ? h('p', { class: 'problem', role: 'alert' }, problem) : '',
     view.beats.length > 0 ? hypnogram(view.beats, data!.live ? Date.now() : Date.parse(data!.at)) : '',
+    asks.length > 0 ? h('p', { class: 'step-now' }, h('strong', {}, 'Si chiede: '), asks.join(' ')) : at >= 0 ? h('p', { class: 'step-now' }, h('strong', {}, `Fase ${at + 1} di ${plan.length}: `), `${plan[at]!.name.toLowerCase()}.`) : '',
     work ? h('dl', { class: 'facts num' },
       h('div', {}, h('dt', {}, 'Voto'), h('dd', {}, `${num((work.versions.at(-1)?.total ?? 0) * 100, 1)} su 100`)),
       h('div', {}, h('dt', {}, 'Tempo usato'), h('dd', {}, `${num(work.budget.minutes.used)} di ${num(work.budget.minutes.limit)} min`)),
       h('div', {}, h('dt', {}, 'Compiti'), h('dd', {}, `${work.budget.tasks.used} di ${work.budget.tasks.limit}`))) : '',
-    data!.live && phase === 'veglia' ? h('div', { class: 'orders' }, h('button', { class: 'act quiet', type: 'button', disabled: busy, click: () => void order('sleep', {}) }, 'Manda a dormire')) : '',
-    data!.live && phase === 'sonno' ? h('div', { class: 'orders' }, h('button', { class: 'act quiet', type: 'button', disabled: busy, click: () => void order('wake', {}) }, 'Sveglia')) : '',
+    data!.live && phase === 'sviluppo' ? h('div', { class: 'orders' }, h('button', { class: 'act quiet', type: 'button', disabled: busy, click: () => void order('learn', {}) }, 'Impara adesso')) : '',
+    data!.live && phase === 'apprendimento' ? h('div', { class: 'orders' }, h('button', { class: 'act quiet', type: 'button', disabled: busy, click: () => void order('develop', {}) }, 'Torna a sviluppare')) : '',
+    data!.live && yielding ? h('div', { class: 'orders' }, h('button', { class: 'act quiet', type: 'button', disabled: busy, click: () => void order('pause', {}) }, 'Resta in pausa')) : '',
     data!.live ? '' : h('p', { class: 'detail soft' }, `Istantanea, ${when(data!.at)}: da qui si guarda, i comandi sono nella plancia sul computer.`),
   );
 }
@@ -109,24 +114,36 @@ function paintSky(view: ProjectView): void {
 function block(title: string, ...children: Child[]): HTMLElement { return h('div', { class: 'block' }, h('h2', {}, title), ...children); }
 
 let wholeDiary = false;
-function now({ work, phase, mornings, creates }: ProjectView): Child[] {
+function now({ work, phase, mornings, creates, plan }: ProjectView): Child[] {
   const said = (who: string) => work?.diary.find((entry) => entry.who === who);
   const row = (who: string, name: string, active: boolean, text: string) => h('li', { class: active ? 'busy' : undefined }, h('span', { class: 'name' }, name), h('span', { class: active ? undefined : 'soft' }, text));
   const team = (['director', 'architect', 'verificatore', 'critic'] as const).map((who) => {
-    const active = phase === 'veglia' && work?.now?.who === who;
+    const active = phase === 'sviluppo' && work?.now?.who === who;
     const last = said(who);
     return row(who, NAMES[who], active, active ? work!.now!.doing : last ? `${last.text}, alle ${time(last.at)}` : JOBS[who]!);
   });
-  team.push(row('dreamer', 'Dreamer', phase === 'sonno', phase === 'sonno' ? 'sta sognando' : JOBS['dreamer']!));
+  team.push(row('dreamer', 'Dreamer', phase === 'apprendimento', phase === 'apprendimento' ? 'sta imparando' : JOBS['dreamer']!));
   const [morning] = mornings;
   const diary = work?.diary.slice(0, wholeDiary ? undefined : 10) ?? [];
   return [
-    morning && block(`Al risveglio, ${when(morning.at)}`, morning.dreamed.length > 0 ? h('ul', { class: 'read' }, ...morning.dreamed.map((text) => h('li', {}, text))) : h('p', { class: 'soft' }, 'Ha riguardato ciò che aveva creato e non ha trovato niente di nuovo.')),
-    block('La squadra', creates ? '' : h('p', { class: 'empty' }, 'Questo progetto non ha un mandato: di giorno non crea, ma può sognare.'), work?.simulated ? h('p', { class: 'soft' }, 'Per ora i ruoli sono regole programmate. Il primo agente con un modello vero arriva con M2.') : '', h('ul', { class: 'team' }, ...team)),
+    morning && block(`Che cosa ha imparato, ${when(morning.at)}`, morning.asks && morning.asks.length > 0 ? h('p', { class: 'soft' }, `Si chiedeva: ${morning.asks.join(' ')}`) : '', morning.dreamed.length > 0 ? h('ul', { class: 'read' }, ...morning.dreamed.map((text) => h('li', {}, text))) : h('p', { class: 'soft' }, 'Ha riguardato il lavoro fatto e non ha trovato niente di nuovo.')),
+    block('La squadra', creates ? '' : h('p', { class: 'empty' }, 'Questo progetto non ha un mandato: non si sviluppa, ma può imparare.'), work?.simulated ? h('p', { class: 'soft' }, 'Per ora i ruoli sono regole programmate. Il primo agente con un modello vero arriva con M2.') : '', h('ul', { class: 'team' }, ...team)),
+    plan.length > 0 && block('Le fasi', h('ol', { class: 'plan' }, ...plan.map(({ name, aim, learn, until, state }) => h('li', { class: state }, h('h3', {}, name), h('p', {}, `${aim}. ${until}.`), h('p', { class: 'soft' }, `Da imparare: ${learn}`))))),
     work && work.versions.length > 0 && block('Come cresce il voto', h('figure', {}, curve(work, innerWidth < 700 ? 360 : 640)), h('p', { class: 'soft' }, `Ultimo passo: ${work.versions.at(-1)!.why}. È un voto automatico: guida il lavoro, non dice se diverte.`)),
     work && block('Diario', h('ul', { class: 'diary num' }, ...diary.map(({ at, who, text }) => h('li', {}, h('time', { datetime: at }, time(at)), h('span', {}, `${who === 'kernel' ? '' : `${NAMES[who]}. `}${text}`)))),
       !wholeDiary && work.diary.length > 10 ? h('button', { class: 'more', type: 'button', click: () => { wholeDiary = true; paint(true); } }, 'Mostra il resto del diario') : ''),
+    data!.live && block('Preferenze', wishes()),
   ];
+}
+
+const PACES: [Pace, string, string][] = [['cede', 'Lavora, ma cede il passo', 'gli altri programmi hanno la precedenza'], ['libero', 'Lavora solo se il PC è libero', 'si ferma quando processore o scheda grafica servono ad altro, e riprende da solo'], ['massimo', 'Va al massimo', 'per quando non lo usi']];
+const LEARNS: [Preferences['learn'], string, string][] = [['fasi', 'A ogni fase', 'e quando si blocca o ha molto da capire'], ['fine', 'Solo a lavoro finito', 'non interrompe lo sviluppo'], ['chiesto', 'Solo quando lo chiedo', 'con «Impara adesso»']];
+function wishes(): HTMLElement {
+  const { preferences, load } = data!;
+  const group = <Name extends keyof Preferences>(name: Name, title: string, choices: [Preferences[Name], string, string][]) => h('fieldset', {}, h('legend', {}, title), ...choices.map(([value, label, effect]) =>
+    h('label', { class: 'kind' }, h('input', { type: 'radio', name, value, checked: preferences[name] === value, change: () => void order('prefer', { [name]: value }) }), h('span', {}, label, h('span', { class: 'soft' }, `: ${effect}`)))));
+  return h('div', { class: 'speak' }, group('pace', 'Mentre usi il computer', PACES), group('learn', 'Quando si ferma a imparare', LEARNS),
+    load ? h('p', { class: 'soft num' }, `Adesso gli altri programmi usano il ${num(load.cpu * 100)}% del processore${load.gpu === null ? '' : ` e il ${num(load.gpu * 100)}% della scheda grafica`}.`) : '');
 }
 
 function road(): Child[] {
@@ -246,7 +263,7 @@ async function tell(): Promise<void> {
 const VIEWS: Record<Tab, (view: ProjectView) => Child[]> = { adesso: now, strada: road, filmati: films, scritti: texts, sapere: knowledge, parla: speak };
 /** Ciò che ogni scheda mostra: se non cambia non si ridisegna, così un filmato non si interrompe e ciò che si scrive resta. */
 const SLICES: Record<Tab, (view: ProjectView) => unknown> = {
-  adesso: ({ work, phase, mornings }) => [work, phase, mornings], strada: () => data!.roadmap, filmati: ({ materials, plays, game }) => [materials, plays, game],
+  adesso: ({ work, phase, mornings, plan }) => [work, phase, mornings, plan, data!.preferences, data!.load], strada: () => data!.roadmap, filmati: ({ materials, plays, game }) => [materials, plays, game],
   scritti: ({ materials }) => [materials.map(({ id }) => id), data!.documents.map(({ id }) => id), doc?.id], sapere: ({ trust, races, rules }) => [trust, races, rules], parla: ({ indications }) => [indications, left, archive !== null],
 };
 let shown = '';
