@@ -1,7 +1,7 @@
 # Ricerca 006: un giocatore che vede, e che sa giocare a giochi diversi
 
 - **Data:** 2026-12-31. **Autore:** Claude, nel ruolo di Ricercatore, su richiesta del responsabile del progetto.
-- **Stato:** non normativa. Ciò che ne segue è proposto nell'[ADR-044](../03_adr_decisioni_architetturali.md).
+- **Stato:** non normativa. Ciò che ne segue è deciso nell'[ADR-044](../03_adr_decisioni_architetturali.md).
 - **Domanda:** Cymatica prevede algoritmi perché il gioco giochi sé stesso, non ancora scritti. Possiamo fare qualcosa del genere qui, che serva a tutti e due?
 - **Si rifà con:** `node tools/spikes/method/player_vs_people.ts 40`. Per farlo giocare: `npm run autoplay -- examples/tetti-al-tramonto --profile gioco`.
 
