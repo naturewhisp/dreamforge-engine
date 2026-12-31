@@ -140,9 +140,10 @@ test('una prova con una scaletta dice che cosa giocare adesso, usa la sua inclin
   const [level] = DEMO;
   const levels = [{ ...level, label: 'Riscaldamento', tilt: 0.5 }, { ...level, label: 'A', tilt: 0.6 }];
   return withPage({ trial_id: 'trial_order', open: true, lead: 'Due modi di vedere lo stesso percorso.', order: ['Riscaldamento', 'A', 'Riscaldamento'], levels }, async (page) => {
-    const text = async () => (await page.textContent('#lead'))!;
+    const text = async () => (await page.textContent('#title'))!;
     assert.equal(await page.isVisible('#versions'), false, 'l’ordine non si sceglie');
-    assert.match(await text(), /Due modi di vedere lo stesso percorso\. Partita 1 di 3: Riscaldamento/);
+    assert.equal(await text(), 'Partita 1 di 3: Riscaldamento');
+    assert.equal(await page.textContent('#lead'), 'Due modi di vedere lo stesso percorso.');
     await walkOff(page, 0.1);
     assert.match(await text(), /Partita 1 di 3/, 'lasciata a metà: si rifà');
     await page.waitForFunction(() => document.querySelector('#saved')!.textContent !== '', null, { polling: 50 });
@@ -155,7 +156,7 @@ test('una prova con una scaletta dice che cosa giocare adesso, usa la sua inclin
     await page.evaluate(() => localStorage.setItem('dreamforge:trial_order', '3'));
     await page.reload();
     await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')!.disabled);
-    assert.match(await text(), /finita: grazie/i);
+    assert.match(await text(), /^Prova finita$/);
     assert.equal(await page.isVisible('#versions'), true, 'dopo si gioca liberamente');
   }, null, archive(null));
 });
@@ -174,7 +175,7 @@ test('finita una partita della scaletta si passa alla prossima, con la sua incli
       await page.keyboard.up('KeyW');
     };
     await walk(0.1);
-    assert.match((await page.textContent('#lead'))!, /^A: 0,\d secondi.* Partita 2 di 2: B\.$/);
+    assert.match((await page.textContent('#lead'))!, /^A: 0,\d secondi.* Poi: Partita 2 di 2: B\.$/);
     await walk(10);
     assert.match((await page.textContent('#lead'))!, /^B: .*finita: grazie/);
     await page.waitForFunction(() => (globalThis as unknown as { saved: unknown[] }).saved.length === 2, null, { polling: 50 });

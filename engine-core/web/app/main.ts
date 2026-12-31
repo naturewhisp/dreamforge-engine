@@ -223,7 +223,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
     if (blind) {
       const { label } = current();
       openMenu('Lanterna raggiunta', '');
-      $('lead').textContent = `${label}: ${seconds} secondi, ${coins}, ${toll()}. ${turns ? turnText() : 'Provali tutti, poi confrontali.'}`;
+      $('lead').textContent = `${label}: ${seconds} secondi, ${coins}, ${toll()}. ${!turns ? 'Provali tutti, poi confrontali.' : guided() ? `Poi: ${turnName()}.` : 'La prova è finita: grazie!'}`;
       return;
     }
     const { duration_s, tour } = VERSIONS[selected]!;
@@ -268,9 +268,9 @@ function start(saved: { version?: number; blind?: boolean }): void {
   $('sound').addEventListener('click', () => { $('sound').setAttribute('aria-pressed', String(sound.toggle())); });
   document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
 
-  const heading = () => (blind ? 'Prova alla cieca' : GAME.title);
-  const turnText = () => (turns!.next === null ? 'La prova è finita: grazie! Da qui puoi giocare liberamente.' : `Partita ${turns!.done + 1} di ${turns!.total}: ${turns!.next}.`);
-  const lead = () => (turns ? `${TRIAL!.lead ? `${TRIAL!.lead} ` : ''}${turnText()}` : TRIAL!.lead ?? 'Livelli in ordine sparso e senza voti. Giocali tutti, anche più volte, poi di’ quale ti è piaciuto di più.');
+  const turnName = () => `Partita ${turns!.done + 1} di ${turns!.total}: ${turns!.next}`;
+  const heading = () => (!blind ? GAME.title : !turns ? 'Prova alla cieca' : guided() ? turnName() : 'Prova finita');
+  const lead = () => (turns && !guided() ? 'Grazie! Da qui puoi giocare liberamente.' : TRIAL!.lead ?? 'Livelli in ordine sparso e senza voti. Giocali tutti, anche più volte, poi di’ quale ti è piaciuto di più.');
   const introduce = () => {
     $('title').textContent = heading();
     $('lead').textContent = blind ? lead() : GAME.lead;
