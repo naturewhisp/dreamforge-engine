@@ -952,7 +952,7 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 
 ## ADR-037: gare su macchine a noleggio, gratis quando si può
 
-**Stato:** Proposta il 2026-12-30.
+**Stato:** Accettata il 2026-12-31.
 
 **Contesto.** Il responsabile del progetto chiede se conviene usare una macchina a pagamento di Google Cloud. Una gara lunga occupa un computer per ore, ma si divide benissimo: ogni partenza è indipendente. I computer standard di GitHub sono gratuiti per i repository pubblici, con 4 processori e fino a 20 lavori insieme. Bastano, e non chiedono né chiavi né un conto.
 

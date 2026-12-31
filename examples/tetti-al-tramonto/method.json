@@ -117,6 +117,18 @@
         "regression_tolerance": 0.2
       },
       "closed": "Vinta il 30 dicembre 2026 su GitHub, adottata nella regola «tolleranza»"
+    },
+    {
+      "id": "q5_rivincita",
+      "name": "Tornare a perdonare 0,10 in un aspetto, invece di 0,20",
+      "run": ["node", "adapters/levels/start.ts", "examples/tetti-al-tramonto"],
+      "first_seed": 36,
+      "current": {
+        "regression_tolerance": 0.2
+      },
+      "challenger": {
+        "regression_tolerance": 0.1
+      }
     }
   ]
 }
