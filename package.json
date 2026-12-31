@@ -31,7 +31,7 @@
     "knowledge:measure": "node --disable-warning=ExperimentalWarning knowledge/measure.ts",
     "method": "node --disable-warning=ExperimentalWarning method/cli.ts",
     "race": "node --disable-warning=ExperimentalWarning method/race.ts",
-    "play": "node --disable-warning=ExperimentalWarning tools/play_alone.ts",
+    "autoplay": "node --disable-warning=ExperimentalWarning tools/play_alone.ts",
     "rules": "node --disable-warning=ExperimentalWarning method/rules_cli.ts"
   },
   "devDependencies": {

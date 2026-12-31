@@ -357,6 +357,8 @@ Gli errori simulati sono una stima: vanno confrontati con le partite di persone 
 
 **Tempo di reazione.** Cymatica misura quanti secondi restano fra il momento in cui un pericolo si annuncia e l'ultima via d'uscita, e propone di legare la difficoltà a quel numero [F24]. Qui i pericoli sono fermi e la misura non direbbe nulla. Diventa obbligatoria con la prima meccanica in cui un pericolo si muove o compare.
 
+**Un secondo giocatore, con limiti umani** (proposto, ADR-044). Non prova tecniche: vede in ritardo, immagina poco avanti, sceglie e sbaglia un po', come chi gioca. È lo stesso per ogni gioco: ogni progetto gli dice che cosa si vede, quali mosse esistono e quanto si è contenti di dove si arriva. Serve a dire dove e quanto si sbaglia, e a dare un secondo parere quando il primo dice che un livello non si può finire.
+
 ### 5.5 Implementazione web
 
 | Componente | Scelta | Motivo |

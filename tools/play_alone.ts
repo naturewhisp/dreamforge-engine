@@ -1,6 +1,6 @@
 /**
  * Fa giocare molte volte il giocatore con limiti umani e riassume com'è andata.
- * Uso: `npm run play -- <cartella del gioco> [--version "Con te"] [--profile medio] [--plays 40] [--tilt 27] [--from 1]`.
+ * Uso: `npm run autoplay -- <cartella del gioco> [--version "Con te"] [--profile medio] [--plays 40] [--tilt 27] [--from 1]`.
  *
  * Il profilo `gioco` usa `player.json`, tarato sulle partite vere di quel gioco.
  */

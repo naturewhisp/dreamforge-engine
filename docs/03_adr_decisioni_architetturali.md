@@ -53,6 +53,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 041 | La plancia, un posto solo per vedere e guidare lo studio | Accettata |
 | 042 | Quando si crea, quando si sogna, quando ci si ferma | Accettata, corretta dalla 043 |
 | 043 | Si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa | Accettata |
+| 044 | Il gioco gioca sé stesso, con limiti umani | Proposta |
 
 ---
 
@@ -1212,3 +1213,25 @@ Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrim
 **Limiti.** Il piano per ora lo scrive chi sviluppa; da M2 lo propone il Director, e la persona può cambiarlo. Le lezioni le legge la persona: entrano nel contesto degli agenti con M2, come ipotesi. La retrospettiva risponde con ciò che sa contare: alcune domande, come «dove il voto e chi gioca non sono d'accordo?», avranno risposta solo con le partite. Le soglie del carico sono valori iniziali. **La lettura della scheda grafica non è ancora stata provata su una scheda vera**; su Mac non c'è. Con un modello sulla scheda (M2) la memoria occupata conterà più dell'uso: quando serve a un altro programma si potrà imparare con il solo processore, invece di fermarsi.
 
 **Alternative.** Tarare meglio i minuti: resterebbero numeri senza un motivo. Imparare di continuo mentre si sviluppa: con una sola scheda grafica i due lavori si rallentano, e non ci sarebbe un momento in cui tirare le somme. Una macchina dedicata, comprata o a noleggio: toglierebbe il problema a chi può permettersela, e lo lascerebbe a tutti gli altri. Capire se la persona è al computer da mouse e tastiera: è un controllo su di lei, e un filmato si guarda senza toccare niente; il carico dice ciò che serve senza spiarla.
+
+---
+
+## ADR-044: il gioco gioca sé stesso, con limiti umani
+
+**Stato:** Proposta il 2026-12-31. Precisa la «mano veloce» di ADR-029.
+
+**Contesto.** Il responsabile del progetto ricorda che Cymatica prevede algoritmi perché il gioco giochi sé stesso, e propone di farlo anche qui, a vantaggio di entrambi. Il nostro giocatore simulato conosce ogni misura, sceglie in anticipo una tecnica e ci aggiunge errori a caso. È stato smentito su dove si cade (1.013 a 1 contro), e sa giocare solo ai salti: ogni gioco nuovo ne chiederebbe un altro. La prova di ciò che segue è nella [ricerca 006](ricerche/006_un_giocatore_che_vede.md).
+
+**Decisione.**
+
+1. **Un giocatore solo per ogni gioco** (`engine-core/web/src/play/player.ts`). Vede in ritardo, si accorge delle cose nuove dopo un po', immagina poco avanti, sceglie, sbaglia con l'occhio e con la mano. Non conosce il futuro. Un test vieta che nomini un gioco.
+2. **Ogni gioco gli dà tre cose:** che cosa si vede, quali mosse esistono, quanto si è contenti di dove si arriva. Diventano parte di ciò che un progetto nuovo deve avere, come le regole e l'esportazione: **un gioco che non sa giocarsi non si può migliorare da solo.** Per i giochi di salti c'è `jumper.ts`.
+3. **I limiti sono del progetto** (`player.json`), tarati su partite vere. Dopo la taratura non si toccano: si giudicano su partite nuove, e quelle usate per tarare non contano. Per il metodo è la **versione 2** dello strumento «sa dove si cade»: riparte da zero, e l'asticella è più alta.
+4. **Serve a confrontare, non a promettere.** Dice «qui si cade più che lì». Non dice se ci si diverte, se si capisce dove andare, o quante persone ce la faranno. Finché non è convalidato, nessun livello si sceglie solo per lui.
+5. **Un livello non si butta senza un secondo parere.** Quando il verificatore dice «non si può finire», prova il giocatore senza limiti: se arriva in fondo, la sua partita registrata è la dimostrazione. Nell'ultimo lavoro sul prototipo quattro livelli su quattro erano stati scartati per errore. **Non è ancora collegato:** cambia ciò che la squadra accetta, quindi si fa dopo il sì a questa decisione.
+
+**Che cosa cambia per gli altri giocatori di ADR-029.** Niente: gli occhi lenti guardano l'immagine e dicono se si capisce, l'estraneo prova il gioco finito. Questo gioca migliaia di partite in fretta.
+
+**Limiti.** Una persona, un gioco, un dispositivo. Una partita costa circa 5 secondi di calcolo contro i pochi centesimi di quello di prima: il voto automatico continua a usare il vecchio, e questo si chiama per le domande che contano. Conosce la strada, e se ne accorge solo in ritardo.
+
+**Alternative.** Addestrare una rete a giocare: impara a vincere, non a sbagliare come una persona, e si rifà a ogni cambio di regole. Un modello linguistico che gioca: troppo lento per un salto di 0,75 secondi. Tarare ancora quello di prima: non vede, quindi non può sbagliare perché ha visto male, ed è così che si sbaglia.
