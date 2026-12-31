@@ -12,11 +12,11 @@ export interface Crossing {
   /** Com'è finita: sul tetto, sugli spuntoni, o oltre il bordo del tetto. */
   end: 'tetto' | 'spuntoni' | 'oltre';
 }
-/** Sotto questa velocità non si sta scavalcando: ci si sta aggiustando. */
-const RUNNING = 1;
+/** Chi muore più lontano di così dalla fila non l'aveva davanti: era caduto per un altro motivo. */
+const NEAR = 0.8;
 
 /** Il primo passaggio in salto su ogni fila di spuntoni: i tentativi dopo una caduta sono già un'altra cosa. */
-export function crossings(level: Level, { inputs }: PlayRecord): Crossing[] {
+export function crossings(level: Level, { inputs }: Pick<PlayRecord, 'inputs'>): Crossing[] {
   const box = (id: string) => level.scene.entities.find((entity) => entity.id === id)?.transform;
   const sim = new GameSimulation(level);
   const found = new Map<string, Crossing>();
@@ -33,9 +33,9 @@ export function crossings(level: Level, { inputs }: PlayRecord): Crossing[] {
         if (spikes && !found.has(row)) {
           // La fila sbarra la strada: si attraversa lungo il suo lato corto.
           const axis = spikes.scale[0] < spikes.scale[2] ? 0 : 2;
-          const [ahead, speed] = [spikes.position[axis] - before[axis]!, state.velocity[axis]];
+          const ahead = spikes.position[axis] - before[axis]!;
           const half = spikes.scale[axis] / 2;
-          if (Math.abs(ahead) > half && Math.sign(speed) === Math.sign(ahead) && Math.abs(speed) > RUNNING) flying = { row, axis, side: Math.sign(ahead), far: spikes.position[axis] + Math.sign(ahead) * half, ticks: 0 };
+          if (Math.abs(ahead) > half) flying = { row, axis, side: Math.sign(ahead), far: spikes.position[axis] + Math.sign(ahead) * half, ticks: 0 };
         }
       }
       if (!flying) continue;
@@ -46,7 +46,7 @@ export function crossings(level: Level, { inputs }: PlayRecord): Crossing[] {
         const reached = (before[axis]! - far) * side;
         const { position: center, scale } = box(roof)!;
         const over = (before[axis]! - center[axis]) * side > scale[axis] / 2;
-        found.set(row, { row, margin: over ? reached : Math.min(0, reached), end: over ? 'oltre' : 'spuntoni' });
+        if (over || reached > -NEAR) found.set(row, { row, margin: over ? reached : Math.min(0, reached), end: over ? 'oltre' : 'spuntoni' });
         flying = null;
       } else if (state.grounded && flying.ticks > 5) {
         const margin = (state.position[axis] - far) * side;

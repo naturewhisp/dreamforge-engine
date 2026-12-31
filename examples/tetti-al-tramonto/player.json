@@ -1,0 +1,15 @@
+{
+  "about": "Chi gioca a questo gioco, in numeri: tarato sulle sette partite del 2026-12-31, tutte della stessa persona e dallo stesso dispositivo. Dopo la taratura non si tocca: si prova sulle partite nuove.",
+  "calibrated_on": "playtests/archivio_2026-12-31.jsonl",
+  "calibrated_at": "2026-12-31",
+  "limits": {
+    "delay": 16,
+    "notice": 45,
+    "eye": 9,
+    "hand": 1,
+    "horizon": 80,
+    "think": 14,
+    "caution": 4
+  },
+  "lift": 0.15
+}

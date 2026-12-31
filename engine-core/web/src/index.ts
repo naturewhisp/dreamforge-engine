@@ -13,6 +13,9 @@ export { applyLevelDelta, applyLevelOperations, levelHash, type ApplyLevelResult
 export { archiveDocuments, playsFromArchive, type ArchivedPlay } from './game/play_archive.ts';
 export { PlayRecorder, type PlayRecord } from './game/play_record.ts';
 export { replayPlay, type PlayReview } from './game/play_review.ts';
+export { play, type Played, type PlayOptions } from './play/jumper.ts';
+export { Player, type Game, type Limits, type Move } from './play/player.ts';
+export { PROFILES, type Profile, type ProfileName } from './play/profiles.ts';
 export { playtest, tour, type EdgeReport, type PlaytestReport, type Tour } from './game/playtest.ts';
 export { ASPECTS, evaluateLevel, targetDifficulty, type Aspect, type EvaluateOptions, type Scorecard } from './game/scorecard.ts';
 export { GameSimulation, IDLE, PLAYER, RULES_VERSION, TICK_RATE, type GameState, type Input } from './game/simulation.ts';
