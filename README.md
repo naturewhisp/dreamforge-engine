@@ -47,6 +47,14 @@ Per rivedere le partite salvate dalla pagina del gioco:
 npm run plays -- examples/tetti-al-tramonto/levels/versions.json partita.json
 ```
 
+Per vedere e guidare tutto da un posto solo, la **plancia**:
+
+```text
+npm run plancia
+```
+
+Mostra che cosa fanno gli agenti, a che punto è la roadmap, i documenti, i filmati e ciò che si è imparato. Da lì si mette in pausa, si riprende, si manda a dormire e si parla con la squadra. Si può spegnere il computer in qualsiasi momento: se la pausa l'hai messa tu aspetta te, altrimenti alla riapertura riparte da sola. Con `-- --lan` si apre anche dal telefono, sulla rete di casa; senza Chrome o Edge aggiungi `-- --no-images`.
+
 Per sapere di quali strumenti del metodo ci si può fidare oggi, e per provare una regola nuova contro quella attuale:
 
 ```text

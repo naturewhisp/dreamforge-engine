@@ -151,7 +151,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 
 **Attività**
 
-1. Mandato, coda di mandati e report.
+1. Mandato, coda di mandati e report. La plancia c'è già (ADR-041): vi si aggiunge la conversazione con il Producer, per far nascere un progetto senza scrivere file.
 2. Studio del concept: almeno tre interpretazioni, una scelta motivata, un `GameConcept`.
 3. Ruoli Director, Architect e Critic con viste e permessi distinti. L'Architect lavora per discipline: livello, meccaniche, aspetto, suono.
 4. Aspetto e suono come parti del contratto, con almeno un controllo misurabile ciascuno, per esempio il contrasto tra piattaforme e sfondo.
@@ -184,7 +184,7 @@ Se la squadra non batte il singolo agente, si tiene la configurazione più sempl
 **Attività**
 
 1. Misurare di nuovo la variabilità, con la configurazione uscita da M3.
-2. Dreamer: rivivere le sorprese del giorno, variarle, immaginare soluzioni (ADR-025); diagnosi degli errori e lezioni. Si confronta la notte con e senza sogni strani, e si tengono solo se servono.
+2. Tarare il ritmo sonno-veglia (ADR-042), a parità di tempo totale. Dreamer: rivivere le sorprese del giorno, variarle, immaginare soluzioni (ADR-025); diagnosi degli errori e lezioni. Si confronta la notte con e senza sogni strani, e si tengono solo se servono.
 3. Libreria di skill composte da operazioni del contratto.
 4. Controlli dichiarativi proposti dagli agenti.
 5. Challenger contro il verificatore.

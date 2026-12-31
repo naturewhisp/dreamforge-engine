@@ -1074,3 +1074,79 @@ Il testo sta in [`10_regole_di_progetto.md`](10_regole_di_progetto.md), §3, che
 **Limiti.** Finora questo lavoro lo ha fatto un modello molto più grande di quello previsto in locale. Se quello piccolo traduce male, la persona se ne accorge solo perché vede la traduzione: per questo il punto 4 non è un dettaglio. E chi ascolta sempre rischia di inseguire l'ultima frase sentita: per questo un'osservazione non è subito una regola.
 
 **Alternative.** Parlare con ogni agente: più diretto, ma le indicazioni si contraddirebbero e nessuno ne terrebbe il filo. Modificare a mano mandato e regole: resta possibile, ma chiede di conoscerne il formato.
+
+---
+
+## ADR-041: la plancia, un posto solo per vedere e guidare lo studio
+
+**Stato:** Proposta il 2026-12-31.
+
+**Contesto.** Il responsabile del progetto vuole un vero ambiente di lavoro: il quadro generale sempre visibile, che cosa fanno gli agenti adesso, a che punto è la roadmap, i documenti, i filmati e le registrazioni, e la possibilità di spegnere il computer durante un lavoro lungo e riprendere dopo. Finora ogni cosa aveva il suo comando e la sua cartella.
+
+**Decisione.** `npm run plancia` apre una pagina sul proprio computer.
+
+1. **Non ha una memoria sua.** Tutto si ricava ogni volta dai file veri: registro del kernel, roadmap, regole, prove, cartelle. Se la plancia sbaglia o si perde, non si perde niente; e non può raccontare una storia diversa da quella dei registri.
+2. **Il quadro resta sempre in vista:** fase, chi sta lavorando, tasto per fermare e riprendere. Il resto sta in sei schede:
+
+| Scheda | Che cosa risponde |
+|---|---|
+| Adesso | che cosa fa ciascuno, come cresce il voto e perché, il diario, che cosa ha sognato |
+| Strada | quali tappe sono fatte, dove siamo, che cosa manca |
+| Filmati | video, partite registrate, musica, il gioco |
+| Scritti | documenti, decisioni, ricerche e lezioni, con i rimandi che funzionano |
+| Sapere | di quali strumenti ci si può fidare, regole e ipotesi, gare |
+| Parla | un'indicazione alla squadra, e com'è finita (ADR-040) |
+
+3. **Filmati e registrazioni prima delle immagini ferme.** Una partita registrata vale più di un video: si rigioca identica e si misura.
+4. **Chi ferma è chi fa ripartire.** Se in pausa l'ha messa la persona, aspetta lei. Se si è spento il computer, o si è chiusa la plancia, alla riapertura riparte da sola. Il tempo a computer spento non conta come lavoro.
+5. **Avvia comandi che si usano anche da soli.** Studio, gare e raccolta delle prove non sanno che la plancia esiste: ascoltano solo una richiesta di pausa. Se lei sparisce, si fermano da soli.
+6. **Un progetto alla volta per computer,** perché la scheda grafica è una sola.
+7. **Si apre solo dal proprio computer.** Con `--lan` anche dai dispositivi di casa, con una chiave. Serve soltanto ciò che è in catalogo, e accetta ordini solo dalla propria pagina.
+8. **`--snapshot` ne salva una copia da guardare altrove,** senza comandi.
+9. **Ciò che dice la persona resta fuori dal repository,** in `runs/`.
+
+**Che cosa si è visto provandola.** Pausa in meno di un secondo durante la creazione, e ripresa dallo stesso punto. Le prove hanno trovato tre difetti: chiudere la plancia contava come una pausa voluta; dopo una pausa notturna si ricominciava un lavoro già finito; mentre riviveva le partite, la chiusura aspettava quindici secondi. Corretti, ciascuno con una prova.
+
+**Limiti.** Le indicazioni si salvano, ma finché non c'è il Producer le legge solo chi sviluppa. Un mandato nuovo si scrive ancora a mano. Non è un editor: i livelli non si modificano da qui. Su Windows va ancora provata a mano; le prove automatiche ci girano.
+
+**Alternative.** Un programma da installare: più lavoro, e dal telefono non si vedrebbe. Un servizio in rete: contro il lavoro in locale. Un cruscotto già pronto per agenti: mostra chiamate e token, non tappe, partite e motivi.
+
+---
+
+## ADR-042: quando si crea, quando si sogna, quando ci si ferma
+
+**Stato:** Proposta il 2026-12-31.
+
+**Contesto.** La specifica diceva che la notte comincia a lavoro finito e non dipende dall'orologio. Mancava il resto: che cosa fa addormentare prima, quanto si dorme, che cosa sveglia, che cosa succede se si spegne il computer. Il responsabile del progetto chiede di regolare il ciclo.
+
+**Decisione.** Non decide l'orologio, decide la **stanchezza**.
+
+| Ci si addormenta quando | Regola |
+|---|---|
+| lo chiede la persona | `S1_asked` |
+| il lavoro del giorno è finito | `S1_finished` |
+| si è già cambiato approccio e non si va avanti | `S1_stuck` |
+| ci sono 10 sorprese da capire: prove nuove, indicazioni, compiti messi da parte | `S1_full` |
+| si crea da 8 ore | `S1_tired` |
+
+Le ultime tre valgono solo dopo almeno 30 minuti di veglia, altrimenti si passerebbe la giornata ad addormentarsi e svegliarsi.
+
+**La notte va a cicli,** e in ogni ciclo ci si allontana un po' di più da ciò che è successo: **rivivere** le partite, **variare** una cosa alla volta, **immaginare** soluzioni mai viste. Al **risveglio** si racconta che cosa si è trovato.
+
+| Ci si sveglia quando | Regola |
+|---|---|
+| lo chiede la persona | `S2_asked`, subito |
+| un ciclo non ha trovato niente di nuovo | `S2_empty` |
+| si è dormito un quarto del tempo di veglia, almeno 20 minuti | `S2_rested`, a fine ciclo |
+
+**Tre regole che non si negoziano.**
+
+1. **Il sogno propone, il risveglio verifica** (ADR-025). Di notte non si toccano livello migliore, regole e mandato.
+2. **La pausa non è sonno.** Non succede niente e non conta. Chi si ferma di notte riprende la notte, dal punto in cui era.
+3. **Si dorme anche se la giornata è andata bene.** Un lavoro finito è il materiale migliore da studiare.
+
+**Che cosa c'è già.** Le regole (`method/rhythm.ts`, che non sa che cosa si costruisce) e una notte vera ma povera: rivive le partite registrate e aggiorna la fiducia negli strumenti, varia con le gare aperte, racconta al risveglio. **Immaginare arriva con M4,** con il Dreamer.
+
+**Limiti.** Tutti i numeri sono valori iniziali, scelti a ragionamento. In M4 si confrontano notti diverse a parità di tempo totale; se dormire non aiuta, si dorme meno. L'analogia con il sonno guida le domande, non dimostra le risposte.
+
+**Alternative.** Un orario fisso, per esempio dalle 23 alle 7: comodo per chi usa il computer di giorno, ma si dormirebbe anche senza niente da sognare. Si può aggiungere come preferenza. Sognare in parallelo mentre si crea: su una sola scheda grafica i due lavori si rallenterebbero a vicenda.

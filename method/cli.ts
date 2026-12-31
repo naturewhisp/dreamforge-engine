@@ -4,9 +4,10 @@
  * Senza progetti usa quelli elencati in `method.projects.json`. Con `--collect` prima fa raccogliere le prove al progetto,
  * con il comando che lui stesso dichiara, e gli passa i file indicati.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { DECISIVE } from './evidence.ts';
+import { onPause } from './pause.ts';
 import { openProject, readings, type Reading } from './project.ts';
 import { stateOf } from './race.ts';
 import { PATIENCE, STAKE } from './race_state.ts';
@@ -27,12 +28,18 @@ const odds = ({ capital, rival }: { capital: number; rival: number }): string =>
 };
 const INDENT = ' '.repeat(12);
 
+/** Raccogliere due volte non fa danni: chi chiede una pausa viene accontentato subito. */
+let collecting: ChildProcess | null = null;
+onPause(() => { collecting?.kill(); process.exit(3); });
+
 for (const folder of folders) {
   const project = openProject(folder);
   if (at >= 0 && project.collect) {
     const [program = '', ...rest] = project.collect;
     const [command, before] = program === 'node' ? [process.execPath, ['--disable-warning=ExperimentalWarning']] : [program, []];
-    const { status } = spawnSync(command, [...before, ...rest, folder, ...files], { stdio: 'inherit' });
+    const child = collecting = spawn(command, [...before, ...rest, folder, ...files], { stdio: 'inherit' });
+    const status = await new Promise<number | null>((done, wrong) => { child.once('exit', done); child.once('error', wrong); });
+    collecting = null;
     if (status !== 0) process.exit(status ?? 1);
   }
   const list = readings(project);

@@ -268,7 +268,7 @@ I sistemi multi-agente falliscono spesso per errori di progettazione, disallinea
 
 **Precedenza.** `K7`, poi `K3`, `K5`, `K4`, `K2`: un obiettivo raggiunto vale anche se il budget è appena finito. Si valutano tra un tentativo e l'altro; `K7` e `K5` interrompono anche il compito aperto. Il tempo del budget è quello di lavoro, pause escluse.
 
-**Pausa.** Non è una fine: Ctrl+C, la chiusura del terminale o lo spegnimento ordinato lasciano il lavoro aperto, e lo stesso comando lo riprende. La chiamata in corso a un modello si abbandona e non conta come tentativo. Le garanzie sono nell'ADR-034.
+**Pausa.** Non è una fine e non è sonno: Ctrl+C, la chiusura del terminale o lo spegnimento ordinato lasciano il lavoro aperto, e lo stesso comando lo riprende. La chiamata in corso a un modello si abbandona e non conta come tentativo. Le garanzie sono nell'ADR-034.
 
 Dopo ogni fine il sistema scrive il report e passa al mandato successivo, se c'è. Fa eccezione `K7_stop`, che ferma tutto.
 
@@ -464,7 +464,7 @@ La definizione è del responsabile del progetto, e l'analogia con il sogno è vo
 
 > Di "giorno" crea. Di "notte" sogna quello che ha creato, ne analizza i difetti, valuta nuove soluzioni e impara, acquisendo nuova conoscenza che applicherà nel "giorno" seguente.
 
-Il **giorno** è una missione: esecuzioni di tipo `mission`. La **notte** è un'esecuzione di tipo `dream`, che parte quando il lavoro è finito e non dipende dall'orologio. Su una sola GPU la separazione è anche pratica: di notte il modello non serve a nessun altro.
+Il **giorno** è una missione: esecuzioni di tipo `mission`. La **notte** è un'esecuzione di tipo `dream`, che non dipende dall'orologio ma dalla stanchezza: parte quando il lavoro è finito, quando non si va avanti o quando ci sono abbastanza sorprese da capire. Le regole complete sono nell'ADR-042. Su una sola GPU la separazione è anche pratica: di notte il modello non serve a nessun altro.
 
 Come nel sonno, sognare non è solo ricordare (ADR-025):
 

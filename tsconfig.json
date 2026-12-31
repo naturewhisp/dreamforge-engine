@@ -27,6 +27,9 @@
     "knowledge/**/*.ts",
     "method/**/*.ts",
     "adapters/**/*.ts",
+    "cockpit/src/**/*.ts",
+    "cockpit/test/**/*.ts",
+    "cockpit/*.ts",
     "examples/**/*.ts"
   ],
   "exclude": [

@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { Lease } from './lease.ts';
 import { openProject, type Race } from './project.ts';
+import { onPause } from './pause.ts';
 import { PATIENCE, raceState, type Outcome, type RaceState } from './race_state.ts';
 
 const RESERVED = 4;
@@ -85,7 +86,7 @@ async function main(): Promise<void> {
   }
   const running = new Set<ChildProcess>();
   let stopping = false;
-  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.once(signal, () => { stopping = true; for (const child of running) child.kill(); });
+  onPause(() => { stopping = true; for (const child of running) child.kill(); });
 
   /** Il numero di un modo di lavorare, `null` se la gara è stata interrotta. */
   const measure = async (seed: number, options: object): Promise<number | 'riservata' | null> => {

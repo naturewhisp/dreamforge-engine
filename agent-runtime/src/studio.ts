@@ -22,6 +22,7 @@ import { compile, LEVEL_AREA } from './blueprint.ts';
 import { engineEvaluate } from './kernel/evaluate.ts';
 import { Kernel, SetupChanged, type KernelOptions } from './kernel/kernel.ts';
 import { Lease } from '../../method/lease.ts';
+import { onPause } from '../../method/pause.ts';
 import { NO_RULES, type Rules } from '../../method/rules.ts';
 import { replay } from './kernel/replay.ts';
 import { Store } from './kernel/store.ts';
@@ -77,8 +78,8 @@ for (let start = 0; start < Number(values.starts); start++) {
   if (reserved) fail(reserved);
 }
 const pause = new AbortController();
-// Ctrl+C, chiusura del terminale, arresto del sistema. Al secondo segnale si esce subito: il registro regge lo stesso.
-for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(signal, () => {
+// Ctrl+C, chiusura del terminale, arresto del sistema, plancia. Alla seconda richiesta si esce subito: il registro regge lo stesso.
+onPause(() => {
   if (pause.signal.aborted) process.exit(3);
   console.log('Mi metto in pausa…');
   pause.abort();

@@ -12,8 +12,9 @@
     "agent-runtime"
   ],
   "scripts": {
-    "test": "node --disable-warning=ExperimentalWarning --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\" \"knowledge/**/*.test.ts\" \"method/**/*.test.ts\" \"adapters/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p engine-core/web/app",
+    "test": "node --disable-warning=ExperimentalWarning --test \"engine-core/web/test/**/*.test.ts\" \"agent-runtime/test/**/*.test.ts\" \"tools/**/*.test.ts\" \"knowledge/**/*.test.ts\" \"method/**/*.test.ts\" \"adapters/**/*.test.ts\" \"cockpit/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p engine-core/web/app && tsc --noEmit -p cockpit/web",
+    "plancia": "node --disable-warning=ExperimentalWarning cockpit/cli.ts",
     "dreamforge": "node engine-core/web/src/cli.ts",
     "conformance:generate": "node tools/conformance/generate.ts",
     "conformance:random": "node tools/conformance/random.ts",
@@ -33,9 +34,11 @@
     "rules": "node --disable-warning=ExperimentalWarning method/rules_cli.ts"
   },
   "devDependencies": {
+    "@fontsource-variable/familjen-grotesk": "^6.0.2",
     "@modelcontextprotocol/server": "2.6.0",
     "@types/node": "22.20.8",
     "@types/three": "0.188.0",
+    "marked": "^18.4.5",
     "typescript": "7.1.2",
     "zod": "4.6.7"
   }
