@@ -128,7 +128,8 @@
       },
       "challenger": {
         "regression_tolerance": 0.1
-      }
+      },
+      "closed": "Pari il 31 dicembre 2026, su GitHub: resta 0,20, ma come ipotesi"
     }
   ]
 }

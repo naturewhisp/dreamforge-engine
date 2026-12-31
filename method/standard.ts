@@ -58,7 +58,7 @@ function birth({ id, origin, kind, state, confirmed_by = [], examples, helped = 
   if (!origin) say(id, `manca \`origin\`: ${ORIGINS.join(', ')}`);
   else if (!ORIGINS.includes(origin)) say(id, `provenienza sconosciuta «${origin}»; quelle possibili sono ${ORIGINS.join(', ')}`);
   if (kind === 'manopola' && origin !== 'gara' && origin !== 'decisione') say(id, 'una manopola nasce da una gara o da una decisione, non da un’impressione');
-  const settled = origin === 'decisione' || origin === 'gara' || (origin === 'difetto' && examples !== undefined) || confirmed_by.length > 0;
+  const settled = origin === 'decisione' || (origin === 'difetto' && examples !== undefined) || confirmed_by.length > 0;
   if (state === 'confermata' && !settled) say(id, 'è data per confermata da una prova sola, quella da cui è nata: scrivi in `confirmed_by` che cosa l’ha confermata dopo, o torna a «ipotesi»');
   if (shared && helped.length < 2) say(id, 'per valere in un insieme comune deve aver aiutato almeno due progetti, elencati in `helped`');
 }

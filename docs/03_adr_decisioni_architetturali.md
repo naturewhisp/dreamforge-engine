@@ -978,7 +978,7 @@ Se un giorno più agenti lavorano insieme, ognuno prende un compito in prestito 
 
 Ventidue partenze sono circa due ore di macchina. Quelle della gara nuova, quindici, sono tornate in 14 minuti. Poi la gara nuova è stata rifatta da capo su altre macchine: 15 partenze su 15 identiche, nessuna persa.
 
-**Che cosa dice la gara.** Dieci partenze su quindici sono pari esatti: lì la tolleranza in più non ha cambiato il livello finale. Delle altre cinque la sfidante ne vince quattro. Le tre vittorie grandi vengono dal ritmo, che passa da 37-61 a 96-98 punti: sono i tratti vuoti di cui si era lamentato chi ha giocato. Anche l'unica sconfitta, di 0,6 punti, viene dal ritmo. Negli altri aspetti il calo più grande è di 2 punti, in una partenza sola. La regola «tolleranza» di «Tetti al tramonto» passa a 0,20, e solo quella.
+**Che cosa dice la gara.** Dieci partenze su quindici sono pari esatti: lì la tolleranza in più non ha cambiato il livello finale. Delle altre cinque la sfidante ne vince quattro. Le tre vittorie grandi vengono dal ritmo, che passa da 37-61 a 96-98 punti: sono i tratti vuoti di cui si era lamentato chi ha giocato. Anche l'unica sconfitta, di 0,6 punti, viene dal ritmo. Negli altri aspetti il calo più grande è di 2 punti, in una partenza sola. La regola «tolleranza» di «Tetti al tramonto» passa a 0,20, e solo quella. Il giorno dopo la rivincita è finita pari: vedi ADR-038.
 
 **Limiti.**
 
@@ -989,3 +989,32 @@ Ventidue partenze sono circa due ore di macchina. Quelle della gara nuova, quind
 - GitHub ammette solo lavori legati al software del repository. Non è un posto dove far girare modelli, e non ha una scheda grafica gratuita.
 
 **Alternative.** Google Cloud: serve quando un modello non sta nei 12 GB del PC, non per questi calcoli. Far scrivere i risultati direttamente nel repository: un passaggio in meno, ma un lavoro automatico con il permesso di cambiare il registro delle prove.
+
+---
+
+## ADR-038: una gara vinta si adotta, ma si conferma solo con una rivincita
+
+**Stato:** Proposta il 2026-12-31.
+
+**Contesto.** Il 30 dicembre perdonare 0,20 in un aspetto ha battuto 0,10, con cinque partenze che dicevano qualcosa (ADR-037). Lo standard dava per confermata una manopola appena vinta la gara. Il giorno dopo le due strade si sono riaffrontate su quindici partenze mai usate, con la regola da seguire scritta prima.
+
+| | Previsione sigillata | Risultato |
+|---|---|---|
+| R1 | resta 0,20 (60%), troppo simili (32%), torna 0,10 (8%) | **troppo simili**: 0,3 a 1, dopo tutte e quindici |
+| R2 | da 8 a 12 pari esatti | 12 |
+| R3 | 0,20 avanti da 0 a 3 punti in media | **smentita**: indietro di 0,03 punti, cioè niente |
+
+Sulle trenta partenze insieme: 22 uguali, 5 a favore di 0,20 e 3 contro, in media 0,85 punti in più. Il vantaggio visto nella prima gara era in buona parte fortuna. Se ne resta uno, è piccolo.
+
+**Decisione.**
+
+1. **Una gara vinta basta per girare una manopola**, perché si può tornare indietro. La regola però resta un'**ipotesi**.
+2. **Diventa confermata solo dopo una rivincita vinta**, su partenze nuove, con il valore appena adottato nella parte del modo attuale. Lo standard lo controlla (`npm run rules`).
+3. **Se la rivincita finisce pari** il valore resta, come ipotesi, e quella manopola non si tocca più finché non cambia qualcosa di importante. Qui: finché non c'è un progettista vero.
+4. **Se la rivincita si perde** si torna indietro.
+
+**Conseguenze.** Lo standard si contraddiceva: chiedeva per tutte le regole «una prova diversa da quella da cui è nata», tranne che per le gare. Ora vale per tutte. Una rivincita su GitHub costa circa dieci minuti di attesa e niente altro.
+
+**Limiti.** Anche la vittoria di 0,10 su 0,02 non ha mai avuto una rivincita. Il giudice è sempre il voto automatico, non ancora convalidato da chi gioca.
+
+**Alternative.** Alzare l'asticella della prima gara a 20 a 1: servirebbero molte più partenze, e i pari esatti non dicono niente. Tornare a 0,10 perché la rivincita è pari: la regola scritta prima diceva di no, e cambiarla dopo aver visto i numeri è proprio ciò che si vuole evitare.

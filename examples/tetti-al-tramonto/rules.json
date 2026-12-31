@@ -70,9 +70,9 @@
       "kind": "manopola",
       "says": "Una versione nuova può perdere fino a 20 punti in un aspetto, se nel complesso migliora",
       "knob": { "name": "regression_tolerance", "value": 0.2 },
-      "state": "confermata",
+      "state": "ipotesi",
       "origin": "gara",
-      "because": "due gare del 30 dicembre: 0,10 batte 0,02, poi 0,20 batte 0,10. Nella seconda 10 partenze su 15 sono pari e 4 su 5 delle altre sono migliori, quasi solo nel ritmo (races.jsonl)",
+      "because": "gare del 30 e 31 dicembre: 0,10 batte 0,02; 0,20 batte 0,10, ma nella rivincita su partenze nuove sono pari. In tutto 30 partenze: 22 uguali, 5 a favore di 0,20 e 3 contro (races.jsonl)",
       "refuted_if": "una gara nuova, con un progettista vero, la perde"
     }
   ],

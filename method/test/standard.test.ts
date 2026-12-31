@@ -24,7 +24,7 @@ const has = (list: string[], pattern: RegExp) => assert.ok(list.some((text) => p
 test('un insieme in regola non ha niente da segnalare', () => {
   assert.deepEqual(problems({ rules: [
     rule('crosta', { says: 'La crosta resta sotto i 5 millimetri', kind: 'vincolo', state: 'confermata', origin: 'difetto', limit: { measure: 'crosta_mm', max: 5 }, examples: { bad: 'bruciato', good: 'buono' } }),
-    rule('riposo', { kind: 'manopola', state: 'confermata', origin: 'gara', says: 'L’impasto riposa novanta minuti', knob: { name: 'minuti', value: 90 } }),
+    rule('riposo', { kind: 'manopola', state: 'confermata', origin: 'gara', confirmed_by: ['rivincita su forni nuovi'], says: 'L’impasto riposa novanta minuti', knob: { name: 'minuti', value: 90 } }),
     rule('sale', { says: 'Il sale entra per ultimo' }),
   ] }), []);
 });
@@ -41,6 +41,8 @@ test('la provenienza decide quanto può pesare una regola', () => {
   has(problems({ rules: [rule('a', { state: 'confermata' })] }), /a: è data per confermata da una prova sola.*confirmed_by/);
   assert.deepEqual(problems({ rules: [rule('a', { state: 'confermata', confirmed_by: ['secondo assaggio, alla cieca'] })] }), []);
   assert.deepEqual(problems({ rules: [rule('a', { state: 'confermata', origin: 'decisione' })] }), [], 'chi ha voluto il progetto può decidere');
+  // Una gara vinta è una prova sola: la prima rivincita vera è finita pari (ADR-038).
+  has(problems({ rules: [rule('a', { kind: 'manopola', state: 'confermata', origin: 'gara', knob: { name: 'minuti', value: 3 } })] }), /a: è data per confermata da una prova sola/);
   has(problems({ rules: [rule('a', { kind: 'manopola', knob: { name: 'minuti', value: 3 } })] }), /a: una manopola nasce da una gara o da una decisione/);
 });
 

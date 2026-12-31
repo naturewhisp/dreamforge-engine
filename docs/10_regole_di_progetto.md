@@ -1,6 +1,6 @@
 # Come nascono le regole di un progetto
 
-**Versione:** 1.0, 2026-12-30 (ADR-036)
+**Versione:** 1.1, 2026-12-31 (ADR-036, ADR-038)
 **Per chi:** chiunque scriva regole per un progetto, persona o agente. Vale per un gioco, un motore di ricerca, un forno.
 
 Non esiste una ricetta che produca le regole giuste per qualsiasi cosa. Esiste però un modo di farle nascere che evita gli errori più comuni: scriverne troppe, scambiare un'impressione per una legge, non sapere più perché una regola c'è. Questo documento è quello standard. `npm run rules -- <progetto>` controlla la parte che una macchina può controllare.
@@ -28,7 +28,7 @@ Se a una domanda non si sa rispondere si scrive proprio questo: è la prima cosa
 | **decisione** di chi ha voluto il progetto | già confermata; può essere un vincolo | — |
 | **difetto** che si sa rifare | ipotesi; confermata se ha due esempi | un caso che la viola e uno che la rispetta |
 | **persone** che usano o provano il risultato | ipotesi, guida | una seconda prova, meglio se alla cieca |
-| **gara** vinta (`npm run race`) | manopola confermata | — |
+| **gara** vinta (`npm run race`) | manopola adottata, ma ipotesi | una rivincita vinta, su partenze nuove (ADR-038) |
 | **fonte** esterna o altro progetto | ipotesi, guida | una prova fatta qui |
 
 Un'idea venuta a un agente non è una provenienza. Prima diventa una prova, poi forse una regola.
