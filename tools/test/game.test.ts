@@ -40,6 +40,27 @@ test('un livello cambiato dopo la misura, una partita che non arriva e regole di
   assert.throws(() => openGame(old), /regole 0\.0\.1/);
 });
 
+test('una prova può usare un livello già misurato, con la sua inclinazione e la sua scaletta', () => {
+  const folder = copy();
+  const trial = (edit: (trial: any) => void = () => {}) => {
+    const content = { trial_id: 'vista', open: true, lead: 'Due viste.', order: ['A', 'B'], levels: [{ label: 'A', version: 'Dopo', tilt: 0.4 }, { label: 'B', version: 'Dopo', tilt: 0.6 }] };
+    edit(content);
+    writeFileSync(join(folder, 'levels/trial.json'), JSON.stringify(content));
+  };
+  const { versions } = openGame(DEMO);
+  change(folder, 'dreamforge.json', (manifest) => { manifest.trial = 'levels/trial.json'; });
+  trial((content) => { for (const level of content.levels) level.version = versions[1]!.label; });
+  const { levels } = openGame(folder).trial!;
+  assert.deepEqual(levels.map(({ label, level_hash, tilt }) => [label, level_hash, tilt]), [['A', versions[1]!.level_hash, 0.4], ['B', versions[1]!.level_hash, 0.6]]);
+  assert.deepEqual(levels[0]!.level, versions[1]!.level);
+  trial((content) => { content.levels[0].version = 'mai vista'; });
+  assert.throws(() => openGame(folder), /mai vista/);
+  trial((content) => { for (const level of content.levels) level.version = versions[1]!.label; content.order.push('C'); });
+  assert.throws(() => openGame(folder), /scaletta.*«C»/);
+  trial((content) => { for (const level of content.levels) level.version = versions[1]!.label; content.levels[1].tilt = 36; });
+  assert.throws(() => openGame(folder), /inclinazione/, 'i gradi al posto dei radianti');
+});
+
 test('un file fuori dalla cartella del gioco non si apre', () => {
   const folder = copy();
   change(folder, 'dreamforge.json', (manifest) => { manifest.versions = '../../../etc/passwd'; });

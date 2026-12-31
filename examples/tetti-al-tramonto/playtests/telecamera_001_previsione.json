@@ -1,0 +1,32 @@
+{
+  "avviso": "Previsione sigillata: chi deve giocare non la legga prima di aver finito. Dice che cosa si misura e che cosa ci si aspetta.",
+  "trial_id": "telecamera_001",
+  "written_at": "2026-12-31",
+  "predictor": "claude-opus-5-6, nel ruolo di Ricercatore",
+  "hypothesis": "V1 della ricerca 005: guardando più dall'alto (36° invece di 27°) si vede meglio dove si atterra, e si frena meno presto in aria.",
+  "arms": {
+    "A": "36°",
+    "B": "27°"
+  },
+  "assigned_by": "sorteggio",
+  "measure": "Metri tra il bordo degli spuntoni e l'atterraggio, al primo passaggio su ogni fila. Media delle differenze sulle stesse file, coppia di partite per coppia di partite (adapters/levels/trial.ts).",
+  "decides": "5 a 1 in quattro coppie, altrimenti resta 27°. Chi vince è un'ipotesi: serve la rivincita.",
+  "guard": "Se con la vista vincente aumentano gli atterraggi oltre il bordo del tetto, non si adotta: si è solo spostato l'errore.",
+  "why_not_hits": "Nelle prime sette partite gli spuntoni presi saltando sono 4 su 31 passaggi: contarli non basterebbe con otto partite.",
+  "power": {
+    "nessuna differenza": "6% di falsi vincitori per parte",
+    "25 cm": "si vede circa 1 volta su 3",
+    "50 cm": "si vede circa 3 volte su 4"
+  },
+  "predictions": {
+    "steeper_more_margin": 0.65,
+    "verdict_for_36": 0.35,
+    "verdict_for_27": 0.04,
+    "no_verdict": 0.61,
+    "mean_difference_m": 0.15,
+    "person_prefers_36": 0.5
+  },
+  "not_blind": "L'inclinazione si vede: chi gioca sa quale vista sta usando, anche se non sa che cosa si misura. La sua aspettativa può contare.",
+  "trivial_rival": "Un segno a terra dove si atterrerà. Se 36° vince, la rivincita si fa contro quello.",
+  "question_after": "Con quale vista hai giocato meglio, e quale preferisci?"
+}

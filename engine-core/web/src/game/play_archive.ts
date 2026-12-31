@@ -4,6 +4,7 @@
  * perché le partite lunghe sono di chi fatica, cioè quelle da cui si impara di più.
  * Gira anche nel browser: niente moduli di Node.
  */
+import type { Gaze } from './gaze_log.ts';
 import type { PlayRecord } from './play_record.ts';
 
 export interface ArchivedPlay {
@@ -15,6 +16,10 @@ export interface ArchivedPlay {
   saved_at: string;
   /** Il telefono in verticale mostra molta meno strada: serve a capire una mira sbagliata. */
   screen: { width: number; height: number; touch: boolean };
+  /** Dove si guardava. Manca nelle partite più vecchie. */
+  gaze?: Gaze;
+  /** La prova di cui fa parte e a che punto della scaletta, se la partita conta. */
+  trial?: { trial_id: string; turn: number };
 }
 /** Un pezzo di comandi di una partita lunga. */
 interface Part { play_id: string; part: number; inputs: PlayRecord['inputs'] }

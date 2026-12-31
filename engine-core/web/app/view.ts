@@ -55,6 +55,9 @@ const tiles = () => paint(64, 64, (context) => {
   }
 });
 
+/** L'inclinazione con cui sono state giocate tutte le partite fino al 31 dicembre 2026: 27 gradi. */
+export const TILT = 0.475;
+
 export class View {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -79,6 +82,8 @@ export class View {
   private squash = 1;
   private readonly focus = new THREE.Vector3();
   yaw = 0;
+  /** Quanto la telecamera guarda dall'alto quando nessuno la muove, in radianti sopra l'orizzonte. */
+  tilt = TILT;
   private pitch = 0;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -318,6 +323,11 @@ export class View {
     this.world.add(city);
   }
 
+  /** Quanto si guarda dall'alto adesso. */
+  get height(): number {
+    return this.tilt + this.pitch;
+  }
+
   turn(dx: number, dy: number): void {
     this.yaw += dx * 0.006;
     this.pitch = Math.max(-0.5, Math.min(0.7, this.pitch + dy * 0.004));
@@ -405,7 +415,7 @@ export class View {
     this.focus.y += (feet - this.focus.y) * Math.min(1, dt * (feet < this.focus.y ? 7 : 3.5));
     // Durante la festa la telecamera si abbassa e si allontana, per far entrare il cielo.
     const ease = this.party === null ? 0 : 1 - Math.exp(-this.party * 1.6);
-    const tilt = 0.475 + this.pitch - ease * 0.4;
+    const tilt = this.height - ease * 0.4;
     const distance = 7.9 + ease * 2.6;
     this.camera.position.set(this.focus.x - Math.cos(this.yaw) * Math.cos(tilt) * distance, this.focus.y + 0.6 + Math.sin(tilt) * distance, this.focus.z - Math.sin(this.yaw) * Math.cos(tilt) * distance);
     this.camera.lookAt(this.focus.x + Math.cos(this.yaw) * 2.5, this.focus.y + 0.9, this.focus.z + Math.sin(this.yaw) * 2.5);

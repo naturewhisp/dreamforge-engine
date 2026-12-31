@@ -11,7 +11,8 @@ import { build } from 'esbuild';
 
 type Tape = [x: number, z: number, jump: number, ticks: number][];
 export interface Version { label: string; iteration: number; total: number; aspects: Record<string, number>; level_hash: string; level: Level; tape: Tape; duration_s: number; tour: { tape: Tape; duration_s: number; collected: number } }
-export interface Trial { trial_id: string; open: boolean; levels: { label: string; level_hash: string; level: Level }[] }
+/** `order` è la scaletta, partita per partita. `tilt` è l'inclinazione della telecamera, in radianti sopra l'orizzonte. */
+export interface Trial { trial_id: string; open: boolean; lead?: string; order?: string[]; levels: { label: string; level_hash: string; level: Level; tilt?: number }[] }
 export interface Game { game_id: string; title: string; lead: string; description: string; rules_version: string; versions: Version[]; trial: Trial | null; music: string | null }
 
 const app = (file: string): string => fileURLToPath(new URL(`../engine-core/web/app/${file}`, import.meta.url));
@@ -26,11 +27,21 @@ export function openGame(folder: string): Game {
   const manifest = read('dreamforge.json');
   if (manifest.rules_version !== RULES_VERSION) throw new Error(`il gioco è stato misurato con le regole ${manifest.rules_version}, il motore usa le ${RULES_VERSION}: va rimisurato`);
   const game: Game = { ...manifest, versions: read(manifest.versions), trial: manifest.trial ? read(manifest.trial) : null, music: manifest.music ? load(manifest.music).toString('base64') : null };
+  // Una prova può usare un livello già misurato: basta il nome della versione, senza copiarlo.
+  for (const entry of (game.trial?.levels ?? []) as (Trial['levels'][number] & { version?: string })[]) {
+    if (entry.version === undefined) continue;
+    const known = game.versions.find(({ label }) => label === entry.version);
+    if (!known) throw new Error(`${entry.label}: la versione «${entry.version}» non c'è`);
+    Object.assign(entry, { level: known.level, level_hash: known.level_hash });
+    delete entry.version;
+  }
   for (const { label, level, level_hash } of [...game.versions, ...(game.trial?.levels ?? [])]) {
     const [error] = checkLevel(level);
     if (error) throw new Error(`${label}: ${error.path} ${error.message}`);
     if (levelHash(level) !== level_hash) throw new Error(`${label}: l'impronta non corrisponde, il livello è cambiato dopo la misura`);
   }
+  for (const label of game.trial?.order ?? []) if (!game.trial!.levels.some((entry) => entry.label === label)) throw new Error(`la scaletta della prova nomina «${label}», che non c'è`);
+  for (const { label, tilt = 0.5 } of game.trial?.levels ?? []) if (!(tilt > 0 && tilt < 1.4)) throw new Error(`${label}: inclinazione della telecamera fuori scala`);
   for (const { label, level, tape, duration_s, tour } of game.versions) {
     for (const [name, inputs, seconds, coins] of [['la strada breve', tape, duration_s, null], ['il giro completo', tour.tape, tour.duration_s, tour.collected]] as const) {
       const sim = new GameSimulation(level);

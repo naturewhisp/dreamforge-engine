@@ -53,6 +53,23 @@ async function withPage(trial: unknown, run: (page: Page, problems: string[]) =>
 }
 const step = (page: Page, at: number) => page.evaluate((seconds) => (globalThis as unknown as { film: Film }).film.step(seconds), at);
 
+type Saved = [path: string, body: { record: PlayRecord; label: string; saved_at: string; screen: { width: number; height: number; touch: boolean }; gaze: { tilt: number; looks: [number, number, number][] }; trial?: { trial_id: string; turn: number } }];
+/** Un archivio finto, come quello che offre la piattaforma. `refuse` è il codice con cui rifiuta di scrivere. */
+const archive = (refuse: string | null) => async (page: Page) => void await page.addInitScript((code) => {
+  const saved: unknown[] = [];
+  const db = { doc: (path: string) => ({ set: async (body: unknown) => { if (code) throw { code, message: 'rifiutato' }; saved.push([path, JSON.parse(JSON.stringify(body))]); } }) };
+  Object.assign(globalThis, { saved, claude: { use: async (name: string) => (name === 'db' ? db : null) } });
+}, refuse);
+const saved = (page: Page) => page.evaluate(() => (globalThis as unknown as { saved: unknown[] }).saved) as Promise<Saved[]>;
+async function walkOff(page: Page, from: number): Promise<void> {
+  await page.click('#play');
+  await step(page, from);
+  await page.keyboard.down('KeyW');
+  for (let at = from + 0.1; at < from + 3; at += 0.1) await step(page, at);
+  await page.keyboard.up('KeyW');
+  await page.click('#menu');
+}
+
 test('il giocatore simulato arriva alla lanterna, si festeggia, e solo dopo torna il pannello', () => withPage(null, async (page) => {
   await page.click('#versions button');
   await page.click('#sound');
@@ -119,6 +136,52 @@ test('la prova alla cieca non mostra voti né percorsi, e racconta dove si è ca
   });
 });
 
+test('una prova con una scaletta dice che cosa giocare adesso, usa la sua inclinazione, e chi lascia a metà la rifà', () => {
+  const [level] = DEMO;
+  const levels = [{ ...level, label: 'Riscaldamento', tilt: 0.5 }, { ...level, label: 'A', tilt: 0.6 }];
+  return withPage({ trial_id: 'trial_order', open: true, lead: 'Due modi di vedere lo stesso percorso.', order: ['Riscaldamento', 'A', 'Riscaldamento'], levels }, async (page) => {
+    const text = async () => (await page.textContent('#lead'))!;
+    assert.equal(await page.isVisible('#versions'), false, 'l’ordine non si sceglie');
+    assert.match(await text(), /Due modi di vedere lo stesso percorso\. Partita 1 di 3: Riscaldamento/);
+    await walkOff(page, 0.1);
+    assert.match(await text(), /Partita 1 di 3/, 'lasciata a metà: si rifà');
+    await page.waitForFunction(() => document.querySelector('#saved')!.textContent !== '', null, { polling: 50 });
+    const [[, body]] = await saved(page) as [Saved];
+    assert.deepEqual([body.label, body.gaze.tilt], ['Riscaldamento', 0.5]);
+    await page.evaluate(() => localStorage.setItem('dreamforge:trial_order', '1'));
+    await page.reload();
+    await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')!.disabled);
+    assert.match(await text(), /Partita 2 di 3: A/, 'chi ricarica la pagina riprende da dove era');
+    await page.evaluate(() => localStorage.setItem('dreamforge:trial_order', '3'));
+    await page.reload();
+    await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')!.disabled);
+    assert.match(await text(), /finita: grazie/i);
+    assert.equal(await page.isVisible('#versions'), true, 'dopo si gioca liberamente');
+  }, null, archive(null));
+});
+
+test('finita una partita della scaletta si passa alla prossima, con la sua inclinazione', () => {
+  // La lanterna sta a due passi dalla partenza: basta camminare.
+  const level = structuredClone(DEMO[0]!) as unknown as { level: Level };
+  level.level.scene.entities.find(({ id }) => id === 'goal_01')!.transform.position = [2, 1.2, 0];
+  const levels = [{ ...level, label: 'A', tilt: 0.4 }, { ...level, label: 'B', tilt: 0.7 }];
+  return withPage({ trial_id: 'trial_walk', open: true, order: ['A', 'B'], levels }, async (page) => {
+    const walk = async (from: number) => {
+      await page.click('#play');
+      await step(page, from);
+      await page.keyboard.down('KeyW');
+      for (let at = from + 0.05; at < from + 6; at += 0.05) if (await step(page, at) === 'menu') break;
+      await page.keyboard.up('KeyW');
+    };
+    await walk(0.1);
+    assert.match((await page.textContent('#lead'))!, /^A: 0,\d secondi.* Partita 2 di 2: B\.$/);
+    await walk(10);
+    assert.match((await page.textContent('#lead'))!, /^B: .*finita: grazie/);
+    await page.waitForFunction(() => (globalThis as unknown as { saved: unknown[] }).saved.length === 2, null, { polling: 50 });
+    assert.deepEqual((await saved(page)).map(([, { label, gaze, trial }]) => [label, gaze.tilt, trial]), [['A', 0.4, { trial_id: 'trial_walk', turn: 1 }], ['B', 0.7, { trial_id: 'trial_walk', turn: 2 }]]);
+  }, null, archive(null));
+});
+
 /** Un decimo di secondo di suono, in un file WAV. */
 const TONE = ((): string => {
   const samples = Int16Array.from({ length: 800 }, (_, index) => 8000 * Math.sin(index / 3));
@@ -149,26 +212,9 @@ test('un gioco senza musica, o con un file rovinato, tiene gli effetti sonori', 
   }
 });
 
-type Saved = [path: string, body: { record: PlayRecord; label: string; saved_at: string; screen: { width: number; height: number; touch: boolean } }];
-/** Un archivio finto, come quello che offre la piattaforma. `refuse` è il codice con cui rifiuta di scrivere. */
-const archive = (refuse: string | null) => async (page: Page) => void await page.addInitScript((code) => {
-  const saved: unknown[] = [];
-  const db = { doc: (path: string) => ({ set: async (body: unknown) => { if (code) throw { code, message: 'rifiutato' }; saved.push([path, JSON.parse(JSON.stringify(body))]); } }) };
-  Object.assign(globalThis, { saved, claude: { use: async (name: string) => (name === 'db' ? db : null) } });
-}, refuse);
-const saved = (page: Page) => page.evaluate(() => (globalThis as unknown as { saved: unknown[] }).saved) as Promise<Saved[]>;
-async function walkOff(page: Page, from: number): Promise<void> {
-  await page.click('#play');
-  await step(page, from);
-  await page.keyboard.down('KeyW');
-  for (let at = from + 0.1; at < from + 3; at += 0.1) await step(page, at);
-  await page.keyboard.up('KeyW');
-  await page.click('#menu');
-}
-
 test('dove c’è un archivio la partita ci finisce intera, e rigiocandola dà lo stesso risultato', () => withPage(null, async (page) => {
   await page.waitForSelector('#notice:not([hidden])');
-  assert.match((await page.textContent('#notice'))!, /comandi, tempi, cadute e misura dello schermo/, 'chi gioca lo sa prima di cominciare');
+  assert.match((await page.textContent('#notice'))!, /comandi, tempi, cadute, dove guardi e misura dello schermo/, 'chi gioca lo sa prima di cominciare');
   await walkOff(page, 0.1);
   await page.waitForFunction(() => document.querySelector('#saved')!.textContent !== '', null, { polling: 50 });
   assert.match((await page.textContent('#saved'))!, /Partita salvata/);
@@ -177,6 +223,8 @@ test('dove c’è un archivio la partita ci finisce intera, e rigiocandola dà l
   assert.equal(others.length, 0);
   assert.equal(path, `plays/${body.record.record_id}`);
   assert.deepEqual(body.screen, { width: 320, height: 200, touch: false });
+  assert.equal(body.gaze.tilt, 0.475);
+  assert.ok(body.gaze.looks.length > 0, 'senza sapere dove si guardava, una caduta non si spiega');
   const { level } = DEMO.at(-1) as unknown as { level: Level };
   const { problem, falls } = replayPlay(level, body.record);
   assert.equal(problem, null);

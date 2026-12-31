@@ -6,6 +6,6 @@
   "description": "Platform game 3D nel browser: si salta da un tetto all'altro di una città al tramonto, si raccolgono monete e si raggiunge la lanterna. Si gioca da telefono o con la tastiera e si confrontano versioni dello stesso livello, migliorate in automatico. Un giocatore simulato può mostrare il percorso.",
   "rules_version": "0.2.0",
   "versions": "levels/versions.json",
-  "trial": "levels/trial.json",
+  "trial": "levels/telecamera_001.json",
   "music": "music/theme.mp3"
 }

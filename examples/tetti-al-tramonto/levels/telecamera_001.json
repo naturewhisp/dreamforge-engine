@@ -1,0 +1,33 @@
+{
+  "trial_id": "telecamera_001",
+  "open": true,
+  "lead": "Stesso livello, ma da una partita all'altra cambia da dove si guarda. Gioca come fai di solito, meglio se sempre dallo stesso dispositivo. Puoi fermarti e riprendere quando vuoi.",
+  "order": [
+    "Riscaldamento",
+    "A",
+    "B",
+    "B",
+    "A",
+    "B",
+    "A",
+    "A",
+    "B"
+  ],
+  "levels": [
+    {
+      "label": "Riscaldamento",
+      "version": "Con te",
+      "tilt": 0.55
+    },
+    {
+      "label": "A",
+      "version": "Con te",
+      "tilt": 0.63
+    },
+    {
+      "label": "B",
+      "version": "Con te",
+      "tilt": 0.475
+    }
+  ]
+}

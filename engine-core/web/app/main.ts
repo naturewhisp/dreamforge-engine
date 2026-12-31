@@ -1,3 +1,4 @@
+import { GazeLog } from '../src/game/gaze_log.ts';
 import { JumpLog, type JumpEntry } from '../src/game/jump_log.ts';
 import { PlayRecorder, type PlayRecord } from '../src/game/play_record.ts';
 import { GameSimulation, TICK_RATE, type GameEvent, type GameState, type Input } from '../src/game/simulation.ts';
@@ -5,7 +6,7 @@ import type { Level } from '../src/game/types.ts';
 import { openArchive, type SavePlay } from './archive.ts';
 import { createControls } from './controls.ts';
 import { Sound } from './sound.ts';
-import { View } from './view.ts';
+import { TILT, View } from './view.ts';
 
 type Tape = [x: number, z: number, jump: number, ticks: number][];
 interface Version {
@@ -15,8 +16,11 @@ interface Version {
   /** Il giro completo, con le monete: è la partita che si guarda. */
   tour: { tape: Tape; duration_s: number; collected: number };
 }
-/** Prova alla cieca (ADR-024): livelli in ordine sparso, senza voti e senza il simulato che mostra la strada. */
-interface Trial { trial_id: string; open: boolean; levels: Pick<Version, 'label' | 'level_hash' | 'level'>[] }
+/**
+ * Prova alla cieca (ADR-024): livelli in ordine sparso, senza voti e senza il simulato che mostra la strada. Con `order`
+ * è una scaletta: la pagina dice che cosa giocare e conta le partite, così chi gioca non deve ricordarsi niente.
+ */
+interface Trial { trial_id: string; open: boolean; lead?: string; order?: string[]; levels: (Pick<Version, 'label' | 'level_hash' | 'level'> & { tilt?: number })[] }
 /** Il motore non contiene giochi: questo arriva da fuori, in `game.js` o da chi filma (ADR-030). */
 export interface PageGame { title: string; lead: string; versions: Version[]; trial: Trial | null; music: string | null }
 const { dreamforgeGame: GAME } = globalThis as unknown as { dreamforgeGame: PageGame };
@@ -35,6 +39,29 @@ const place = (id: string): string => {
   return Number(index) === 0 ? 'dalla partenza' : `${kind === 'ledge' ? 'dalla terrazza' : 'dal tetto'} ${Number(index)}`;
 };
 
+/** La scaletta di una prova. Il punto a cui si è arrivati resta nel browser: chi ricarica la pagina riprende da lì. */
+class Turns {
+  done: number;
+  private readonly key: string;
+  private readonly order: string[];
+
+  static of(trial: Trial | null): Turns | null {
+    return trial?.order ? new Turns(trial.trial_id, trial.order) : null;
+  }
+  private constructor(id: string, order: string[]) {
+    [this.key, this.order, this.done] = [`dreamforge:${id}`, order, 0];
+    // In alcune cornici il browser vieta di ricordare: si riparte da capo, e la partita dice comunque a che punto era.
+    try { this.done = Math.min(Number(localStorage.getItem(this.key)) || 0, order.length); } catch { /* vedi sopra */ }
+  }
+  get total(): number { return this.order.length; }
+  /** Il prossimo livello da giocare, o `null` se la prova è finita. */
+  get next(): string | null { return this.order[this.done] ?? null; }
+  advance(): void {
+    this.done++;
+    try { localStorage.setItem(this.key, String(this.done)); } catch { /* vedi sopra */ }
+  }
+}
+
 function start(saved: { version?: number; blind?: boolean }): void {
   const canvas = $<HTMLCanvasElement>('view');
   let view: View;
@@ -50,6 +77,9 @@ function start(saved: { version?: number; blind?: boolean }): void {
   /** Si apre sulla prova, se ce n'è una: chi vede prima i voti non risponde più alla cieca. */
   let blind = TRIAL !== null && (saved.blind ?? true);
   let selected = Math.min(saved.version ?? (blind ? 0 : VERSIONS.length - 1), (blind ? TRIAL!.levels : VERSIONS).length - 1);
+  const turns = Turns.of(TRIAL);
+  /** Si sta seguendo la scaletta: il livello lo sceglie lei. */
+  const guided = () => blind && turns !== null && turns.next !== null;
   const current = () => (blind ? TRIAL!.levels : VERSIONS)[selected]!;
   let sim: GameSimulation;
   let before: GameState;
@@ -64,6 +94,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
   let archive: SavePlay | null = null;
   /** I salti e le cadute della partita in corso. */
   let log = new JumpLog();
+  let gaze = new GazeLog(TILT);
   /** Una riga per ogni partita della prova alla cieca. */
   const recap: string[] = [];
   let mode: 'menu' | 'playing' | 'party' = 'menu';
@@ -71,16 +102,19 @@ function start(saved: { version?: number; blind?: boolean }): void {
   let lastDrag = -10;
 
   const load = () => {
+    if (guided()) selected = TRIAL!.levels.findIndex(({ label }) => label === turns!.next);
     sim?.dispose();
     sim = new GameSimulation(current().level);
     before = sim.save();
+    view.tilt = (blind ? TRIAL!.levels[selected]!.tilt : undefined) ?? TILT;
     view.load(sim.level);
   };
 
   const showVersion = () => {
     $('aspects').hidden = $('watch').hidden = blind;
+    $('versions').hidden = guided();
     $('swap').hidden = TRIAL === null;
-    $('swap').textContent = blind ? 'Rivedi le tre versioni con i voti' : 'Torna alla prova alla cieca';
+    $('swap').textContent = blind ? 'Esci dalla prova e scegli una versione' : 'Torna alla prova';
     $('recap').hidden = recap.length === 0;
     $('recap').querySelector('textarea')!.value = recap.join('\n');
     $('versions').replaceChildren(...(blind ? TRIAL!.levels : VERSIONS).map((entry, index) => {
@@ -135,11 +169,13 @@ function start(saved: { version?: number; blind?: boolean }): void {
   const aimText = ({ from, degrees, standing, end }: JumpEntry): string =>
     `${from.startsWith('ledge') ? 't' : ''}${Number(from.split('_')[1])} ${degrees! < 0 ? '' : '+'}${degrees}${standing ? ' da fermo' : ''}${end === 'arrivato' ? '' : ' caduto'}`;
 
-  const store = async (record: PlayRecord, line: string) => {
+  const store = async (record: PlayRecord, line: string, turn: number | null) => {
     if (!archive) return;
+    const [label, seen] = [current().label, gaze.finish()];
     $('saved').textContent = 'Salvo la partita…';
     const screen = { width: innerWidth, height: innerHeight, touch: matchMedia('(pointer: coarse)').matches };
-    const done = await archive({ record, label: current().label, recap: line, saved_at: new Date().toISOString(), screen });
+    const trial = turn === null ? {} : { trial: { trial_id: TRIAL!.trial_id, turn } };
+    const done = await archive({ record, label, recap: line, saved_at: new Date().toISOString(), screen, gaze: seen, ...trial });
     if (record !== lastPlay) return;
     $('save').hidden = done;
     $('saved').textContent = done ? 'Partita salvata: non serve copiare niente.' : 'Non riesco a salvare la partita: copia il riepilogo qui sopra e mandalo a chi ti ha dato il gioco.';
@@ -149,7 +185,10 @@ function start(saved: { version?: number; blind?: boolean }): void {
     if (recorder) {
       lastPlay = recorder.finish(`play_${Date.now().toString(36)}`, sim.state);
       recap.push(tell(lastPlay));
-      void store(lastPlay, recap.at(-1)!);
+      const turn = guided() ? turns!.done + 1 : null;
+      void store(lastPlay, recap.at(-1)!, turn);
+      // Una partita lasciata a metà si rifà: la scaletta conta quelle finite.
+      if (turn !== null && lastPlay.outcome.status === 'completed') turns!.advance();
     }
     $('save').hidden = !lastPlay;
     recorder = null;
@@ -166,6 +205,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
     load();
     happened = [];
     log = new JumpLog();
+    gaze = new GazeLog(view.tilt);
     tape = simulated ? VERSIONS[selected]!.tour.tape.flatMap(([x, z, jump, ticks]) => Array.from({ length: ticks }, () => ({ x, z, jump: jump === 1 }))) : null;
     recorder = simulated ? null : new PlayRecorder(current().level.level_id, current().level_hash);
     $('ghost').hidden = !simulated;
@@ -180,7 +220,12 @@ function start(saved: { version?: number; blind?: boolean }): void {
     const { collectible_ids } = sim.level.rules;
     const seconds = number(tick / TICK_RATE);
     const coins = `${plural(collected.length, 'moneta', 'monete')} su ${collectible_ids.length}`;
-    if (blind) return openMenu('Lanterna raggiunta', `Livello ${current().label}: ${seconds} secondi, ${coins}, ${toll()}. Provali tutti, poi confrontali.`);
+    if (blind) {
+      const { label } = current();
+      openMenu('Lanterna raggiunta', '');
+      $('lead').textContent = `${label}: ${seconds} secondi, ${coins}, ${toll()}. ${turns ? turnText() : 'Provali tutti, poi confrontali.'}`;
+      return;
+    }
     const { duration_s, tour } = VERSIONS[selected]!;
     if (tape) openMenu('Si può fare', `Il giocatore simulato arriva alla lanterna in ${seconds} secondi${collectible_ids.length > 0 ? `, con ${coins}` : ''} e senza cadere. Tocca a te.`);
     else openMenu('Lanterna raggiunta', `${seconds} secondi, ${coins}, ${toll()}. Il giocatore simulato ci mette ${number(duration_s)} secondi${tour.collected > 0 ? `, ${number(tour.duration_s)} con tutte le monete` : ''}.`);
@@ -194,7 +239,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
 
   $('play').addEventListener('click', () => begin(false));
   $('watch').addEventListener('click', () => begin(true));
-  $('menu').addEventListener('click', () => { openMenu(heading(), blind ? 'Scegli il livello e riparti.' : 'Scegli la versione e riparti.'); load(); });
+  $('menu').addEventListener('click', () => { openMenu(heading(), blind ? 'Scegli il livello e riparti.' : 'Scegli la versione e riparti.'); if (blind && turns) $('lead').textContent = lead(); load(); });
   $('swap').addEventListener('click', () => {
     blind = !blind;
     selected = blind ? 0 : VERSIONS.length - 1;
@@ -224,9 +269,11 @@ function start(saved: { version?: number; blind?: boolean }): void {
   document.addEventListener('visibilitychange', () => sound.hide(document.hidden));
 
   const heading = () => (blind ? 'Prova alla cieca' : GAME.title);
+  const turnText = () => (turns!.next === null ? 'La prova è finita: grazie! Da qui puoi giocare liberamente.' : `Partita ${turns!.done + 1} di ${turns!.total}: ${turns!.next}.`);
+  const lead = () => (turns ? `${TRIAL!.lead ? `${TRIAL!.lead} ` : ''}${turnText()}` : TRIAL!.lead ?? 'Livelli in ordine sparso e senza voti. Giocali tutti, anche più volte, poi di’ quale ti è piaciuto di più.');
   const introduce = () => {
     $('title').textContent = heading();
-    $('lead').textContent = blind ? 'Tre livelli in ordine sparso e senza voti. Giocali tutti, anche più volte, poi di’ quale ti è piaciuto di più.' : GAME.lead;
+    $('lead').textContent = blind ? lead() : GAME.lead;
     showVersion();
   };
   load();
@@ -249,6 +296,7 @@ function start(saved: { version?: number; blind?: boolean }): void {
         before = sim.save();
         sim.step(tape ? (tape[sim.state.tick] ?? { x: 0, z: 0, jump: false }) : recorder!.push(readInput()));
         log.observe(sim, before);
+        gaze.see(sim.state.tick, view.yaw, view.height);
         for (const event of sim.events) {
           sound.play(event);
           happened.push({ tick: sim.state.tick, event });
@@ -271,7 +319,8 @@ function start(saved: { version?: number; blind?: boolean }): void {
     if (mode !== 'playing') view.yaw += dt * (mode === 'party' ? 0.4 : 0.12);
     const drag = controls.takeDrag();
     if (mode === 'playing' && (drag.x !== 0 || drag.y !== 0)) {
-      view.turn(drag.x, drag.y);
+      // Se la prova confronta due inclinazioni, l'inclinazione non si tocca: girarsi resta libero.
+      view.turn(drag.x, guided() ? 0 : drag.y);
       lastDrag = now / 1000;
     }
     view.render(sim, mode === 'playing' ? before : sim.state, Math.min(1, pending * TICK_RATE), now / 1000, dt, mode === 'playing' && now / 1000 - lastDrag > 1.2);
