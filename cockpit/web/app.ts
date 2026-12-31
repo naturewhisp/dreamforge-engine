@@ -43,9 +43,10 @@ const remember = () => { try { localStorage.setItem('plancia', JSON.stringify({ 
 const project = (): ProjectView => data!.projects.find(({ id }) => id === chosen) ?? data!.projects[0]!;
 
 /** Chi ospita un'istantanea può offrire un archivio: allora si parla alla squadra anche da lì. */
-interface Database { doc(path: string): { set(data: object): Promise<void> }; collection?(path: string): { get(): Promise<{ docs?: { data(): unknown }[] }> } }
+interface Database { doc(path: string): { set(data: object): Promise<void> }; collection(path: string): { get(): Promise<{ docs: { data(): unknown }[] }> } }
+type Left = Indication & { project: string };
 let archive: Database | null = null;
-let left: Indication[] = [];
+let left: Left[] = [];
 
 async function order(name: string, body: object): Promise<boolean> {
   busy = true;
@@ -99,7 +100,7 @@ function paintSky(view: ProjectView): void {
       h('div', {}, h('dt', {}, 'Compiti'), h('dd', {}, `${work.budget.tasks.used} di ${work.budget.tasks.limit}`))) : '',
     data!.live && phase === 'veglia' ? h('div', { class: 'orders' }, h('button', { class: 'act quiet', type: 'button', disabled: busy, click: () => void order('sleep', {}) }, 'Manda a dormire')) : '',
     data!.live && phase === 'sonno' ? h('div', { class: 'orders' }, h('button', { class: 'act quiet', type: 'button', disabled: busy, click: () => void order('wake', {}) }, 'Sveglia')) : '',
-    data!.live ? '' : h('p', { class: 'detail soft' }, `Istantanea del ${when(data!.at)}: da qui si guarda, i comandi sono nella plancia sul computer.`),
+    data!.live ? '' : h('p', { class: 'detail soft' }, `Istantanea, ${when(data!.at)}: da qui si guarda, i comandi sono nella plancia sul computer.`),
   );
 }
 
@@ -212,7 +213,7 @@ const draft = { text: '', kind: 'osservazione' as Kind };
 function speak(view: ProjectView): Child[] {
   const open = data!.live || archive !== null;
   const list = h('ul', { class: 'said' });
-  const all = [...left.filter((one) => !view.indications.some(({ id }) => id === one.id)), ...view.indications];
+  const all = [...left.filter((one) => one.project === view.id && !view.indications.some(({ id }) => id === one.id)), ...view.indications];
   list.append(...all.map(({ at, kind, text, status, note }) => h('li', {}, h('p', {}, text), h('p', { class: 'soft' }, `${kind.charAt(0).toUpperCase()}${kind.slice(1)}, ${when(at)}. `, h('span', { class: `mark ${status.replace(' ', '-')}` }, status.charAt(0).toUpperCase() + status.slice(1)), note ? `: ${note}` : '')))); 
   const area = h('textarea', { id: 'words', maxlength: 4000, placeholder: 'Qui mi sono annoiato perché…', input: (event) => { draft.text = (event.target as HTMLTextAreaElement).value; } });
   area.value = draft.text;
@@ -231,8 +232,8 @@ async function tell(): Promise<void> {
   let sent: boolean;
   if (data!.live) sent = await order('say', { kind: draft.kind, text });
   else {
-    const said: Indication = { id: `ind_${crypto.randomUUID().slice(0, 8)}`, at: new Date().toISOString(), kind: draft.kind, text, status: 'ricevuta' };
-    sent = await archive!.doc(`indications/${said.id}`).set({ project: project().id, ...said }).then(() => true, () => false);
+    const said: Left = { project: project().id, id: `ind_${crypto.randomUUID().slice(0, 8)}`, at: new Date().toISOString(), kind: draft.kind, text, status: 'ricevuta' };
+    sent = await archive!.doc(`indications/${said.id}`).set(said).then(() => true, () => false);
     if (sent) left = [said, ...left];
     problem = sent ? null : 'Non sono riuscito a salvarla: riprova tra poco.';
   }
@@ -280,5 +281,11 @@ if (data!?.live) void loop();
 else {
   const { claude } = globalThis as { claude?: { use?: (name: string) => Promise<Database | null> } };
   archive = await claude?.use?.('db').catch(() => null) ?? null;
-  if (archive) paint();
+  if (archive) {
+    paint();
+    // Se non si riescono a rileggere, si può scrivere lo stesso.
+    const saved = await archive.collection('indications').get().then(({ docs }) => docs.map((one) => one.data() as Left), () => []);
+    left = [...left, ...saved.filter(({ id }) => !left.some((one) => one.id === id))].sort((a, b) => b.at.localeCompare(a.at));
+    paint();
+  }
 }
