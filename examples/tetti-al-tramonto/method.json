@@ -6,11 +6,11 @@
   "instruments": [
     {
       "id": "simulato-dove",
-      "name": "Il giocatore simulato sa dove si cade",
+      "name": "Il giocatore con limiti umani sa dove si cade",
       "bet": "dove",
       "against": "si cade ugualmente dappertutto",
       "unit": ["partita", "partite"],
-      "version": 1,
+      "version": 2,
       "then": {
         "in prova": "Le sue percentuali non giustificano da sole una modifica.",
         "convalidato": "Le sue percentuali si possono usare per decidere dove intervenire.",

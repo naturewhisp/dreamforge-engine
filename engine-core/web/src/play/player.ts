@@ -59,7 +59,10 @@ const SLIP_TICKS = 45;
 const SLIPS = 3;
 /** Un piano nuovo deve essere migliore di almeno tanto, in secondi: chi cambia idea di continuo non combina niente. */
 const STEADY = 0.08;
-/** Se per tanto tempo non si va avanti di almeno tanti secondi, si comincia a rischiare di più: chi esita prima o poi si butta. */
+/**
+ * Se per tanto tempo solo la prudenza trattiene dal guadagnare almeno tanti secondi, si comincia a rischiare di più: chi
+ * esita prima o poi si butta. Dove non c'è niente da guadagnare si può restare attenti per sempre.
+ */
 const PATIENCE = { ticks: 90, progress: 0.3 };
 
 export class Player<Truth, Image, Plan> {
@@ -133,11 +136,13 @@ export class Player<Truth, Image, Plan> {
     let best = this.plan;
     let least = best ? total(best.plan, tick - best.from) : { value: Infinity, seconds: Infinity };
     least.value -= STEADY;
+    let tempting = least.seconds;
     for (const plan of game.plans(now)) {
       const result = total(plan, 0);
+      tempting = Math.min(tempting, result.seconds);
       if (result.value < least.value) [best, least] = [{ plan, from: tick }, result];
     }
-    if (least.seconds < this.hope.left - PATIENCE.progress) this.hope = { left: least.seconds, tick };
+    if (least.seconds < this.hope.left - PATIENCE.progress || least.seconds - tempting < PATIENCE.progress) this.hope = { left: least.seconds, tick };
     this.plan = best;
   }
 

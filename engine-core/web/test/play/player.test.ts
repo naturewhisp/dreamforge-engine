@@ -52,6 +52,11 @@ test('chi esita troppo prima o poi si butta, ma non subito', () => {
   assert.ok(truth.x >= 4);
 });
 
+test('dove non c’è niente da guadagnare la prudenza non si consuma', () => {
+  // Sopravvivere e basta: l'esperto non deve stancarsi di stare attento.
+  assert.ok(hits(EXPERT, HARD) <= 0.2, `${hits(EXPERT, HARD)} colpi`);
+});
+
 test('stesso seme, stessa partita', () => {
   assert.deepEqual(withLimits(waves(100, HARD), NOVICE, 7), withLimits(waves(100, HARD), NOVICE, 7));
 });

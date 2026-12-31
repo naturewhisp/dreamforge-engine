@@ -4,8 +4,9 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { levelHash, playtest, replayPlay, type Level, type PlayRecord } from '@dreamforge/engine-web';
+import { levelHash, play, replayPlay, type Level, type PlayRecord } from '@dreamforge/engine-web';
 import { appendEvidence, knownEvidence, type Evidence } from '../../method/project.ts';
+import { profileOf } from '../../tools/play_alone.ts';
 import { readPlays } from '../../tools/play_files.ts';
 
 interface Register {
@@ -13,10 +14,13 @@ interface Register {
   sessions: { session: string; levels: { label: string; vote: number; predicted: number; score: number }[] }[];
   claims: { kind: 'che cosa' | 'perché'; said: string; right: boolean }[];
 }
-const TRIALS = 60;
+/** La versione dello strumento «dove si cade» che gioca con limiti umani. La prima, senza vista, è stata smentita. */
+const PLAYER = 2;
+/** Quante partite gioca il giocatore con limiti umani per dire dove si cade. */
+const ALONE = 30;
 
 /** `known` dice se una prova è già nel diario: rigiocarla e simularla da capo darebbe la stessa riga. */
-export function gather(game: string, archives: string[] = [], trials = TRIALS, known: (instrument: string, source: string) => boolean = () => false): Evidence[] {
+export function gather(game: string, archives: string[] = [], alone = ALONE, known: (instrument: string, source: string) => boolean = () => false): Evidence[] {
   const read = <T>(path: string): T => JSON.parse(readFileSync(join(game, path), 'utf8')) as T;
   const versions = read<{ label: string; level: Level }[]>('levels/versions.json');
   const trial = existsSync(join(game, 'levels/trial.json')) ? read<{ levels: { label: string; level: Level }[] }>('levels/trial.json').levels : [];
@@ -25,28 +29,32 @@ export function gather(game: string, archives: string[] = [], trials = TRIALS, k
   const { plays, sessions, claims } = read<Register>('playtests/register.json');
 
   const simulated = new Map<Level, Record<string, number>>();
-  /** Quante volte il giocatore simulato si aspetta di cadere a ogni passaggio, prima di riuscire. */
+  // Le partite usate per tarare il giocatore non possono anche giudicarlo.
+  const own = join(game, 'player.json');
+  const calibration = existsSync(own) ? read<{ calibrated_on: string }>('player.json').calibrated_on : null;
+  const taught = new Set(calibration ? readPlays(readFileSync(join(game, calibration), 'utf8')).records.map(({ record_id }) => record_id) : []);
+  /** Quante volte per partita il giocatore con limiti umani cade da ogni superficie. Mezza caduta sparsa ovunque: nessuno può dire «mai». */
   const expected = (level: Level): Record<string, number> => {
     if (!simulated.has(level)) {
-      const odds = (success: number) => Math.round((((1 - success) * trials + 0.5) / (success * trials + 0.5)) * 1000) / 1000;
-      simulated.set(level, Object.fromEntries(playtest(level, { seed: 99, trials }).edges.map(({ from, success_rate }) => [from, odds(success_rate)])));
+      const profile = profileOf(game, 'gioco');
+      const falls = Array.from({ length: alone }, (_, index) => play(level, { ...profile, seed: 5001 + index }).falls).flat();
+      const places = level.scene.entities.filter(({ semantic_class }) => semantic_class === 'platform').map(({ id }) => id);
+      simulated.set(level, Object.fromEntries(places.map((place) => [place, Math.round(((falls.filter((fall) => fall === place).length + 0.5) / alone) * 1000) / 1000])));
     }
     return simulated.get(level)!;
   };
-  const roof = (index: number) => `platform_${String(index).padStart(2, '0')}`;
   const evidence: Evidence[] = [];
   const replayed = (record: PlayRecord) => {
     const level = byHash.get(record.level_hash);
-    if (!level || (known('ripetibile', record.record_id) && known('simulato-dove', record.record_id))) return;
+    const judges = calibration !== null && !taught.has(record.record_id) && !known('simulato-dove', record.record_id);
+    if (!level || (known('ripetibile', record.record_id) && !judges)) return;
     const { problem, falls } = replayPlay(level, record);
     evidence.push({ instrument: 'ripetibile', source: record.record_id, ok: problem === null });
     const happened = [...new Set(falls.map(({ after }) => after))].filter((after): after is string => after !== null);
-    if (problem === null) evidence.push({ instrument: 'simulato-dove', source: record.record_id, places: expected(level), happened });
+    if (problem === null && judges) evidence.push({ instrument: 'simulato-dove', source: record.record_id, version: PLAYER, places: expected(level), happened });
   };
-  for (const play of plays) {
-    if ('file' in play) replayed(read<{ record: PlayRecord }>(join('playtests', play.file)).record);
-    else if (!known('simulato-dove', play.play)) evidence.push({ instrument: 'simulato-dove', source: play.play, places: expected(levels.get(play.label)!), happened: play.places.map(roof) });
-  }
+  // Le partite raccontate a voce e quelle dei piloti sono di prima della taratura: provano solo che si rigiocano.
+  for (const one of plays) if ('file' in one) { const { record } = read<{ record: PlayRecord }>(join('playtests', one.file)); taught.add(record.record_id); replayed(record); }
   for (const file of archives) readPlays(readFileSync(file, 'utf8')).records.forEach(replayed);
   for (const { session, levels: list } of sessions) {
     const pick = (field: 'vote' | 'predicted' | 'score') => Object.fromEntries(list.map((one) => [one.label, one[field]]));
@@ -58,5 +66,5 @@ export function gather(game: string, archives: string[] = [], trials = TRIALS, k
 
 if (process.argv[1]?.endsWith('collect.ts') && process.argv[2]) {
   const [, , game, ...archives] = process.argv;
-  console.log(`${appendEvidence(game!, gather(game!, archives, TRIALS, knownEvidence(game!)))} prove nuove nel diario di ${game}`);
+  console.log(`${appendEvidence(game!, gather(game!, archives, ALONE, knownEvidence(game!)))} prove nuove nel diario di ${game}`);
 }
