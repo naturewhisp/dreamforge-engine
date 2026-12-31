@@ -106,7 +106,7 @@ Gli agenti possono comunque **proporre** nuovi controlli in forma dichiarativa (
                                    
   +----------------------+     +----------------------------------+
   |  ENGINE              |     |  LAVAGNA (SQLite)                |
-  |  scena, delta, skill |     |  compiti, tentativi, decisioni,  |
+  |  scena, delta        |     |  compiti, tentativi, decisioni,  |
   |  verificatore        |     |  misure, conoscenza              |
   |  renderer            |     +----------------------------------+
   +----------------------+
@@ -315,7 +315,7 @@ Se servirà un secondo parere, dovrà venire da un modello di un'altra famiglia,
 
 - caricare e validare scene;
 - applicare delta atomici su una copia;
-- eseguire le skill geometriche;
+- eseguire le funzioni geometriche;
 - verificare vincoli e produrre il `VerificationReport`;
 - renderizzare gli snapshot;
 - funzionare da riga di comando, senza agenti.
@@ -332,14 +332,14 @@ I formati sono in `04_contratti_dati.md`.
 
 I due sono complementari: il verificatore garantisce la correttezza, il Critic valuta luce, occlusioni, composizione e aderenza alla richiesta. Esistono anche risultati più favorevoli ai VLM, con un accordo intorno all'87% su un altro benchmark [F7]. L'affidabilità del nostro Critic andrà quindi misurata, non presunta.
 
-### 5.3 Skill geometriche
+### 5.3 Funzioni geometriche
 
-I calcoli spaziali non spettano al modello. Le prime due skill arrivano subito:
+I calcoli spaziali non spettano al modello. Le prime due funzioni arrivano subito:
 
 1. `place_on_surface(entity, surface)`, in M0
 2. `resolve_penetration(entity_a, entity_b)`, in M1
 
-Seguono `align_to_grid`, `fit_inside`, `look_at`, `distribute_along`. Una skill è una funzione deterministica che si espande in operazioni semplici del contratto.
+Seguono `align_to_grid`, `fit_inside`, `look_at`, `distribute_along`. Sono deterministiche e si espandono in operazioni semplici del contratto, che le chiama ancora `call_skill` (ADR-045).
 
 ### 5.4 Simulazione di gioco e giocatore simulato
 
@@ -508,7 +508,8 @@ In ordine di costo crescente. Il metodo si sceglie con una gara, in base a che c
 | Livello | Che cosa cambia | Costo | Da quando |
 |---|---|---|---|
 | 1. Lezioni | brevi indicazioni recuperate per compiti simili | minimo | M4 |
-| 2. Skill | sequenze riutilizzabili di operazioni del contratto, senza codice libero | basso | M4 |
+| 2. Ricette | sequenze riutilizzabili di operazioni del contratto, senza codice libero | basso | M4 |
+| 2b. Skill | testi che insegnano un modo di lavorare, al massimo tre per ruolo (ADR-045) | basso | M2 a mano, M4 affinate |
 | 3. Controlli | nuove regole dichiarative che rendono la verifica più severa | basso | M4 |
 | 4. Prompt | versioni migliorate dei prompt di ruolo | medio | M4 |
 | 5. Adapter LoRA | pesi aggiuntivi del modello | alto | M5, opzionale |

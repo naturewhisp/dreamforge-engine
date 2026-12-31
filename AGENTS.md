@@ -34,6 +34,7 @@ Il vincolo hardware non è temporaneo: è parte del problema progettuale.
 - `npm run method [-- <progetto>] [--collect [archivio]]`: di quali strumenti ci si può fidare oggi, e che cosa conviene fare. I progetti sono in `method.projects.json`. **Da guardare prima di giustificare una modifica con un voto.**
 - `npm run race -- <progetto> [--starts 4] [--jobs 2]`: modo attuale contro sfidante (`method.json` del progetto); si interrompe e riprende. Con `--plan`, `--only` e `--collect` si divide su tante macchine; su GitHub lo fa `gara.yml`, a mano o con un push su `gara/<nome>` (ADR-037).
 - `npm run rules -- <progetto>`: le regole del progetto rispettano lo standard? `--new <cartella> <nome>` ne comincia uno.
+- `npm run skills [-- --accept <nome>]`: le skill in `.claude/skills/` sono in regola e non sono cambiate di nascosto? Le schede stanno in `skills.json` (ADR-045, proposta). **Prima di chiudere una modifica leggi `chiudi-modifica`; prima di toccare un `rules.json` leggi `scrivi-regola`.**
 - `npm run plays -- <livello> <partita>...`: rigioca le partite di persone, da file singoli o dall'archivio della pagina, e dice dove cadono.
 - `npm run autoplay -- <cartella del gioco> [--profile gioco] [--plays 40]`: fa giocare da solo il giocatore con limiti umani e dice quanto ci mette, quanto cade e dove (ADR-044). Si tara sulle partite di persone, in `player.json`.
 - `npm run film -- <livello o versions.json> --out <cartella>`: filma una partita e ne ricava fotogrammi e audio per chi deve giudicarla. Con `--video` salva anche il filmato, con `--play <partita>` filma quella di una persona.
@@ -64,11 +65,12 @@ Il codice TypeScript gira direttamente con Node, senza compilazione. Identificat
 ## Cartelle
 
 - `contracts/`: schemi, esempi, catalogo delle classi, suite di conformità.
-- `engine-core/`: scena, delta, skill geometriche, verificatore, renderer.
+- `engine-core/`: scena, delta, funzioni geometriche, verificatore, renderer.
 - `agent-runtime/`: kernel, ruoli, inferenza, ciclo dream.
 - `examples/`: scene minime riproducibili.
 - `benchmarks/`: suite `train` e `validation`, misure. La suite `holdout` sta fuori dal repository.
-- `method/`: il metodo: scommesse, gare, regole. **Non deve conoscere nessun mestiere**, e una prova lo controlla.
+- `.claude/skills/`: come si fanno le cose che si ripetono, per chi sviluppa.
+- `method/`: il metodo: scommesse, gare, regole, skill. **Non deve conoscere nessun mestiere**, e una prova lo controlla.
 - `adapters/`: traducono un mestiere per il metodo. `levels/` è quello dei livelli di gioco.
 - `tools/`: misura VRAM, validatore, report.
 - `docs/`: specifica, roadmap, ADR, contratti, fonti, ricerche, lezioni.
@@ -123,7 +125,7 @@ Questo repository contiene il generatore. **I giochi non si versionano qui**: og
 
 - LoRA o QLoRA sul modello principale: solo in M5, alle condizioni della roadmap. Per i giudizi ristretti è un concorrente come gli altri da M4 (ADR-027).
 - Engine nativo: solo se scatta una soglia dell'ADR-003.
-- MCP e A2A: solo in M7.
+- MCP e A2A dentro lo studio: solo in M7. Per chi sviluppa ci sono già i documenti (`studio`).
 - Zero-copy GPU, editor visuale, plugin marketplace, asset fotorealistici: fuori perimetro.
 
 ## Stile

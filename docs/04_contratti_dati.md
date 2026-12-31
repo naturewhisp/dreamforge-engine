@@ -166,9 +166,9 @@ sha256:206065beaf3fcd676fc977e91db99fe861d1c1428bc2846b77f399e8ed127f6e
 | `add_material` | `material` | aggiunge un materiale |
 | `add_light`, `set_light` | `light` | aggiunge o sostituisce una luce |
 | `add_camera`, `set_camera` | `camera` | aggiunge o sostituisce una camera |
-| `call_skill` | `skill_id`, `args` | esegue una skill geometrica dell'engine |
+| `call_skill` | `skill_id`, `args` | esegue una funzione geometrica dell'engine; il nome è rimasto quello di prima (ADR-045) |
 
-`call_skill` è la via preferita per posizionare oggetti. `place_on_surface(chair_01, floor_01)` evita al modello di calcolare `-0.35`. L'engine espande la skill in operazioni semplici e registra il risultato, così la transizione resta riproducibile anche se la skill cambia. La skill fa scendere l'oggetto dall'alto fino al contatto e ne aggiorna l'appoggio dichiarato. Con `x` e `z` si sceglie il punto, altrimenti si usa la posizione attuale.
+`call_skill` è la via preferita per posizionare oggetti. `place_on_surface(chair_01, floor_01)` evita al modello di calcolare `-0.35`. L'engine espande la funzione in operazioni semplici e registra il risultato, così la transizione resta riproducibile anche se la funzione cambia. La funzione fa scendere l'oggetto dall'alto fino al contatto e ne aggiorna l'appoggio dichiarato. Con `x` e `z` si sceglie il punto, altrimenti si usa la posizione attuale.
 
 `resolve_penetration(chair_01, table_01)` separa due oggetti che si compenetrano, con lo spostamento più breve che non crea altri difetti. Si muove il primo, insieme a ciò che ci poggia sopra. Se è affondato nel proprio appoggio risale; altrimenti si sposta di lato, senza perdere l'appoggio, urtare altro o uscire dai limiti. Se non c'è posto la skill fallisce e lo dice.
 

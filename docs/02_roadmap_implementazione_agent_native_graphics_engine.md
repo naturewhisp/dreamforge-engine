@@ -40,7 +40,7 @@ Fino all'MVP servono 12-20 settimane. Con il ciclo dream, 16-26. La versione 2.0
 
 1. Creare la struttura del repository.
 2. Scrivere i JSON Schema di `04_contratti_dati.md` con esempi validi e non validi.
-3. Implementare hash dello stato, applicazione dei delta e skill `place_on_surface`.
+3. Implementare hash dello stato, applicazione dei delta e funzione `place_on_surface`.
 4. Implementare i controlli `schema`, `bounds`, `class`, `support`, `penetration`, `scale`, con l'origine dei difetti.
 5. Creare il catalogo con una ventina di classi: dimensioni e appoggi ammessi.
 6. Creare il set sintetico: 20 scene di base, ognuna in versione corretta e con errori inseriti in modo programmato. Dieci servono a calibrare le tolleranze, dieci solo a verificare.
@@ -97,7 +97,7 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 3. ✔ Snapshot con le passate `rgb`, `depth`, `entity_id`: tre viste per una scena, fino a sette per un livello. Il Critic li riceve dal kernel.
 4. ✔ Critic simulato, che approva o rifiuta a comando.
 5. ✔ Il progettista consegna delta, e non livelli interi, come farà l'agente vero.
-6. ✔ Controllo `visibility` e skill `resolve_penetration`.
+6. ✔ Controllo `visibility` e funzione `resolve_penetration`.
 7. ✔ Partenze multiple: più cicli da semi diversi, si tiene il migliore.
 8. ✔ Controllo dei vicoli ciechi, bloccante, provato anche su livelli casuali con risposta nota.
 9. ✔ Protocollo delle prove con persone: livelli riservati, domande e soglie fissate prima (`08_protocollo_prove.md`), confermato.
@@ -131,8 +131,9 @@ Il JSON Schema dei controlli dichiarativi si scrive in M4, quando si fissa l'ele
 9. Far prevedere al Critic, prima della prova con persone, che cosa risponderanno e in quale punto si annoieranno (ADR-024).
 10. Tenere il documento di design di una pagina e confrontare i risultati con e senza una ricerca scritta prima (ADR-026).
 11. **Per prima cosa** giudicare su partite nuove il giocatore con limiti umani ([ricerca 006](ricerche/006_un_giocatore_che_vede.md), ADR-044), che prende il posto di quello smentito su dove si cade: finché non batte «si cade ugualmente dappertutto» nessuna modifica si giustifica solo con lui (ADR-032). Il secondo parere sui livelli «impossibili» è già collegato. Poi controllare ogni svolta su schermo verticale; poi far giocare l'agente a passi, con il gioco fermo mentre pensa (ADR-029).
-12. Il Producer: trasformare una frase della persona in una delle cinque cose di ADR-040. Esame: i messaggi veri di questo progetto e ciò che ne è nato.
-13. Provare inclinazione (prova `telecamera_001`, pronta: la pagina registra dove si guarda), svolte in verticale e un livello costruito a battiti ([ricerca 005](ricerche/005_vista_e_ritmo.md), ipotesi V1, V2 e M1). Poi la telecamera che all'atterraggio si gira da sola verso la meta dopo: chi gioca la gira a mano di continuo (ricerca 006, ipotesi V3).
+12. Una o due skill per ruolo, scelte dal kernel e scritte nel registro (ADR-045). Restano se, sugli stessi compiti, il modello locale lavora meglio con che senza.
+13. Il Producer: trasformare una frase della persona in una delle cinque cose di ADR-040. Esame: i messaggi veri di questo progetto e ciò che ne è nato.
+14. Provare inclinazione (prova `telecamera_001`, pronta: la pagina registra dove si guarda), svolte in verticale e un livello costruito a battiti ([ricerca 005](ricerche/005_vista_e_ritmo.md), ipotesi V1, V2 e M1). Poi la telecamera che all'atterraggio si gira da sola verso la meta dopo: chi gioca la gira a mano di continuo (ricerca 006, ipotesi V3).
 
 **Criteri di uscita**
 
@@ -187,7 +188,7 @@ Se la squadra non batte il singolo agente, si tiene la configurazione più sempl
 
 1. Misurare di nuovo la variabilità, con la configurazione uscita da M3.
 2. Tarare il ritmo tra sviluppo e apprendimento (ADR-043), a parità di tempo totale. Dreamer: rispondere alla domanda di ogni fase, rivivere le sorprese, variarle, immaginare soluzioni (ADR-025); diagnosi degli errori e lezioni. Si confronta la notte con e senza sogni strani, e si tengono solo se servono.
-3. Libreria di skill composte da operazioni del contratto.
+3. Ricette: sequenze di operazioni del contratto che si riusano. E skill affinate a forza di prove, con e senza (ADR-045).
 4. Controlli dichiarativi proposti dagli agenti.
 5. Challenger contro il verificatore.
 6. Evoluzione dei prompt, in gara con gli altri metodi adatti a ciò che si impara (ADR-027).

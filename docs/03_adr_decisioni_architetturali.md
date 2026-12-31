@@ -54,6 +54,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 042 | Quando si crea, quando si sogna, quando ci si ferma | Accettata, corretta dalla 043 |
 | 043 | Si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa | Accettata |
 | 044 | Il gioco gioca sé stesso, con limiti umani | Accettata |
+| 045 | Le skill insegnano, il kernel governa | Proposta |
 
 ---
 
@@ -1235,3 +1236,43 @@ Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrim
 **Limiti.** Una persona, un gioco, un dispositivo. Una partita costa circa 5 secondi di calcolo contro i pochi centesimi di quello di prima: il voto automatico continua a usare il vecchio, e questo si chiama per le domande che contano. Conosce la strada, e se ne accorge solo in ritardo.
 
 **Alternative.** Addestrare una rete a giocare: impara a vincere, non a sbagliare come una persona, e si rifà a ogni cambio di regole. Un modello linguistico che gioca: troppo lento per un salto di 0,75 secondi. Tarare ancora quello di prima: non vede, quindi non può sbagliare perché ha visto male, ed è così che si sbaglia.
+
+---
+
+## ADR-045: le skill insegnano, il kernel governa
+
+**Stato:** Proposta il 2026-12-31. Precisa ADR-004 (MCP) e ADR-014 (scala dei miglioramenti).
+
+**Contesto.** Il responsabile del progetto propone di dare all'harness una serie di skill e di server MCP, nostri o di altri, per strutturare e governare meglio la squadra. Una skill, nel formato comune [F75], è una cartella con un testo che spiega come si fa una cosa; l'agente la legge quando gli serve. Le prove dicono tre cose:
+
+- **Aiutano, soprattutto i piccoli.** In media +16 punti. Un modello piccolo con le skill supera uno grande senza: 27,7% contro 22,0% [F70]. Noi abbiamo 12 GB.
+- **Poche e brevi.** Con due o tre il guadagno è di 18,6 punti, con quattro o più di 5,9. Quelle «complete» peggiorano il lavoro, e 16 compiti su 84 vanno peggio con una skill che senza [F70].
+- **Scritte dal modello e basta non servono; affinate a forza di prove sì**, fino a superare quelle scritte da persone [F70, F71].
+
+**Decisione.**
+
+1. **Una skill è un consiglio.** Chi lavora può non seguirla. Ruoli, permessi e veti restano nel kernel e nel verificatore. Una skill che chiede permessi da sola (`allowed-tools`) non passa.
+2. **Tre parole per tre cose**, che finora si chiamavano tutte «skill»:
+
+| Parola | Che cos'è | Dove |
+|---|---|---|
+| **funzione geometrica** | un calcolo del motore, come `place_on_surface` | nel contratto si chiama ancora `call_skill`: cambiarlo renderebbe illeggibili i registri già scritti. Si rinomina alla prima versione incompatibile del contratto |
+| **ricetta** | una sequenza riutilizzabile di operazioni del contratto | M4, scala di ADR-014 |
+| **skill** | un testo che insegna un modo di lavorare | `SKILL.md`, da oggi |
+
+3. **Ogni skill ha una scheda in `skills.json`**: per chi è, da dove viene, quale versione, quale errore osservato la rende utile, che cosa la smentirebbe, quali prove ha vinto. `npm run skills` controlla ciò che una macchina può controllare, e i test lo rifanno a ogni modifica.
+4. **Non cambia di nascosto.** La scheda contiene l'impronta della cartella. Una virgola diversa e il controllo fallisce; accettare il cambiamento (`--accept`) alza la versione, **azzera le prove vinte** e la rimette in prova.
+5. **Quelle di altri sono codice sconosciuto.** Su 31.132 skill pubbliche il 26% aveva almeno una vulnerabilità, e chi le scrive per rubare dati esiste davvero [F72]. Quindi: si copiano da un commit preciso, con licenza; qualcuno le legge per intero e scrive che cosa ha trovato; si prende il testo, non i programmi; niente caratteri invisibili né commenti nascosti. Le nostre seguono le stesse regole, tranne la lettura.
+6. **Restano in uso solo se vincono.** Nascono «in prova». Passano a «in uso» dopo un confronto con e senza, sugli stessi compiti. Chi perde va tra le ritirate, con il motivo.
+7. **Al massimo tre per ruolo.** Nello studio interno le sceglie il kernel, come già fa con le regole, e il registro scrive quali c'erano in ogni tentativo. Da M2.
+8. **MCP: pochi, e solo per chi sviluppa.** Dentro lo studio si resta alle chiamate dirette (ADR-004): la sola descrizione di uno strumento occupa 200-500 token, e con molti strumenti i modelli piccoli scelgono male [F73]. Per chi sviluppa: i documenti (`studio`, c'è già), poi il gioco (provare, far giocare, filmare) e la musica di Cymatica, ognuno sopra un comando che esiste. Uno di altri si collega solo con un compito preciso, a versione fissa, con il minimo dei permessi.
+
+**Skill o regola?** Una **regola** dice che cosa deve risultare, e una macchina la può spesso controllare. Una **skill** dice come ci si arriva. Se qualcosa si può controllare da soli non va in una skill: si automatizza.
+
+**Dove stanno.** In `.claude/skills/`, perché Claude Code legge solo lì; diversi altri strumenti cercano in `.agents/skills/` [F75]. Una copia nei due posti finirebbe per divergere, e i collegamenti tra cartelle su Windows danno problemi. `AGENTS.md` indica la cartella a tutti gli altri.
+
+**Le prime due**, per chi sviluppa, ricavate da ciò che era già scritto e da errori fatti davvero qui: `chiudi-modifica` e `scrivi-regola`. **Sono in prova:** nessun agente le ha ancora usate in un confronto. Il confronto si fa così: gli stessi compiti con e senza, almeno cinque volte ciascuno; per la prima, modifiche con una dimenticanza dentro, e si conta chi se ne accorge; per la seconda, osservazioni vere, e si conta quante regole passano `npm run rules` al primo colpo.
+
+**Limiti.** Le prove citate riguardano agenti da terminale con modelli commerciali, non un modello locale che progetta livelli. I limiti di 500 parole e tre skill per ruolo sono *valori iniziali*. Il controllo non capisce il testo: una skill cattiva scritta in chiaro la ferma solo chi la legge. L'effetto sullo studio si misura con il modello vero, in M2.
+
+**Alternative.** Mettere tutto in `AGENTS.md`: si legge sempre per intero, anche quando non serve, e i file lunghi in media non aiutano [F58]. Installare una raccolta pubblica: molte skill insieme, scritte per altri, senza sapere quali servono. Governare con le skill: chi governa non può essere un consiglio.
