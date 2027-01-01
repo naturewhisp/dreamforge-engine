@@ -1,7 +1,7 @@
 /** Le skill: si sa da dove vengono, non cambiano di nascosto, e restano in uso solo se servono (ADR-045). */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -121,6 +121,4 @@ test('le skill di questo progetto sono in regola, e il comando lo dice', () => {
   const { status, stdout } = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', 'method/skills_cli.ts'], { cwd: here, encoding: 'utf8' });
   assert.match(stdout, /In regola/);
   assert.equal(status, 0);
-  const { skills } = JSON.parse(readFileSync(join(here, 'skills.json'), 'utf8')) as { skills: { name: string }[] };
-  assert.ok(skills.length >= 2);
 });

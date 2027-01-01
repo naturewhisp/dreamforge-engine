@@ -25,18 +25,6 @@ test('le regole di ogni progetto rispettano lo standard, esempi misurati compres
   }
 });
 
-test('l’esempio che la skill «scrivi-regola» fa copiare è una regola che passa', () => {
-  const page = readFileSync(join(root, '.claude/skills/scrivi-regola/SKILL.md'), 'utf8').replaceAll('\r\n', '\n');
-  const sample = JSON.parse(/```json\n([\s\S]*?)```/.exec(page)![1]!) as object;
-  const real = join(root, 'examples/tetti-al-tramonto');
-  const copy = join(folder, 'esempio');
-  cpSync(real, copy, { recursive: true, filter: (path) => !/[\\/](dist|music|playtests)$/.test(path) });
-  const rules = JSON.parse(readFileSync(join(real, 'rules.json'), 'utf8')) as object;
-  writeFileSync(join(copy, 'rules.json'), JSON.stringify({ ...rules, rules: [sample], retired: [] }));
-  const { status, stdout, stderr } = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', 'method/rules_cli.ts', copy], { cwd: root, encoding: 'utf8' });
-  assert.equal(status, 0, `${stdout}${stderr}`);
-});
-
 test('dalle partite vere: gli strumenti sono in prova, e raccogliere due volte non cambia niente', () => {
   const game = join(folder, 'gioco');
   cpSync(join(root, 'examples/tetti-al-tramonto'), game, { recursive: true, filter: (path) => !/dist|music|evidence\.jsonl$/.test(path) });

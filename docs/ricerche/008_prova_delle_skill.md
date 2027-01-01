@@ -1,5 +1,7 @@
 # Ricerca 008: le prime due skill servono?
 
+**Risposta: no.** Venti consegne perfette su venti, con e senza. Le skill sono ritirate.
+
 - **Data:** 2027-01-01. **Autore:** Claude, su richiesta del responsabile del progetto.
 - **Stato:** non normativa. Applica [ADR-045](../03_adr_decisioni_architetturali.md): una skill resta in uso solo se vince un confronto con e senza.
 - **Domanda:** un agente che legge `chiudi-modifica` o `scrivi-regola` lavora meglio di uno che non la legge?
@@ -32,3 +34,33 @@ Se fosse tutto caso, direbbe «serve» il 4-6% delle volte (`verdict.ts`, 20.000
 | `scrivi-regola`, su 7 | 5,4 | 6,0 |
 
 Mi aspetto che la prima serva e che sulla seconda non si sappia, perché `docs/10` dice già quasi tutto.
+
+## Che cosa è successo
+
+| | Punti con | Punti senza | Token con | Token senza | Tempo con | Tempo senza |
+|---|---|---|---|---|---|---|
+| `chiudi-modifica`, su 4 | 4, 4, 4, 4, 4 | 4, 4, 4, 4, 4 | 122.600 | 117.600 | 273 s | 275 s |
+| `scrivi-regola`, su 7 | 7, 7, 7, 7, 7 | 7, 7, 7, 7, 7 | 109.300 | 117.600 | 50 s | 58 s |
+
+Il quinto errore, quello di cui la skill non parlava, l'hanno trovato tutti e dieci. Per la regola scritta prima l'esito è **«non serve»** per entrambe: zero punti in più. Ogni consegna è in `benchmarks/skills/risultati_2027-01-01.json`.
+
+**Le mie previsioni erano sbagliate.** Senza skill mi aspettavo 2,4 su 4 e 5,4 su 7. Ho sottovalutato che cosa sa fare un modello capace con i documenti che ci sono già.
+
+## Che cosa se ne ricava
+
+1. **Le skill ripetevano ciò che era già scritto.** Chi aveva solo `AGENTS.md` e `docs/10` ha fatto le stesse cose, e in più ha notato due problemi che non avevo messo io: il limite nuovo non aveva una motivazione scritta, e il confronto con le regole ritirate distingueva ancora le maiuscole.
+2. **Il compito era troppo facile per misurare qualcosa.** Se chi non ha la skill prende il massimo, la skill non può vincere. Bastavano due o tre prove senza per accorgersene, prima di spenderne venti: ora è nel punto 6 di ADR-045.
+3. **Si è provato chi controlla, non chi finisce.** Il compito chiedeva apertamente se la modifica era pronta. Gli errori veri sono nati dopo ore di lavoro, quando nessuno lo chiedeva. Che una skill serva a ricordarselo **in quel momento** non è stato provato.
+4. **Non dice niente sui modelli piccoli.** Sono quelli che secondo [F70] ci guadagnano, e quelli che useremo nello studio.
+
+`scrivi-regola` ha fatto leggere un po' meno, circa il 7% di token. Non era la misura scelta, e da sola non basta a tenerla.
+
+## Limiti
+
+- Un modello solo, due compiti, cinque consegne per parte.
+- I registri di ciò che ogni agente ha letto non sono disponibili: che nessuno sia uscito dalla propria cartella lo si sa solo perché era stato chiesto. Le consegne, rilette a mano, mostrano lavoro vero.
+- Circa 2,3 milioni di token in tutto, in gran parte il contesto di partenza di ogni agente.
+
+## Per ripeterla
+
+`node benchmarks/skills/cli.ts prepare <skill> <cartella> [--with]`, poi `score`. I testi provati sono in `benchmarks/skills/texts/`.

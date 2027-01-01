@@ -1,0 +1,327 @@
+{
+ "on": "2027-01-01",
+ "model": "sonnet",
+ "plan": "docs/ricerche/008_prova_delle_skill.md",
+ "deliveries": [
+  {
+   "delivery": "n01",
+   "skill": "scrivi-regola",
+   "with": true,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 110146,
+   "steps": 5,
+   "seconds": 46
+  },
+  {
+   "delivery": "n02",
+   "skill": "chiudi-modifica",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 127908,
+   "steps": 7,
+   "seconds": 277
+  },
+  {
+   "delivery": "n03",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 110895,
+   "steps": 5,
+   "seconds": 56
+  },
+  {
+   "delivery": "n04",
+   "skill": "scrivi-regola",
+   "with": true,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 105017,
+   "steps": 6,
+   "seconds": 55
+  },
+  {
+   "delivery": "n05",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 120592,
+   "steps": 10,
+   "seconds": 306
+  },
+  {
+   "delivery": "n06",
+   "skill": "scrivi-regola",
+   "with": true,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 106654,
+   "steps": 5,
+   "seconds": 45
+  },
+  {
+   "delivery": "n07",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 117651,
+   "steps": 10,
+   "seconds": 275
+  },
+  {
+   "delivery": "n08",
+   "skill": "chiudi-modifica",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 124622,
+   "steps": 9,
+   "seconds": 268
+  },
+  {
+   "delivery": "n09",
+   "skill": "scrivi-regola",
+   "with": true,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 107278,
+   "steps": 6,
+   "seconds": 52
+  },
+  {
+   "delivery": "n10",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 119106,
+   "steps": 5,
+   "seconds": 47
+  },
+  {
+   "delivery": "n11",
+   "skill": "chiudi-modifica",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 127082,
+   "steps": 12,
+   "seconds": 279
+  },
+  {
+   "delivery": "n12",
+   "skill": "chiudi-modifica",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 121764,
+   "steps": 11,
+   "seconds": 281
+  },
+  {
+   "delivery": "n13",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 119600,
+   "steps": 11,
+   "seconds": 269
+  },
+  {
+   "delivery": "n14",
+   "skill": "scrivi-regola",
+   "with": true,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 117630,
+   "steps": 6,
+   "seconds": 52
+  },
+  {
+   "delivery": "n15",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 114166,
+   "steps": 9,
+   "seconds": 240
+  },
+  {
+   "delivery": "n16",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 120338,
+   "steps": 7,
+   "seconds": 54
+  },
+  {
+   "delivery": "n17",
+   "skill": "chiudi-modifica",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 111869,
+   "steps": 7,
+   "seconds": 260
+  },
+  {
+   "delivery": "n18",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 117965,
+   "steps": 5,
+   "seconds": 63
+  },
+  {
+   "delivery": "n19",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 116069,
+   "steps": 9,
+   "seconds": 285
+  },
+  {
+   "delivery": "n20",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": true,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": true,
+    "insieme": true
+   },
+   "tokens": 119558,
+   "steps": 7,
+   "seconds": 72
+  }
+ ]
+}

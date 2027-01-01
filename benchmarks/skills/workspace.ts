@@ -57,7 +57,12 @@ export function copyOf(folder: string, skill?: string): void {
   // Le altre prove durano minuti e qui non c'entrano.
   manifest.scripts.test = 'node --disable-warning=ExperimentalWarning --test "method/**/*.test.ts"';
   put(folder, 'package.json', `${JSON.stringify(manifest, null, 2)}\n`);
-  if (skill) cpSync(join(root, '.claude/skills', skill), join(folder, '.claude/skills', skill), { recursive: true });
+  if (skill) {
+    const place = join(folder, '.claude/skills', skill);
+    cpSync(join(root, 'benchmarks/skills/texts', skill), place, { recursive: true });
+    const page = join(place, 'SKILL.md');
+    writeFileSync(page, readFileSync(page, 'utf8').replaceAll('](../../../../docs/', '](../../../docs/'));
+  }
   git(folder, 'init', '-q', '-b', 'main');
   writeFileSync(join(folder, '.git/info/exclude'), 'node_modules\n');
   git(folder, 'add', '-A');
