@@ -28,34 +28,40 @@ export function gather(game: string, archives: string[] = [], alone = ALONE, kno
   const byHash = new Map([...levels.values()].map((level) => [levelHash(level), level]));
   const { plays, sessions, claims } = read<Register>('playtests/register.json');
 
-  const simulated = new Map<Level, Record<string, number>>();
+  const simulated = new Map<string, Record<string, number>>();
   // Le partite usate per tarare il giocatore non possono anche giudicarlo.
   const own = join(game, 'player.json');
   const calibration = existsSync(own) ? read<{ calibrated_on: string }>('player.json').calibrated_on : null;
   const taught = new Set(calibration ? readPlays(readFileSync(join(game, calibration), 'utf8')).records.map(({ record_id }) => record_id) : []);
   /** Quante volte per partita il giocatore con limiti umani cade da ogni superficie. Mezza caduta sparsa ovunque: nessuno può dire «mai». */
-  const expected = (level: Level): Record<string, number> => {
-    if (!simulated.has(level)) {
+  const expected = (level: Level, tilt?: number): Record<string, number> => {
+    const view = `${levelHash(level)} ${tilt ?? 'di oggi'}`;
+    if (!simulated.has(view)) {
       const profile = profileOf(game, 'gioco');
-      const falls = Array.from({ length: alone }, (_, index) => play(level, { ...profile, seed: 5001 + index }).falls).flat();
+      const falls = Array.from({ length: alone }, (_, index) => play(level, { ...profile, seed: 5001 + index, ...(tilt === undefined ? {} : { tilt }) }).falls).flat();
       const places = level.scene.entities.filter(({ semantic_class }) => semantic_class === 'platform').map(({ id }) => id);
-      simulated.set(level, Object.fromEntries(places.map((place) => [place, Math.round(((falls.filter((fall) => fall === place).length + 0.5) / alone) * 1000) / 1000])));
+      simulated.set(view, Object.fromEntries(places.map((place) => [place, Math.round(((falls.filter((fall) => fall === place).length + 0.5) / alone) * 1000) / 1000])));
     }
-    return simulated.get(level)!;
+    return simulated.get(view)!;
   };
   const evidence: Evidence[] = [];
-  const replayed = (record: PlayRecord) => {
+  const replayed = (record: PlayRecord, tilt?: number) => {
     const level = byHash.get(record.level_hash);
     const judges = calibration !== null && !taught.has(record.record_id) && !known('simulato-dove', record.record_id);
     if (!level || (known('ripetibile', record.record_id) && !judges)) return;
     const { problem, falls } = replayPlay(level, record);
     evidence.push({ instrument: 'ripetibile', source: record.record_id, ok: problem === null });
     const happened = [...new Set(falls.map(({ after }) => after))].filter((after): after is string => after !== null);
-    if (problem === null && judges) evidence.push({ instrument: 'simulato-dove', source: record.record_id, version: PLAYER, places: expected(level), happened });
+    if (problem === null && judges) evidence.push({ instrument: 'simulato-dove', source: record.record_id, version: PLAYER, places: expected(level, tilt), happened });
   };
   // Le partite raccontate a voce e quelle dei piloti sono di prima della taratura: provano solo che si rigiocano.
   for (const one of plays) if ('file' in one) { const { record } = read<{ record: PlayRecord }>(join('playtests', one.file)); taught.add(record.record_id); replayed(record); }
-  for (const file of archives) readPlays(readFileSync(file, 'utf8')).records.forEach(replayed);
+  for (const file of archives) {
+    const { records, plays: archived } = readPlays(readFileSync(file, 'utf8'));
+    // Dove si cade dipende da quanto si guarda dall'alto: si prevede con la vista che aveva chi giocava.
+    const tilts = new Map(archived.map(({ record, gaze }) => [record.record_id, gaze?.tilt]));
+    for (const record of records) replayed(record, tilts.get(record.record_id));
+  }
   for (const { session, levels: list } of sessions) {
     const pick = (field: 'vote' | 'predicted' | 'score') => Object.fromEntries(list.map((one) => [one.label, one[field]]));
     evidence.push({ instrument: 'voto-ordine', source: session, guess: pick('score'), truth: pick('vote') }, { instrument: 'modello-ordine', source: session, guess: pick('predicted'), truth: pick('vote') });

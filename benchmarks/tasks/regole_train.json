@@ -1,0 +1,669 @@
+{
+ "suite": "train",
+ "solver": "regole",
+ "seeds": 5,
+ "total": {
+  "tasks": 50,
+  "accepted": 0.78,
+  "applicable_first": 1,
+  "recovered": 0.31,
+  "attempts": 2.34,
+  "by_kind": {
+   "non si finisce": {
+    "tasks": 5,
+    "accepted": 0,
+    "recovered": 0
+   },
+   "difetto": {
+    "tasks": 10,
+    "accepted": 0.9,
+    "recovered": 0.9
+   },
+   "troppo facile": {
+    "tasks": 5,
+    "accepted": 1,
+    "recovered": 0.08
+   },
+   "monotono": {
+    "tasks": 5,
+    "accepted": 0.8,
+    "recovered": 0.02
+   },
+   "senza premi": {
+    "tasks": 5,
+    "accepted": 1,
+    "recovered": 0.5
+   },
+   "vicolo cieco": {
+    "tasks": 5,
+    "accepted": 0.2,
+    "recovered": 0.2
+   },
+   "troppo difficile": {
+    "tasks": 5,
+    "accepted": 1,
+    "recovered": 0.29
+   },
+   "troppo corto": {
+    "tasks": 5,
+    "accepted": 1,
+    "recovered": 0.12
+   },
+   "non si vede": {
+    "tasks": 5,
+    "accepted": 1,
+    "recovered": 0.11
+   }
+  }
+ },
+ "outcomes": [
+  {
+   "task_id": "train_faro_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_04 urta platform_05 lungo la corsa",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08"
+   ],
+   "seconds": 5.3
+  },
+  {
+   "task_id": "train_faro_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 1,
+   "why": [],
+   "seconds": 6.2
+  },
+  {
+   "task_id": "train_faro_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.16,
+   "why": [],
+   "seconds": 3.8
+  },
+  {
+   "task_id": "train_faro_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.03,
+   "why": [],
+   "seconds": 3.7
+  },
+  {
+   "task_id": "train_faro_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 4,
+   "recovered": 0.51,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 10.9
+  },
+  {
+   "task_id": "train_serra_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo"
+   ],
+   "seconds": 43.8
+  },
+  {
+   "task_id": "train_serra_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 1,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 33.7
+  },
+  {
+   "task_id": "train_serra_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.13,
+   "why": [],
+   "seconds": 22.4
+  },
+  {
+   "task_id": "train_serra_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.21,
+   "why": [],
+   "seconds": 7.5
+  },
+  {
+   "task_id": "train_serra_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.15,
+   "why": [],
+   "seconds": 15.4
+  },
+  {
+   "task_id": "train_faro_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08, platform_09",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08"
+   ],
+   "seconds": 2.8
+  },
+  {
+   "task_id": "train_faro_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q3_regression"
+   ],
+   "seconds": 14.3
+  },
+  {
+   "task_id": "train_faro_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.07,
+   "why": [],
+   "seconds": 3.7
+  },
+  {
+   "task_id": "train_faro_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.03,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 5.1
+  },
+  {
+   "task_id": "train_faro_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.5,
+   "why": [],
+   "seconds": 5.2
+  },
+  {
+   "task_id": "train_serra_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 4,
+   "recovered": 1,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_11 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo"
+   ],
+   "seconds": 41.5
+  },
+  {
+   "task_id": "train_serra_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 1,
+   "why": [],
+   "seconds": 19.5
+  },
+  {
+   "task_id": "train_serra_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.25,
+   "why": [],
+   "seconds": 20.6
+  },
+  {
+   "task_id": "train_serra_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.02,
+   "why": [],
+   "seconds": 7.3
+  },
+  {
+   "task_id": "train_serra_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.03,
+   "why": [],
+   "seconds": 15.1
+  },
+  {
+   "task_id": "train_faro_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08"
+   ],
+   "seconds": 2.7
+  },
+  {
+   "task_id": "train_faro_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 1,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 9.4
+  },
+  {
+   "task_id": "train_faro_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.02,
+   "why": [],
+   "seconds": 3.5
+  },
+  {
+   "task_id": "train_faro_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 4,
+   "recovered": 0.02,
+   "why": [
+    "Q4_no_gain",
+    "Q2_blocked: penetration.depth: goal_01, hazard_17",
+    "Q4_no_gain"
+   ],
+   "seconds": 5.2
+  },
+  {
+   "task_id": "train_faro_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.48,
+   "why": [],
+   "seconds": 5.5
+  },
+  {
+   "task_id": "train_serra_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo"
+   ],
+   "seconds": 37.4
+  },
+  {
+   "task_id": "train_serra_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 1,
+   "why": [
+    "Q3_regression",
+    "Q4_no_gain"
+   ],
+   "seconds": 33
+  },
+  {
+   "task_id": "train_serra_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.51,
+   "why": [],
+   "seconds": 28.4
+  },
+  {
+   "task_id": "train_serra_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.1,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 7.7
+  },
+  {
+   "task_id": "train_serra_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.12,
+   "why": [
+    "Q2_blocked: penetration.depth: ledge_17, platform_15",
+    "Q4_no_gain"
+   ],
+   "seconds": 20.2
+  },
+  {
+   "task_id": "train_faro_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: penetration.depth: goal_01, hazard_17",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08"
+   ],
+   "seconds": 2.5
+  },
+  {
+   "task_id": "train_faro_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 4,
+   "recovered": 1,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q2_blocked: support.presence: hazard_01"
+   ],
+   "seconds": 9.4
+  },
+  {
+   "task_id": "train_faro_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.05,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 4.4
+  },
+  {
+   "task_id": "train_faro_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.02,
+   "why": [],
+   "seconds": 3.5
+  },
+  {
+   "task_id": "train_faro_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.5,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 8.5
+  },
+  {
+   "task_id": "train_serra_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo"
+   ],
+   "seconds": 45.8
+  },
+  {
+   "task_id": "train_serra_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 1,
+   "why": [],
+   "seconds": 19.9
+  },
+  {
+   "task_id": "train_serra_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.05,
+   "why": [],
+   "seconds": 20.9
+  },
+  {
+   "task_id": "train_serra_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.12,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 9.3
+  },
+  {
+   "task_id": "train_serra_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.05,
+   "why": [],
+   "seconds": 16.4
+  },
+  {
+   "task_id": "train_faro_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08",
+    "Q2_blocked: platform_17 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06, platform_07, platform_08"
+   ],
+   "seconds": 2.6
+  },
+  {
+   "task_id": "train_faro_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 1,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 7.6
+  },
+  {
+   "task_id": "train_faro_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.08,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 4.4
+  },
+  {
+   "task_id": "train_faro_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q3_regression",
+    "Q4_no_gain"
+   ],
+   "seconds": 6.9
+  },
+  {
+   "task_id": "train_faro_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.5,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 6.8
+  },
+  {
+   "task_id": "train_serra_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_10 non si arriva più al traguardo"
+   ],
+   "seconds": 37.8
+  },
+  {
+   "task_id": "train_serra_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 1,
+   "why": [],
+   "seconds": 19.8
+  },
+  {
+   "task_id": "train_serra_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.51,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 46.2
+  },
+  {
+   "task_id": "train_serra_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.14,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 7.6
+  },
+  {
+   "task_id": "train_serra_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.18,
+   "why": [
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: platform_00, platform_01, platform_02"
+   ],
+   "seconds": 72
+  }
+ ]
+}

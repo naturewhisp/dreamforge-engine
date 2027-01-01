@@ -25,7 +25,7 @@ test('le regole di ogni progetto rispettano lo standard, esempi misurati compres
   }
 });
 
-test('dalle partite vere: gli strumenti sono in prova, e raccogliere due volte non cambia niente', () => {
+test('dalle partite vere: gli strumenti sono in prova, tranne i nostri «perché», smentiti, e raccogliere due volte non cambia niente', () => {
   const game = join(folder, 'gioco');
   cpSync(join(root, 'examples/tetti-al-tramonto'), game, { recursive: true, filter: (path) => !/dist|music|evidence\.jsonl$/.test(path) });
   const evidence = gather(game, [], 12);
@@ -33,7 +33,7 @@ test('dalle partite vere: gli strumenti sono in prova, e raccogliere due volte n
   assert.equal(appendEvidence(game, evidence), 0);
   assert.ok(!gather(game, [], 12, knownEvidence(game)).some(({ instrument }) => instrument === 'ripetibile'), 'ciò che si sa già non si rigioca da capo');
   const state = Object.fromEntries(readings(openProject(game)).map((reading) => [reading.id, reading.state]));
-  assert.deepEqual(state, { 'simulato-dove': 'in prova', 'voto-ordine': 'in prova', 'modello-ordine': 'in prova', 'che-cosa': 'in prova', perche: 'in prova', ripetibile: 'convalidato' });
+  assert.deepEqual(state, { 'simulato-dove': 'in prova', 'voto-ordine': 'in prova', 'modello-ordine': 'in prova', 'che-cosa': 'in prova', perche: 'smentito', ripetibile: 'convalidato' });
 });
 
 test('il giocatore con limiti umani è giudicato solo da partite che non ha usato per imparare', () => {
@@ -48,6 +48,20 @@ test('il giocatore con limiti umani è giudicato solo da partite che non ha usat
   const [judged, ...rest] = where(fresh);
   assert.deepEqual([judged!.source, judged!.version, rest.length], [`${old}n`, 2, 0]);
   assert.ok(Object.values((judged as unknown as { places: Record<string, number> }).places).every((share) => share > 0), 'nessuno può dire «mai»');
+});
+
+test('dove si cade si prevede con la vista di quella partita, non con quella di oggi', () => {
+  const game = join(root, 'examples/tetti-al-tramonto');
+  const [first] = readFileSync(join(game, 'playtests/archivio_2026-12-31.jsonl'), 'utf8').split('\n');
+  const one = JSON.parse(first!) as { data: { record: { record_id: string }; gaze?: unknown } };
+  const places = (id: string, tilt: number) => {
+    one.data.record.record_id = id;
+    one.data.gaze = { tilt, looks: [] };
+    const file = join(folder, `${id}.jsonl`);
+    writeFileSync(file, JSON.stringify(one));
+    return (gather(game, [file], 4).find(({ instrument }) => instrument === 'simulato-dove') as unknown as { places: Record<string, number> }).places;
+  };
+  assert.notDeepEqual(places('vista_bassa', 0.3), places('vista_alta', 1.1));
 });
 
 test('una partenza della gara dà un numero, e i semi riservati alle persone si saltano', () => {

@@ -44,6 +44,27 @@ A 36° la profondità si legge un quarto meglio, e un tetto a 16 m resta nell'in
 
 La telecamera non fa parte delle regole del gioco: cambiarla non invalida le partite registrate. Manca però un dato: la pagina non registrava dove si guarda. **Aggiunto il 2026-12-31**, insieme a una prova a turni con due inclinazioni (`telecamera_001`, protocollo in docs/08, §7).
 
+### Com'è andata la prova (2027-01-01)
+
+Nove partite, dallo stesso computer. Chi ha giocato ha detto la sua **prima** di conoscere i numeri.
+
+| | 27° | 36° |
+|---|---:|---:|
+| Metri oltre gli spuntoni, **la misura che decide** | 1,27 | 0,85 |
+| Cadute e spuntoni a partita | 1,0 | 0,5 |
+| Tempo | 42,5 s | 40,6 s |
+| «Ho giocato meglio con», «preferisco» | | **36°** |
+
+**La regola dà ragione a 27°,** 5,2 a 1, quattro coppie su quattro. Era la vista in uso, quindi non cambia niente. L'ipotesi V1 è smentita: da 36° gli spuntoni presi saltando non calano, sono 2 contro 0.
+
+**Ma avevo scelto male la misura.** Più margine dagli spuntoni vuol dire atterrare più avanti, cioè più vicino al bordo opposto: chi vede bene può saltare **quanto basta**. Da 36° la persona ha lasciato meno margine, è caduta la metà delle volte, è stata più veloce e si è trovata meglio. Il margine dice come si salta, non se si salta bene. In più il verdetto è fragile: metà del vantaggio nasce dal solo tetto 3, e senza quello non ci sarebbe.
+
+Non cambio la regola dopo aver visto i risultati. Ne nasce un'ipotesi nuova:
+
+- **Ipotesi V5:** da 36° si finisce prima e si cade meno. *Smentita se*, in una prova nuova decisa dal tempo a partita, 36° non vince 5 a 1. Le nove partite di oggi non contano: è da lì che viene.
+- **I nostri «perché» sono smentiti.** Era la quarta spiegazione registrata, e la quarta sbagliata: 39 a 1 contro. Prevediamo discretamente che cosa succede, non il motivo. Da oggi davanti a un difetto se ne scrivono due diverse, e decide una prova.
+- **Lezione per il metodo:** prima di sigillare una misura, chiedersi se chi gioca *bene* la farebbe salire. Se può scendere anche giocando meglio, non decide.
+
 ## Il ritmo
 
 Si salta ogni 1,6-2,0 secondi in media, ma da 0,9 a 6,5 tra un salto e l'altro. Nessun battito fisso spiega i salti meglio del caso: rimescolando gli intervalli si trova di meglio dal 10 al 94% delle volte. Quindi una musica messa sopra **questo** livello non può scandire i salti.

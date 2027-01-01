@@ -93,6 +93,8 @@ Serve a scegliere tra due modi di fare la stessa cosa quando non ci sono cinque 
 3. **Si misura quanto, non solo se.** Gli errori sono pochi: contarli butta quasi tutto ciò che una prova dice. Meglio quanto ci si è andati vicino.
 4. **L'unità è la coppia di prove, non ogni dettaglio.** In una giornata buona si fa meglio dappertutto: contare i dettagli uno per uno darebbe un vincitore falso fino al 29% delle volte per parte, invece del 6% (simulato con la dispersione vera delle prime sette partite).
 5. **Prima si calcola che cosa si potrà vedere.** Se con le prove che si possono chiedere una differenza utile non si vedrebbe quasi mai, la prova non si fa.
-6. Previsione sigillata, come sopra. Chi vince a 5 contro 1 è un'ipotesi, e deve vincere anche la rivincita (ADR-038).
+6. **La misura deve salire se si fa meglio, e solo allora.** Nella prima prova contava la distanza dagli spuntoni: chi è andato meglio ne ha lasciata *meno*, perché vedeva dove atterrare ([ricerca 005](ricerche/005_vista_e_ritmo.md)).
+7. **A chi prova si chiede la sua prima di dirgli i numeri.**
+8. Previsione sigillata, come sopra. Chi vince a 5 contro 1 è un'ipotesi, e deve vincere anche la rivincita (ADR-038).
 
-La prima è `telecamera_001`, nel prototipo. Il verdetto lo dà `node adapters/levels/trial.ts <gioco> <archivio>`. La previsione e il modo di misurare sono accanto alle partite: **chi deve giocare li legge dopo.**
+La prima è `telecamera_001`, nel prototipo. Il verdetto lo dà `node adapters/levels/trial.ts <gioco> <archivio>`. La previsione e il modo di misurare sono accanto alle partite: **chi deve giocare li legge dopo.** È finita il 2027-01-01: `telecamera_001_esito.json`.

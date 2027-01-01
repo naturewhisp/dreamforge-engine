@@ -1,0 +1,68 @@
+{
+  "trial_id": "telecamera_001",
+  "played_on": "2027-01-01",
+  "archive": "archivio_2027-01-01.jsonl",
+  "person": "la stessa delle prove precedenti, schermo 1280x506 con tastiera",
+  "verdict": {
+    "rule": "adapters/levels/trial.ts",
+    "winner": "B (27°)",
+    "odds_for_27": 5.2,
+    "difference_m_per_pair": [
+      0.26,
+      0.7,
+      0.48,
+      0.22
+    ],
+    "oltre_il_bordo": {
+      "36°": 1,
+      "27°": 2
+    }
+  },
+  "then": "Resta 27°, che era già la vista in uso. Come scritto prima, è un'ipotesi e vuole una rivincita.",
+  "looked_at_but_did_not_decide": {
+    "36°": {
+      "secondi": 40.6,
+      "cadute_e_spuntoni_a_partita": 0.5,
+      "margine_m": 0.85
+    },
+    "27°": {
+      "secondi": 42.5,
+      "cadute_e_spuntoni_a_partita": 1.0,
+      "margine_m": 1.27
+    }
+  },
+  "answers_before_knowing": {
+    "played_better_with": "36°",
+    "prefers": "36°",
+    "noticed": "niente"
+  },
+  "sturdiness": "Senza il tetto 3 le differenze sono -0,11 0,54 0,48 0,22: metà del vantaggio nasce lì, e il verdetto non reggerebbe.",
+  "predictions": {
+    "steeper_more_margin": {
+      "said": 0.65,
+      "happened": false
+    },
+    "no_verdict": {
+      "said": 0.61,
+      "happened": false
+    },
+    "verdict_for_27": {
+      "said": 0.04,
+      "happened": true
+    },
+    "simulated_margin": {
+      "said_m": 0.07,
+      "happened_m": -0.42
+    },
+    "simulated_fewer_falls_at_36": {
+      "said": [
+        0.45,
+        1.4
+      ],
+      "happened": [
+        0.5,
+        1.0
+      ]
+    }
+  }
+}

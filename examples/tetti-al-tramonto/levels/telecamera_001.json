@@ -1,6 +1,6 @@
 {
   "trial_id": "telecamera_001",
-  "open": true,
+  "open": false,
   "lead": "Stesso livello, ma da una partita all'altra cambia da dove si guarda. Gioca come fai di solito, meglio se sempre dallo stesso dispositivo. Puoi fermarti e riprendere quando vuoi.",
   "order": [
     "Riscaldamento",

@@ -17,6 +17,9 @@
     { "kind": "perché", "said": "perché è ripetitiva e senza premi", "right": false, "source": "pilota 001: erano i salti troppo lunghi" },
     { "kind": "che cosa", "said": "alla cieca vince la versione con più ostacoli", "right": true, "source": "pilota 002" },
     { "kind": "perché", "said": "perché riempie i vuoti", "right": false, "source": "pilota 002: conta l'incontro di moneta e ostacolo" },
-    { "kind": "perché", "said": "la piattaforma mobile innervosisce perché dipende dal momento di arrivo", "right": false, "source": "pilota 002 e partita 003: avvince" }
+    { "kind": "perché", "said": "la piattaforma mobile innervosisce perché dipende dal momento di arrivo", "right": false, "source": "pilota 002 e partita 003: avvince" },
+    { "kind": "che cosa", "said": "guardando da 36° si atterra più lontano dagli spuntoni", "right": false, "source": "telecamera_001" },
+    { "kind": "che cosa", "said": "il giocatore simulato: da 36° si cade meno", "right": true, "source": "telecamera_001" },
+    { "kind": "perché", "said": "si frena presto perché non si vede dove si atterra: dall'alto passa", "right": false, "source": "telecamera_001" }
   ]
 }

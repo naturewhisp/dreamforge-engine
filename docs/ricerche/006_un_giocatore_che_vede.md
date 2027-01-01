@@ -51,6 +51,17 @@ Il gioco di schivate è un modello minimo scritto per le prove (`engine-core/web
 2. **Buttavamo livelli buoni.** Il giocatore di prima dichiara «non si può finire» anche quando si può. Nell'ultimo lavoro di «Tetti al tramonto» ha scartato così 4 livelli su 135 tentativi: quello nuovo **li finisce tutti e quattro**, con una partita registrata a dimostrarlo.
 3. **La persona gira la vista di continuo.** Dai soli comandi si può ricostruire dove guardava: si ferma e si gira circa 14 volte a partita. Dei 143 secondi in cui è rimasta ferma, 81 vengono subito prima di un giro. La telecamera automatica non basta. Ipotesi **V3**: se all'atterraggio si gira da sola verso la meta dopo, si gioca più in fretta e con meno fatica. *Smentita se* la persona continua a girarla altrettanto.
 
+## Le prime partite nuove (2027-01-01)
+
+Nove partite della stessa persona, mai usate per tarare (prova della telecamera).
+
+- **Dove si cade: per ora peggio del caso,** 6 a 1 contro. Non basta per smentirlo (servono 20 a 1), ma finora non guida nessuna modifica. Le cadute vere sono dai tetti 3, 7, 8, 11, 12 e dalla terrazza 5; lui le mette soprattutto sui tetti 9 e 11.
+- **Quanto si cade: bene.** Da 27° ne prevede 1,3 a partita e sono state 1,0; da 36°, 0,5 e sono state 0,5.
+- **Quanto ci si mette: no.** Dice 52 secondi, la persona ora ne impiega 41: ha imparato il livello, lui non impara.
+- **Il margine: al contrario.** Da 36° lo prevedeva un po' più grande, è stato 40 centimetri più piccolo.
+
+Il giudizio usa ora l'inclinazione di ogni partita: prima simulava tutte a 27°, anche quelle giocate a 36°. Corretto, con una prova.
+
 ## Limiti
 
 - Una persona sola, un gioco solo, un dispositivo solo. I ritardi vengono da Cymatica, tutto il resto è tarato qui.

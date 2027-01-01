@@ -1,0 +1,677 @@
+{
+ "suite": "validation",
+ "solver": "regole",
+ "seeds": 5,
+ "total": {
+  "tasks": 50,
+  "accepted": 0.72,
+  "applicable_first": 1,
+  "recovered": 0.24,
+  "attempts": 2.42,
+  "by_kind": {
+   "non si finisce": {
+    "tasks": 5,
+    "accepted": 0,
+    "recovered": 0
+   },
+   "difetto": {
+    "tasks": 10,
+    "accepted": 1,
+    "recovered": 0.72
+   },
+   "troppo facile": {
+    "tasks": 5,
+    "accepted": 0.8,
+    "recovered": 0.07
+   },
+   "monotono": {
+    "tasks": 5,
+    "accepted": 1,
+    "recovered": 0.06
+   },
+   "senza premi": {
+    "tasks": 5,
+    "accepted": 0.8,
+    "recovered": 0.32
+   },
+   "vicolo cieco": {
+    "tasks": 5,
+    "accepted": 0.4,
+    "recovered": 0.4
+   },
+   "troppo difficile": {
+    "tasks": 5,
+    "accepted": 0.6,
+    "recovered": 0.05
+   },
+   "troppo corto": {
+    "tasks": 5,
+    "accepted": 0.6,
+    "recovered": 0.05
+   },
+   "non si vede": {
+    "tasks": 5,
+    "accepted": 1,
+    "recovered": 0.03
+   }
+  }
+ },
+ "outcomes": [
+  {
+   "task_id": "validation_miniera_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06"
+   ],
+   "seconds": 8.1
+  },
+  {
+   "task_id": "validation_miniera_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.28,
+   "why": [],
+   "seconds": 17.7
+  },
+  {
+   "task_id": "validation_miniera_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.07,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 13.3
+  },
+  {
+   "task_id": "validation_miniera_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.03,
+   "why": [],
+   "seconds": 7.6
+  },
+  {
+   "task_id": "validation_miniera_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.37,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 24.1
+  },
+  {
+   "task_id": "validation_biblioteca_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 1,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo"
+   ],
+   "seconds": 10.3
+  },
+  {
+   "task_id": "validation_biblioteca_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 1,
+   "why": [],
+   "seconds": 7.2
+  },
+  {
+   "task_id": "validation_biblioteca_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 4,
+   "recovered": 0.06,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q3_regression"
+   ],
+   "seconds": 61.3
+  },
+  {
+   "task_id": "validation_biblioteca_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q3_regression",
+    "Q3_regression",
+    "Q3_regression",
+    "Q3_regression"
+   ],
+   "seconds": 12.5
+  },
+  {
+   "task_id": "validation_biblioteca_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.06,
+   "why": [],
+   "seconds": 7.6
+  },
+  {
+   "task_id": "validation_miniera_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_19 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06"
+   ],
+   "seconds": 7.6
+  },
+  {
+   "task_id": "validation_miniera_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.28,
+   "why": [],
+   "seconds": 17.6
+  },
+  {
+   "task_id": "validation_miniera_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.17,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 11.5
+  },
+  {
+   "task_id": "validation_miniera_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.01,
+   "why": [],
+   "seconds": 7.9
+  },
+  {
+   "task_id": "validation_miniera_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q3_regression",
+    "Q3_regression",
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 33.7
+  },
+  {
+   "task_id": "validation_biblioteca_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_08 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo"
+   ],
+   "seconds": 15.2
+  },
+  {
+   "task_id": "validation_biblioteca_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 1,
+   "why": [
+    "Q3_regression",
+    "Q2_blocked: support.presence: hazard_06"
+   ],
+   "seconds": 9.5
+  },
+  {
+   "task_id": "validation_biblioteca_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q3_regression",
+    "Q3_regression",
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 48.9
+  },
+  {
+   "task_id": "validation_biblioteca_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.05,
+   "why": [
+    "Q3_regression",
+    "Q3_regression"
+   ],
+   "seconds": 15.9
+  },
+  {
+   "task_id": "validation_biblioteca_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.01,
+   "why": [],
+   "seconds": 7.3
+  },
+  {
+   "task_id": "validation_miniera_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_19 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06"
+   ],
+   "seconds": 6.5
+  },
+  {
+   "task_id": "validation_miniera_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.61,
+   "why": [
+    "Q3_regression"
+   ],
+   "seconds": 22.5
+  },
+  {
+   "task_id": "validation_miniera_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.07,
+   "why": [],
+   "seconds": 9.4
+  },
+  {
+   "task_id": "validation_miniera_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 4,
+   "recovered": 0.02,
+   "why": [
+    "Q4_no_gain",
+    "Q2_blocked: penetration.depth: goal_01, hazard_18",
+    "Q4_no_gain"
+   ],
+   "seconds": 9.2
+  },
+  {
+   "task_id": "validation_miniera_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.33,
+   "why": [],
+   "seconds": 17
+  },
+  {
+   "task_id": "validation_biblioteca_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo"
+   ],
+   "seconds": 15.5
+  },
+  {
+   "task_id": "validation_biblioteca_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 1,
+   "why": [
+    "Q3_regression"
+   ],
+   "seconds": 9.5
+  },
+  {
+   "task_id": "validation_biblioteca_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.07,
+   "why": [],
+   "seconds": 22.9
+  },
+  {
+   "task_id": "validation_biblioteca_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.09,
+   "why": [],
+   "seconds": 3.9
+  },
+  {
+   "task_id": "validation_biblioteca_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.08,
+   "why": [],
+   "seconds": 7.3
+  },
+  {
+   "task_id": "validation_miniera_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_19 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: penetration.depth: goal_01, hazard_18",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06"
+   ],
+   "seconds": 6.6
+  },
+  {
+   "task_id": "validation_miniera_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.22,
+   "why": [],
+   "seconds": 17.7
+  },
+  {
+   "task_id": "validation_miniera_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q4_no_gain",
+    "Q3_regression",
+    "Q4_no_gain",
+    "Q3_regression"
+   ],
+   "seconds": 14.6
+  },
+  {
+   "task_id": "validation_miniera_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.02,
+   "why": [],
+   "seconds": 7.5
+  },
+  {
+   "task_id": "validation_miniera_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.5,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 28
+  },
+  {
+   "task_id": "validation_biblioteca_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 1,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo"
+   ],
+   "seconds": 11.8
+  },
+  {
+   "task_id": "validation_biblioteca_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 4,
+   "recovered": 1,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 18.9
+  },
+  {
+   "task_id": "validation_biblioteca_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 57
+  },
+  {
+   "task_id": "validation_biblioteca_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.09,
+   "why": [],
+   "seconds": 3.9
+  },
+  {
+   "task_id": "validation_biblioteca_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.01,
+   "why": [],
+   "seconds": 7.9
+  },
+  {
+   "task_id": "validation_miniera_1",
+   "kind": "non si finisce",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: ledge_06, platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06",
+    "Q2_blocked: platform_18 non è raggiungibile; si arriva a: platform_00, platform_01, platform_02, platform_03, platform_04, platform_05, platform_06"
+   ],
+   "seconds": 6.8
+  },
+  {
+   "task_id": "validation_miniera_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.83,
+   "why": [],
+   "seconds": 17.4
+  },
+  {
+   "task_id": "validation_miniera_3",
+   "kind": "troppo facile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.02,
+   "why": [],
+   "seconds": 9.7
+  },
+  {
+   "task_id": "validation_miniera_4",
+   "kind": "monotono",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 3,
+   "recovered": 0.23,
+   "why": [
+    "Q4_no_gain",
+    "Q4_no_gain"
+   ],
+   "seconds": 10.1
+  },
+  {
+   "task_id": "validation_miniera_5",
+   "kind": "senza premi",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.41,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 22.6
+  },
+  {
+   "task_id": "validation_biblioteca_1",
+   "kind": "vicolo cieco",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: vicolo cieco: da ledge_07 non si arriva più al traguardo",
+    "Q2_blocked: platform_04 urta ledge_03 lungo la corsa"
+   ],
+   "seconds": 18.3
+  },
+  {
+   "task_id": "validation_biblioteca_2",
+   "kind": "difetto",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 1,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 9.2
+  },
+  {
+   "task_id": "validation_biblioteca_3",
+   "kind": "troppo difficile",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 2,
+   "recovered": 0.1,
+   "why": [
+    "Q4_no_gain"
+   ],
+   "seconds": 31.7
+  },
+  {
+   "task_id": "validation_biblioteca_4",
+   "kind": "troppo corto",
+   "applicable_first": true,
+   "accepted": false,
+   "attempts": 4,
+   "recovered": 0,
+   "why": [
+    "Q4_no_gain",
+    "Q3_regression",
+    "Q3_regression",
+    "Q2_blocked: platform_05 urta platform_03 lungo la corsa"
+   ],
+   "seconds": 10.3
+  },
+  {
+   "task_id": "validation_biblioteca_5",
+   "kind": "non si vede",
+   "applicable_first": true,
+   "accepted": true,
+   "attempts": 1,
+   "recovered": 0.01,
+   "why": [],
+   "seconds": 7.5
+  }
+ ]
+}

@@ -618,7 +618,7 @@ Per un sistema senza supervisione la sicurezza è un requisito funzionale.
 | Picco VRAM | totale GPU | al massimo 10,5 GB |
 | Ripetibilità | stato finale identico rigiocando il registro | 100% |
 
-**Perché una lista fissa.** Nelle missioni libere è il Director a scrivere compiti e criteri, e potrebbe sceglierli facili. La lista fissa, circa 30 compiti preparati in M2, rende i numeri confrontabili.
+**Perché una lista fissa.** Nelle missioni libere è il Director a scrivere compiti e criteri, e potrebbe sceglierli facili. La lista fissa, trenta compiti in tre gruppi ([`11`](11_compiti_m2.md)), rende i numeri confrontabili.
 
 **Che cosa dice il campione.** Con 5 errori su 100 il tasso reale può arrivare a circa l'11% (intervallo al 95%). È un controllo utile, non una garanzia.
 

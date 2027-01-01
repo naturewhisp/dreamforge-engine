@@ -33,6 +33,7 @@
     "race": "node --disable-warning=ExperimentalWarning method/race.ts",
     "autoplay": "node --disable-warning=ExperimentalWarning tools/play_alone.ts",
     "rules": "node --disable-warning=ExperimentalWarning method/rules_cli.ts",
+    "tasks": "node --disable-warning=ExperimentalWarning benchmarks/tasks/cli.ts",
     "skills": "node --disable-warning=ExperimentalWarning method/skills_cli.ts"
   },
   "devDependencies": {
