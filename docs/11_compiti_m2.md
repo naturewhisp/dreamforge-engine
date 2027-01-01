@@ -33,6 +33,7 @@ Ogni gruppo ha due concept suoi. L'esame finale nasce sul computer di casa, da u
 
 ```text
 npm run tasks -- run validation --solver regole --seeds 5
+npm run tasks -- check validation
 npm run tasks -- holdout C:\DreamForge\esame
 npm run tasks -- exam C:\DreamForge\esame --because "scelta del modello"
 ```

@@ -59,7 +59,7 @@ test('dove si cade si prevede con la vista di quella partita, non con quella di 
     one.data.gaze = { tilt, looks: [] };
     const file = join(folder, `${id}.jsonl`);
     writeFileSync(file, JSON.stringify(one));
-    return (gather(game, [file], 4).find(({ instrument }) => instrument === 'simulato-dove') as unknown as { places: Record<string, number> }).places;
+    return (gather(game, [file], 1).find(({ instrument }) => instrument === 'simulato-dove') as unknown as { places: Record<string, number> }).places;
   };
   assert.notDeepEqual(places('vista_bassa', 0.3), places('vista_alta', 1.1));
 });

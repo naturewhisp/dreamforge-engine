@@ -1,6 +1,7 @@
 /**
  * I compiti fissi di M2.
  *   npm run tasks -- run <train|validation> [--solver regole|fermo] [--seeds 5] [--out file]
+ *   npm run tasks -- check <train|validation>                  ogni compito: il guasto si vede, chi sta fermo non passa, la soluzione nota sì
  *   npm run tasks -- new <train|validation> --seed N           rifà un gruppo pubblico
  *   npm run tasks -- holdout <cartella fuori dal repository>   crea l'esame finale, con un seme che nessuno vede
  *   npm run tasks -- exam <cartella> --because "motivo"        usa l'esame: dà solo i totali, e ne lascia traccia
@@ -12,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { seedProblem } from '../../agent-runtime/src/reserved.ts';
 import { CONCEPTS, type Suite } from './concepts.ts';
-import { makeTasks, MIX, type Task } from './make.ts';
-import { solve, SOLVERS, total, type Outcome } from './run.ts';
+import { makeTasks, MIX, taskProblem, type Task } from './make.ts';
+import { idle, solve, SOLVERS, total, type Outcome } from './run.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = resolve(here, '../..');
@@ -46,6 +47,12 @@ async function main(): Promise<void> {
     const outcomes = await work(readSuite(suiteFile(where)), values.solver, Number(values.seeds));
     console.log(JSON.stringify(total(outcomes), null, 1));
     if (values.out) writeFileSync(values.out, `${JSON.stringify({ suite: where, solver: values.solver, seeds: Number(values.seeds), total: total(outcomes), outcomes }, null, 1)}\n`);
+  } else if (command === 'check' && open) {
+    for (const task of readSuite(suiteFile(where))) {
+      const problem = taskProblem(task) ?? ((await solve(task, idle, { attempts: 1 })).accepted ? 'chi sta fermo passa' : null);
+      console.log(`${task.task_id}  ${task.kind}: ${problem ?? 'va bene'}`);
+      if (problem) process.exitCode = 1;
+    }
   } else if (command === 'new' && open && values.seed) {
     writeFileSync(suiteFile(where), build(where, Number(values.seed), console.log));
   } else if (command === 'holdout' && where) {
@@ -66,7 +73,7 @@ async function main(): Promise<void> {
     appendFileSync(join(where, 'usi.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), solver: values.solver, because: values.because, ...result })}\n`);
     console.log(JSON.stringify(result, null, 1));
   } else {
-    console.error('npm run tasks -- run <train|validation> | new <train|validation> --seed N | holdout <cartella> | exam <cartella> --because "…"');
+    console.error('npm run tasks -- run|check <train|validation> | new <train|validation> --seed N | holdout <cartella> | exam <cartella> --because "…"');
     process.exitCode = 2;
   }
 }

@@ -9,8 +9,8 @@ import { idle, solve } from './run.ts';
 
 const suites = { train: readSuite(suiteFile('train')), validation: readSuite(suiteFile('validation')) };
 const all = Object.values(suites).flat();
-/** Uno per specie: rifarli tutti a ogni prova costerebbe minuti. */
-const samples = MIX.flat().filter((kind, index, kinds) => kinds.indexOf(kind) === index).map((kind: Kind, index) => suites[index % 2 === 0 ? 'train' : 'validation'].find((task) => task.kind === kind)!);
+/** Tre specie a campione, da due gruppi: tutti e venti li ricontrolla `npm run tasks -- check`, che dura minuti. */
+const samples = (['non si finisce', 'senza premi', 'vicolo cieco'] as Kind[]).map((kind, index) => suites[index === 1 ? 'validation' : 'train'].find((task) => task.kind === kind)!);
 
 test('due gruppi pubblici da dieci, con ogni specie di guasto e nessun concept in comune', () => {
   for (const tasks of Object.values(suites)) assert.deepEqual(tasks.map(({ kind }) => kind), MIX.flat());
