@@ -64,3 +64,14 @@ Il quinto errore, quello di cui la skill non parlava, l'hanno trovato tutti e di
 ## Per ripeterla
 
 `node benchmarks/skills/cli.ts prepare <skill> <cartella> [--with]`, poi `score`. I testi provati sono in `benchmarks/skills/texts/`.
+
+## Seconda prova: un modello piccolo, senza skill
+
+**Il piano, scritto prima di far partire gli agenti.** Prima di chiedersi se le skill aiutano un modello piccolo si guarda se c'è qualcosa da insegnargli. Sei agenti Haiku, tre per compito, **senza skill**, con le stesse parole di prima.
+
+- **C'è margine** in un compito se in media manca almeno un punto al massimo: 3 o meno su 4, 6 o meno su 7. Allora ha senso il confronto con e senza, in quel compito soltanto.
+- **Non c'è margine** altrimenti: la skill non si riprova nemmeno con Haiku.
+
+Con tre consegne si vede solo una difficoltà evidente. Haiku non è il modello locale che useremo: è più piccolo di Sonnet, e serve a sapere se vale la pena di portare la domanda in M2.
+
+**Previsioni:** 2,7 su 4 e 5,0 su 7. Mi aspetto margine in tutti e due. L'altra volta ho sbagliato per pessimismo.
