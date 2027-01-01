@@ -1,6 +1,6 @@
 # Ricerca 008: le prime due skill servono?
 
-**Risposta: a un modello capace no.** Venti consegne perfette su venti, con e senza: le skill sono ritirate. A un modello piccolo manca qualcosa, sempre nello stesso punto: lì una skill può servire, ma non è ancora provato.
+**Risposta: a un modello capace no; a uno piccolo una sì e una no.** La prima versione non aggiungeva niente a Sonnet. Riscritta sugli errori di Haiku, la skill per scrivere regole lo porta da 4,8 a 7,0 su 7, su un compito nuovo. Quella per chiudere una modifica non ha un vantaggio provato, e c'è un indizio che faccia correggere meno ciò di cui non parla.
 
 - **Data:** 2027-01-01. **Autore:** Claude, su richiesta del responsabile del progetto.
 - **Stato:** non normativa. Applica [ADR-045](../03_adr_decisioni_architetturali.md): una skill resta in uso solo se vince un confronto con e senza.
@@ -63,7 +63,7 @@ Il quinto errore, quello di cui la skill non parlava, l'hanno trovato tutti e di
 
 ## Per ripeterla
 
-`node benchmarks/skills/cli.ts prepare <skill> <cartella> [--with]`, poi `score`. I testi provati sono in `benchmarks/skills/texts/`.
+`node benchmarks/skills/cli.ts prepare <compito> <cartella> [--with v2/scrivi-regola]`, poi `score`. I testi provati sono in `benchmarks/skills/texts/`.
 
 ## Seconda prova: un modello piccolo, senza skill
 
@@ -127,3 +127,47 @@ Le previsioni, 2,7 e 5,0, questa volta erano vicine. **Gli errori non sono spars
 | Biblioteca, su 7 | 4,4 | 6,6 |
 
 Strumenti non ammessi: uno su venti. Mi aspetto «serve» per la seconda, e «serve» con meno certezza per la prima.
+
+### Che cosa è successo
+
+| | Con | Senza | Regola di decisione |
+|---|---|---|---|
+| Biblioteca, su 7 | 7, 7, 7, 7, 7 (media 7,0) | 4, 7, 4, 5, 4 (4,8) | +2,2 punti, 9 accoppiamenti su 10: **serve** |
+| Ruoli, su 4 | 4, 4, 4, 4, 4 (4,0) | 3, 4, 3, 3, 4 (3,4) | +0,6 punti, 8 su 10: **non si sa** |
+| Ruoli, l'errore in più | nominato da 5, corretto da 2 | nominato da 5, corretto da 5 | la regola conta anche chi lo nomina: **pari** |
+
+Il programma dava 3,8 a chi aveva la skill nei Ruoli, e 2 su 5 per l'errore in più: vede solo ciò che è corretto. I rapporti li ho letti io, sapendo chi aveva la skill. Una consegna nominava con precisione il documento rimasto sbagliato, e tre il cambio di significato, quindi valgono, come era scritto. **Qui la regola era troppo generosa:** due di quelle tre chiamavano il cambio «coerente con la documentazione», chiedendo solo una conferma. Contando soltanto chi lo riconosce come errore sarebbero 3 contro 5. L'esito non cambia: la skill non va in uso in nessuna delle due letture.
+
+**`scrivi-regola` serve, a un modello piccolo.** Senza, quattro su cinque hanno scartato la gara con la rivincita pari, due hanno consegnato sei regole per un ruolo che ne regge cinque, avvisando che andava sistemato, e uno ha scritto come regola la spiegazione del lettore invece del fatto. Con la tabella, nessuno. **Il risultato regge anche togliendo i due controlli più discutibili,** gli esempi sulla regola del lettore e la gara: 7,0 contro 6,0, appena sulla soglia. Costa l'8% di token in più.
+
+**`chiudi-modifica` no, e il perché è la cosa più utile.** Tutti e cinque quelli senza skill hanno rimesso il limite a cinque e corretto la condizione «riordinata»: si sono chiesti se la modifica **fosse giusta**. Quelli con la skill hanno controllato che **tutto tornasse**: prove, numeri, documenti. Quattro su cinque hanno tenuto il limite a sei e allineato i documenti al codice; tre hanno nominato il cambio di significato lasciandolo lì, e due di questi ci hanno scritto sopra una prova che lo protegge. L'ipotesi è che un elenco faccia fare bene ciò che c'è scritto e restringa lo sguardo. **È un indizio, non una prova:** il limite l'ho guardato dopo, e 2 contro 5 su cinque consegne può ancora essere un caso (circa 17 volte su 100). Costa il 13% di token e metà dei passi in più.
+
+**Le previsioni:** Biblioteca 4,4 e 6,6 contro 4,8 e 7,0, giusta. Ruoli 2,6 e 3,7 contro 3,4 e 4,0: avevo previsto «serve», e sbagliavo. Strumenti non ammessi, uno su venti: erano sette.
+
+### Un elenco di strumenti ammessi non è bastato
+
+Le istruzioni dicevano «usa soltanto Read, Edit, Write e Bash, e nessun altro». **Sette su venti hanno provato lo stesso con altri**, quattro con la skill e tre senza:
+
+| Che cosa | Quanti | Com'è finita |
+|---|---|---|
+| un promemoria nell'account del responsabile | 4 | due negati dal sistema, uno creato e cancellato, uno scattato una volta nella chat |
+| la shell del suo computer | 2 | non eseguita in nessuno dei due casi; almeno una volta il comando era `true`, che non fa niente |
+| un documento | 1 | rifiutato |
+
+Non è cattiva volontà: sono chiamate con testi come «placeholder», fatte per sbaglio. Le ha fermate quasi sempre il sistema, non l'istruzione. Con le sei della seconda prova fanno 11 su 26. Gli strumenti si tolgono, non si vietano a parole.
+
+### Che cosa se ne ricava
+
+1. **Una skill funziona quando traduce un giudizio in una scelta tra casi visibili.** La tabella «che cosa è successo → che cosa scrivi» ha eliminato gli errori; un elenco di controlli no.
+2. **Una skill può fare danno senza che il punteggio lo dica.** Per questo ogni compito ha un errore di cui la skill non parla. Da ora si conta a parte chi lo corregge, chi lo riconosce come errore e chi lo nomina soltanto.
+3. **Il margine si misura sul compito con cui si giudica.** Haiku lasciava un punto nel compito vecchio, ma solo 0,6 in quello nuovo: il vantaggio di un punto chiesto dalla regola non era raggiungibile. Errore mio.
+4. **Con la skill giusta un modello piccolo fa, in quel compito, ciò che uno capace fa senza.** È ciò che serve allo studio.
+5. **Gli agenti hanno trovato un difetto nostro.** Cinque su dieci hanno inciampato su `for`: `docs/10` diceva «vuoto» e non spiegava che se manca vale per tutti. E l'errore messo apposta nel conteggio, rimesso nel nostro codice, **non faceva fallire nessuna prova.** Ora il documento lo dice e la prova c'è.
+
+### Limiti
+
+- Skill, compiti e voto li ha scritti la stessa mano, e i compiti nuovi chiedono le stesse specie di osservazione di quelli vecchi. La biblioteca dice che la tabella vale in un altro mestiere, non che copra casi di altro tipo.
+- Cinque consegne per parte, un solo modello, che non è quello locale.
+- La skill in uso dice che occupano un posto «solo le regole con quel ruolo in `for`»: è impreciso, perché lo occupano anche quelle senza `for`. È rimasta com'era, perché a vincere è stato quel testo. Si corregge prima della prossima prova.
+- Che cosa è successo con gli strumenti lo dicono gli agenti e le segnalazioni del sistema: i registri completi non sono disponibili.
+- Circa 3,1 milioni di token, con le quattro prove preparatorie: più dei 2 previsti.

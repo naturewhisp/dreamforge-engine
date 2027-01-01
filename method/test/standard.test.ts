@@ -73,6 +73,13 @@ test('l’insieme: poche per ruolo, senza contraddizioni né doppioni, e ciò ch
   has(problems({ shared: true, rules: [rule('a', { helped: ['Il forno'] })] }), /a: per valere in un insieme comune deve aver aiutato almeno due progetti/);
 });
 
+test('chi deve ricordare una regola: senza `for` tutti, con `for` vuoto nessuno', () => {
+  const texts = ['Il sale entra per ultimo', 'Accendi la legna prima dell’alba', 'La farina viene dal mulino vecchio', 'Pesa sempre due volte il lievito', 'Copri le ceste con il lino', 'Conta le pagnotte appena sfornate'];
+  const last = (who: object) => problems({ rules: texts.map((says, i) => rule(`r${i}`, { says, ...(i < 5 ? { for: ['fornaio'] } : who) })) });
+  has(last({}), /fornaio: 6 regole da tenere a mente/);
+  assert.deepEqual(last({ for: [] }), []);
+});
+
 test('il comando crea un progetto nuovo con le domande, e dice che cosa manca', () => {
   const place = join(folder, 'nuovo');
   const run = (...args: string[]) => spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', fileURLToPath(new URL('../rules_cli.ts', import.meta.url)), ...args], { encoding: 'utf8' });

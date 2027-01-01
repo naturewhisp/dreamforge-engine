@@ -1,14 +1,30 @@
 {
-  "folder": ".claude/skills",
-  "skills": [],
+  "folder": "skills",
+  "skills": [
+    {
+      "name": "da-osservazione-a-regola",
+      "for": [
+        "chi scrive regole con un modello piccolo"
+      ],
+      "origin": "nostra",
+      "version": 1,
+      "hash": "d88fa75b80d068f6",
+      "state": "in uso",
+      "because": "ricerca 008: un modello piccolo butta via le osservazioni deboli invece di tenerle come ipotesi, e supera i cinque posti per ruolo",
+      "refuted_if": "il modello locale di M2, sugli stessi compiti, scrive con la skill tante regole giuste quante senza",
+      "confirmed_by": [
+        "ricerca 008, terza prova: Haiku su un compito nuovo, cinque consegne per parte, 7,0 su 7 contro 4,8"
+      ]
+    }
+  ],
   "retired": [
     {
       "name": "chiudi-modifica",
-      "because": "ricerca 008: cinque agenti su cinque trovano ogni dimenticanza anche senza, con il solo AGENTS.md. Il testo resta in benchmarks/skills/texts"
+      "because": "ricerca 008: a un modello capace non serve; con uno piccolo il guadagno non è provato, e chi la segue corregge meno un errore di cui la skill non parla (2 su 5 contro 5 su 5, indizio e non prova)"
     },
     {
       "name": "scrivi-regola",
-      "because": "ricerca 008: cinque agenti su cinque scrivono regole perfette anche senza, con il solo docs/10. Il testo resta in benchmarks/skills/texts"
+      "because": "ricerca 008: la prima versione ripeteva docs/10 e non aggiungeva niente. Riscritta sugli errori di un modello piccolo, è diventata da-osservazione-a-regola"
     }
   ]
 }

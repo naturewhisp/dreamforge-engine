@@ -16,7 +16,7 @@
 | [`10_regole_di_progetto.md`](10_regole_di_progetto.md) | lo standard per far nascere le regole di un progetto, qualunque sia | 
 | [`ricerche/`](ricerche/001_salti_e_ostacoli.md) | una domanda di design per scheda, con fonti e ipotesi | prima di cambiare il design di un gioco |
 
-Le schede delle skill per chi sviluppa, ritirate comprese, sono in [`skills.json`](../skills.json) (ADR-045).
+Le skill sono in [`skills/`](../skills/da-osservazione-a-regola/SKILL.md), con le schede, ritirate comprese, in [`skills.json`](../skills.json) (ADR-045).
 
 Per cercare in tutti i progetti insieme: `npm run knowledge -- "domanda"`. Con Claude Code il server MCP `studio` è già in `.mcp.json`: cerca le cartelle `cymatica` e `aura` accanto a questa.
 

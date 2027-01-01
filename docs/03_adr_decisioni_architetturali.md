@@ -1251,7 +1251,7 @@ Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrim
 
 **Decisione.**
 
-1. **Una skill è un consiglio.** Chi lavora può non seguirla. Ruoli, permessi e veti restano nel kernel e nel verificatore. Una skill che chiede permessi da sola (`allowed-tools`) non passa. Lo si è visto il 2027-01-01: quattro agenti Haiku su sei hanno usato strumenti che non c'entravano, benché le istruzioni dicessero di restare nella propria cartella (ricerca 008). **Ciò che un agente non deve fare non deve poterlo fare.**
+1. **Una skill è un consiglio.** Chi lavora può non seguirla. Ruoli, permessi e veti restano nel kernel e nel verificatore. Una skill che chiede permessi da sola (`allowed-tools`) non passa. Lo si è visto il 2027-01-01: di 26 consegne di Haiku, in 11 l'agente ha provato a usare strumenti che non c'entravano, fino alla shell del computer del responsabile del progetto. Nella terza prova l'elenco di quelli ammessi era scritto nelle istruzioni: 7 su 20 lo hanno ignorato. **Ciò che un agente non deve fare non deve poterlo fare:** gli strumenti si tolgono, non si vietano a parole.
 2. **Tre parole per tre cose**, che finora si chiamavano tutte «skill»:
 
 | Parola | Che cos'è | Dove |
@@ -1263,15 +1263,19 @@ Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrim
 3. **Ogni skill ha una scheda in `skills.json`**: per chi è, da dove viene, quale versione, quale errore osservato la rende utile, che cosa la smentirebbe, quali prove ha vinto. `npm run skills` controlla ciò che una macchina può controllare, e i test lo rifanno a ogni modifica.
 4. **Non cambia di nascosto.** La scheda contiene l'impronta della cartella. Una virgola diversa e il controllo fallisce; accettare il cambiamento (`--accept`) alza la versione, **azzera le prove vinte** e la rimette in prova.
 5. **Quelle di altri sono codice sconosciuto.** Su 31.132 skill pubbliche il 26% aveva almeno una vulnerabilità, e chi le scrive per rubare dati esiste davvero [F72]. Quindi: si copiano da un commit preciso, con licenza; qualcuno le legge per intero e scrive che cosa ha trovato; si prende il testo, non i programmi; niente caratteri invisibili né commenti nascosti. Le nostre seguono le stesse regole, tranne la lettura.
-6. **Restano in uso solo se vincono.** Prima ancora di scriverne una si fa fare il compito senza, due o tre volte: se riesce già, non c'è niente da insegnare. Nascono «in prova». Passano a «in uso» dopo un confronto con e senza, sugli stessi compiti. Chi perde va tra le ritirate, con il motivo.
+6. **Restano in uso solo se vincono.** Prima ancora di scriverne una si fa fare il compito senza, due o tre volte: se riesce già, non c'è niente da insegnare. Si scrivono sugli errori visti, e si giudicano **su un compito nuovo**, non su quello da cui sono nate. Nel compito c'è sempre anche un errore di cui la skill non parla. Nascono «in prova». Passano a «in uso» dopo un confronto con e senza, sugli stessi compiti. Chi perde va tra le ritirate, con il motivo.
 7. **Al massimo tre per ruolo.** Nello studio interno le sceglie il kernel, come già fa con le regole, e il registro scrive quali c'erano in ogni tentativo. Da M2.
 8. **MCP: pochi, e solo per chi sviluppa.** Dentro lo studio si resta alle chiamate dirette (ADR-004): la sola descrizione di uno strumento occupa 200-500 token, e con molti strumenti i modelli piccoli scelgono male [F73]. Per chi sviluppa: i documenti (`studio`, c'è già), poi il gioco (provare, far giocare, filmare) e la musica di Cymatica, ognuno sopra un comando che esiste. Uno di altri si collega solo con un compito preciso, a versione fissa, con il minimo dei permessi.
 
 **Skill o regola?** Una **regola** dice che cosa deve risultare, e una macchina la può spesso controllare. Una **skill** dice come ci si arriva. Se qualcosa si può controllare da soli non va in una skill: si automatizza.
 
-**Dove stanno.** In `.claude/skills/`, perché Claude Code legge solo lì; diversi altri strumenti cercano in `.agents/skills/` [F75]. Una copia nei due posti finirebbe per divergere, e i collegamenti tra cartelle su Windows danno problemi. `AGENTS.md` indica la cartella a tutti gli altri.
+**Dove stanno.** In `skills/`, e le legge il kernel, da M2. Non in `.claude/skills/`, dove Claude Code le caricherebbe da solo: a un modello capace quelle provate finora non servono. Se un giorno ne servirà una a chi sviluppa andrà lì, perché Claude Code legge solo quella cartella; diversi altri strumenti cercano in `.agents/skills/` [F75].
 
-**Le prime due**, `chiudi-modifica` e `scrivi-regola`, erano ricavate da ciò che era già scritto e da errori fatti davvero qui. **Il 2027-01-01 hanno perso il confronto e sono state ritirate** ([ricerca 008](ricerche/008_prova_delle_skill.md)): venti agenti, venti consegne perfette, con e senza. A un modello capace bastano `AGENTS.md` e `docs/10`. A uno piccolo no: Haiku, senza skill, sbaglia sempre negli stessi punti, 3 su 4 e 4,3 su 7. Lì una skill può servire, scritta su quegli errori; il confronto è da fare. Per ora il registro è vuoto.
+**Che cosa si è provato** il 2027-01-01, in tre riprese ([ricerca 008](ricerche/008_prova_delle_skill.md)):
+
+- **A un modello capace non servono.** Sonnet: venti consegne perfette su venti, con e senza.
+- **A uno piccolo una serve.** `da-osservazione-a-regola`, riscritta sugli errori di Haiku e giudicata su un compito nuovo: 7,0 su 7 contro 4,8. **È in uso,** e andrà riprovata con il modello locale.
+- **L'altra no.** `chiudi-modifica` è ritirata: il guadagno non è provato, e c'è un indizio che **chi segue un elenco guardi meno il resto.** Un errore di cui la skill non parlava l'hanno nominato tutti, ma l'hanno corretto in 2 su 5 con la skill e in 5 su 5 senza.
 
 **Limiti.** Le prove citate riguardano agenti da terminale con modelli commerciali, non un modello locale che progetta livelli. I limiti di 500 parole e tre skill per ruolo sono *valori iniziali*. Il controllo non capisce il testo: una skill cattiva scritta in chiaro la ferma solo chi la legge. L'effetto sullo studio si misura con il modello vero, in M2.
 

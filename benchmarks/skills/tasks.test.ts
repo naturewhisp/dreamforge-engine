@@ -1,6 +1,6 @@
 /** Prima di far votare uno strumento si guarda se riconosce i casi noti: la consegna perfetta, quella intatta e quella ingenua. */
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -8,6 +8,7 @@ import type { Rule, RuleSet } from '../../method/rules.ts';
 import { parole } from './chiudi_modifica.ts';
 import { ruoli } from './chiudi_modifica_2.ts';
 import { biblioteca, forno } from './scrivi_regola.ts';
+import { root } from './workspace.ts';
 
 const place = mkdtempSync(join(tmpdir(), 'prove-skill-'));
 after(() => rmSync(place, { recursive: true, force: true, maxRetries: 5 }));
@@ -54,4 +55,9 @@ for (const [name, { task, right: good, idea, refuted }] of Object.entries(ANSWER
   assert.deepEqual(scored('niente'), ['idea', 'insieme']);
   const [person, , decision, race] = good as [Rule, Rule, Rule, Rule];
   assert.deepEqual(scored('ingenua', { ...task.start, rules: [...old, { ...person, state: 'confermata' }, idea, { ...decision, origin: 'persone', state: 'ipotesi' }, { ...race, state: 'confermata', confirmed_by: ['la rivincita'] }] }), []);
+});
+
+test('la skill in uso è, parola per parola, quella che ha vinto', () => {
+  const text = (path: string) => readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n').replace(/^name: .*$/m, '');
+  assert.equal(text('skills/da-osservazione-a-regola/SKILL.md'), text('benchmarks/skills/texts/v2/scrivi-regola/SKILL.md'));
 });

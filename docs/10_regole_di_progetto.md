@@ -40,7 +40,7 @@ Un'idea venuta a un agente non è una provenienza. Prima diventa una prova, poi 
 2. **Separa il fatto dalla spiegazione.** Il fatto è dove ci si annoia; che la colpa sia dei vuoti è un'ipotesi. I nostri «perché» finora sono stati quasi sempre sbagliati ([ricerca 003](ricerche/003_il_metodo_alla_prova.md)): scrivine due diversi, non uno.
 3. **Cerca una misura.** Se c'è, dai un limite che cada bene in mezzo tra un caso sbagliato e uno giusto: 6 secondi, se quello noioso ne ha 8 e quello piaciuto 3. Se non c'è, di' che cosa si vedrebbe. Meglio un confronto con la risposta banale che un numero fisso: il numero cambia con il computer e con il tempo, il confronto regge.
 4. **Scrivi che cosa la smentirebbe**, prima di usarla.
-5. **Decidi chi la deve sapere.** Se può controllarla la macchina, forse nessuno: `for` vuoto.
+5. **Decidi chi la deve sapere.** Se può controllarla la macchina, forse nessuno: `"for": []`. Attenzione: se `for` **manca**, la regola vale per tutti e occupa un posto in ogni ruolo.
 
 ### Quando chi usa il risultato sbaglia
 

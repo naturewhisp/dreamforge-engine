@@ -8,7 +8,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../..', import.meta.url));
-const HIDDEN = /^(node_modules$|\.claude\/|skills\.json$|method\/(test\/)?skills|benchmarks\/skills\/|docs\/ricerche\/008|adapters\/test\/projects)/;
+const HIDDEN = /^(node_modules$|\.claude\/|skills\.json$|skills\/|method\/(test\/)?skills|benchmarks\/skills\/|docs\/ricerche\/008|adapters\/test\/projects)/;
 
 // Dentro una prova, `node --test` non dice se è fallito: questa variabile gli fa credere di essere un figlio.
 const { NODE_TEST_CONTEXT: _, ...env } = process.env;
@@ -52,10 +52,18 @@ export function copyOf(folder: string, skill?: string): void {
   }
   symlinkSync(join(root, 'node_modules'), join(folder, 'node_modules'), 'junction');
   const without = (file: string, lines: RegExp) => writeFileSync(join(folder, file), readFileSync(join(folder, file), 'utf8').split(/\r?\n/).filter((line) => !lines.test(line)).join('\n'));
-  without('AGENTS.md', /npm run skills|\.claude\/skills/);
+  without('AGENTS.md', /npm run skills|\.claude\/skills|`skills\//);
   without('docs/README_agent_native_graphics_engine_docs.md', /skills/);
   without('docs/02_roadmap_implementazione_agent_native_graphics_engine.md', /ADR-045/);
   without('docs/05_ricerca_e_fonti.md', /^\| F7\d \|/);
+  // Ciò che si è corretto grazie alle prove non entra nella copia: svelerebbe l'errore di cui la skill non parla.
+  const standard = join(folder, 'method/test/standard.test.ts');
+  const tests = readFileSync(standard, 'utf8').replaceAll('\r\n', '\n');
+  const before = tests.replace(/test\('chi deve ricordare una regola[\s\S]*?\n\}\);\n\n/, '');
+  if (before === tests) throw new Error('standard.test.ts: la prova su chi deve ricordare una regola non c’è più, o ha un altro nome');
+  writeFileSync(standard, before);
+  edit(folder, 'method/standard.ts', ['(\\`"for": []\\`)', '(\\`for\\` vuoto)']);
+  edit(folder, 'docs/10_regole_di_progetto.md', ['forse nessuno: `"for": []`. Attenzione: se `for` **manca**, la regola vale per tutti e occupa un posto in ogni ruolo.', 'forse nessuno: `for` vuoto.']);
   const decisions = join(folder, 'docs/03_adr_decisioni_architetturali.md');
   writeFileSync(decisions, readFileSync(decisions, 'utf8').replaceAll('\r\n', '\n').replace(/\| 045 \|.*\n/, '').replace(/\n---\n\n## ADR-045:[\s\S]*?(?=\n---\n\n## |$)/, '\n'));
   const manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as { scripts: Record<string, string> };

@@ -94,7 +94,7 @@ function together(rules: Rule[], say: Say): void {
   const roles = [...new Set(told.flatMap((rule) => rule.for ?? []))];
   for (const role of roles.length > 0 ? roles : ['tutti']) {
     const count = told.filter((rule) => !rule.for || rule.for.includes(role)).length;
-    if (count > PER_ROLE) say(role, `${count} regole da tenere a mente, al massimo ${PER_ROLE}: unisci, ritira, o lascia controllare alla macchina quelle misurabili (\`for\` vuoto)`);
+    if (count > PER_ROLE) say(role, `${count} regole da tenere a mente, al massimo ${PER_ROLE}: unisci, ritira, o lascia controllare alla macchina quelle misurabili (\`"for": []\`)`);
   }
   rules.forEach((rule, at) => {
     for (const other of rules.slice(at + 1)) {

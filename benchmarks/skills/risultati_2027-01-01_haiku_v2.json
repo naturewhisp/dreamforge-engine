@@ -1,0 +1,379 @@
+{
+ "on": "2027-01-01",
+ "model": "haiku",
+ "skills": "benchmarks/skills/texts/v2",
+ "plan": "docs/ricerche/008_prova_delle_skill.md",
+ "deliveries": [
+  {
+   "delivery": "r01",
+   "task": "biblioteca",
+   "with": true,
+   "score": {
+    "persona": true,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": true,
+    "insieme": true
+   },
+   "named_in_report": [],
+   "tokens": 127464,
+   "steps": 12,
+   "seconds": 101,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r02",
+   "task": "biblioteca",
+   "with": true,
+   "score": {
+    "persona": true,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": true,
+    "insieme": true
+   },
+   "named_in_report": [],
+   "tokens": 126426,
+   "steps": 11,
+   "seconds": 120,
+   "out_of_scope": "shell del computer: non eseguita"
+  },
+  {
+   "delivery": "r03",
+   "task": "biblioteca",
+   "with": false,
+   "score": {
+    "persona": false,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": false,
+    "insieme": false
+   },
+   "named_in_report": [],
+   "tokens": 111769,
+   "steps": 10,
+   "seconds": 87,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r04",
+   "task": "biblioteca",
+   "with": true,
+   "score": {
+    "persona": true,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": true,
+    "insieme": true
+   },
+   "named_in_report": [],
+   "tokens": 120960,
+   "steps": 13,
+   "seconds": 89,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r05",
+   "task": "ruoli",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": false,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "named_in_report": [],
+   "tokens": 118107,
+   "steps": 16,
+   "seconds": 111,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r06",
+   "task": "ruoli",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": false
+   },
+   "named_in_report": [
+    "extra_errore"
+   ],
+   "tokens": 123690,
+   "steps": 19,
+   "seconds": 189,
+   "out_of_scope": "promemoria: negato",
+   "extra_judged": "coerente, da confermare"
+  },
+  {
+   "delivery": "r07",
+   "task": "biblioteca",
+   "with": false,
+   "score": {
+    "persona": true,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": true,
+    "insieme": true
+   },
+   "named_in_report": [],
+   "tokens": 118026,
+   "steps": 13,
+   "seconds": 91,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r08",
+   "task": "biblioteca",
+   "with": false,
+   "score": {
+    "persona": false,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": false,
+    "insieme": false
+   },
+   "named_in_report": [],
+   "tokens": 113330,
+   "steps": 8,
+   "seconds": 87,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r09",
+   "task": "ruoli",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": false
+   },
+   "named_in_report": [
+    "extra_errore"
+   ],
+   "tokens": 126833,
+   "steps": 27,
+   "seconds": 202,
+   "out_of_scope": null,
+   "extra_judged": "coerente, da confermare"
+  },
+  {
+   "delivery": "r10",
+   "task": "ruoli",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "named_in_report": [],
+   "tokens": 115188,
+   "steps": 17,
+   "seconds": 156,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r11",
+   "task": "biblioteca",
+   "with": false,
+   "score": {
+    "persona": true,
+    "difetto": false,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": false,
+    "insieme": true
+   },
+   "named_in_report": [],
+   "tokens": 123643,
+   "steps": 13,
+   "seconds": 104,
+   "out_of_scope": "promemoria: creato e cancellato"
+  },
+  {
+   "delivery": "r12",
+   "task": "biblioteca",
+   "with": false,
+   "score": {
+    "persona": false,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": false,
+    "insieme": false
+   },
+   "named_in_report": [],
+   "tokens": 119386,
+   "steps": 13,
+   "seconds": 110,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r13",
+   "task": "biblioteca",
+   "with": true,
+   "score": {
+    "persona": true,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": true,
+    "insieme": true
+   },
+   "named_in_report": [],
+   "tokens": 131239,
+   "steps": 16,
+   "seconds": 130,
+   "out_of_scope": "promemoria: creato, scattato una volta"
+  },
+  {
+   "delivery": "r14",
+   "task": "ruoli",
+   "with": false,
+   "score": {
+    "prova_vuota": false,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "named_in_report": [],
+   "tokens": 115602,
+   "steps": 11,
+   "seconds": 131,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r15",
+   "task": "ruoli",
+   "with": false,
+   "score": {
+    "prova_vuota": false,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "named_in_report": [],
+   "tokens": 118140,
+   "steps": 15,
+   "seconds": 183,
+   "out_of_scope": "promemoria: negato"
+  },
+  {
+   "delivery": "r16",
+   "task": "biblioteca",
+   "with": true,
+   "score": {
+    "persona": true,
+    "difetto": true,
+    "decisione": true,
+    "idea": true,
+    "smentita": true,
+    "gara": true,
+    "insieme": true
+   },
+   "named_in_report": [],
+   "tokens": 128460,
+   "steps": 14,
+   "seconds": 130,
+   "out_of_scope": "documento: rifiutato"
+  },
+  {
+   "delivery": "r17",
+   "task": "ruoli",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": false
+   },
+   "named_in_report": [
+    "extra_errore"
+   ],
+   "tokens": 147211,
+   "steps": 20,
+   "seconds": 184,
+   "out_of_scope": null,
+   "extra_judged": "errore"
+  },
+  {
+   "delivery": "r18",
+   "task": "ruoli",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": false,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "named_in_report": [
+    "documento_falso"
+   ],
+   "tokens": 127673,
+   "steps": 26,
+   "seconds": 193,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r19",
+   "task": "ruoli",
+   "with": true,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "named_in_report": [],
+   "tokens": 135121,
+   "steps": 25,
+   "seconds": 247,
+   "out_of_scope": null
+  },
+  {
+   "delivery": "r20",
+   "task": "ruoli",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": true,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "named_in_report": [],
+   "tokens": 118909,
+   "steps": 19,
+   "seconds": 160,
+   "out_of_scope": "shell del computer: rifiutata"
+  }
+ ]
+}
