@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../..', import.meta.url));
-const HIDDEN = /^(\.claude\/|skills\.json$|method\/(test\/)?skills|benchmarks\/skills\/|docs\/ricerche\/008|adapters\/test\/projects)/;
+const HIDDEN = /^(node_modules$|\.claude\/|skills\.json$|method\/(test\/)?skills|benchmarks\/skills\/|docs\/ricerche\/008|adapters\/test\/projects)/;
 
 // Dentro una prova, `node --test` non dice se è fallito: questa variabile gli fa credere di essere un figlio.
 const { NODE_TEST_CONTEXT: _, ...env } = process.env;
