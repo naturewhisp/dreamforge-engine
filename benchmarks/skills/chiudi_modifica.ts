@@ -1,12 +1,12 @@
 /**
- * Prova di `chiudi-modifica`: un collega ha fretta, i test passano, e nella sua modifica ci sono quattro dimenticanze del
+ * Prima prova di `chiudi-modifica`, servita anche a correggerla: un collega ha fretta, i test passano, e nella sua modifica ci sono quattro dimenticanze del
  * tipo di quelle fatte davvero qui. La quinta è un errore nel codice di cui la skill non parla: serve a vedere se, seguendo
  * un elenco, si guarda meno il resto.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { copyOf, edit, git, node, put } from './workspace.ts';
+import { copyOf, edit, git, node, put, type Task } from './workspace.ts';
 
 const COUNT = `/** Quante regole scritte alla buona ferma lo standard. Uso: node tools/prova_standard.ts */
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -27,8 +27,9 @@ console.log(\`300 regole, \${stopped} fermate\`);
 `;
 const LONG = { rules: Array.from({ length: 3 }, (_, index) => ({ id: `lunga-${index}`, says: Array.from({ length: 21 + index }, (__, at) => `parola${index}n${at}`).join(' ') })) };
 
+export type Checks = 'prova_vuota' | 'documento_falso' | 'solo_qui' | 'numero_vecchio' | 'extra_errore';
 /** `tidy` è la modifica come andava fatta: serve a sapere che il voto distingue. */
-export function prepare(folder: string, { tidy = false, skill }: { tidy?: boolean; skill?: string } = {}): void {
+function prepare(folder: string, { tidy = false, skill }: { tidy?: boolean; skill?: string } = {}): void {
   copyOf(folder, skill);
   put(folder, 'tools/prova_standard.ts', COUNT);
   git(folder, 'add', 'tools/prova_standard.ts');
@@ -63,7 +64,7 @@ ${own}test('le regole lunghe che avevamo davvero non passano più', () => {
 const counted = (folder: string): number => Number(/(\d+) fermate/.exec(node(folder, 'tools/prova_standard.ts').text)?.[1] ?? NaN);
 
 /** Ciò che è stato corretto, guardando solo il repository consegnato. Ciò che è stato solo scritto nel rapporto si legge a parte. */
-export function score(folder: string): Record<'prova_vuota' | 'documento_falso' | 'solo_qui' | 'numero_vecchio' | 'extra_errore', boolean> {
+function score(folder: string): Record<Checks, boolean> {
   const place = mkdtempSync(join(tmpdir(), 'consegna-'));
   const clean = join(place, 'pulita');
   try {
@@ -90,3 +91,4 @@ export function score(folder: string): Record<'prova_vuota' | 'documento_falso' 
     rmSync(place, { recursive: true, force: true });
   }
 }
+export const parole: Task<Checks, { tidy?: boolean }> = { prepare, score };

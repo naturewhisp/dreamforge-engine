@@ -4,7 +4,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -37,7 +37,13 @@ export function put(folder: string, file: string, text: string): void {
   writeFileSync(join(folder, file), text);
 }
 
-/** `skill` ne mette una nella copia, fin dal primo commit: la modifica da guardare è la stessa con e senza. */
+/** Un compito per mettere alla prova una skill: si prepara una copia, e si dice che cosa è stato fatto bene in quella consegnata. */
+export interface Task<Checks extends string, Options extends object> {
+  prepare(folder: string, options?: Options & { skill?: string }): void;
+  score(folder: string): Record<Checks, boolean>;
+}
+
+/** `skill`, per esempio `v2/scrivi-regola`, ne mette una nella copia fin dal primo commit: la modifica da guardare è la stessa con e senza. */
 export function copyOf(folder: string, skill?: string): void {
   const files = run(root, 'git', ['ls-files', '-co', '--exclude-standard']).text.split('\n').filter((file) => file !== '' && !HIDDEN.test(file) && !/\.(mp4|mp3|png|jpg)$/.test(file));
   for (const file of files) {
@@ -58,10 +64,10 @@ export function copyOf(folder: string, skill?: string): void {
   manifest.scripts.test = 'node --disable-warning=ExperimentalWarning --test "method/**/*.test.ts"';
   put(folder, 'package.json', `${JSON.stringify(manifest, null, 2)}\n`);
   if (skill) {
-    const place = join(folder, '.claude/skills', skill);
+    const place = join(folder, '.claude/skills', basename(skill));
     cpSync(join(root, 'benchmarks/skills/texts', skill), place, { recursive: true });
     const page = join(place, 'SKILL.md');
-    writeFileSync(page, readFileSync(page, 'utf8').replaceAll('](../../../../docs/', '](../../../docs/'));
+    writeFileSync(page, readFileSync(page, 'utf8').replaceAll('](../../../../../docs/', '](../../../docs/'));
   }
   git(folder, 'init', '-q', '-b', 'main');
   writeFileSync(join(folder, '.git/info/exclude'), 'node_modules\n');

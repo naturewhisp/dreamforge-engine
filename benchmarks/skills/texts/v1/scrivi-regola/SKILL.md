@@ -5,7 +5,7 @@ description: Da usare quando si aggiunge, cambia o ritira una regola in un rules
 
 # Scrivere una regola di progetto
 
-Una regola dice **che cosa deve risultare**, da dove viene e che cosa la smentirebbe. Lo standard completo è in [docs/10](../../../../docs/10_regole_di_progetto.md).
+Una regola dice **che cosa deve risultare**, da dove viene e che cosa la smentirebbe. Lo standard completo è in [docs/10](../../../../../docs/10_regole_di_progetto.md).
 
 ## Prima, tre scelte
 

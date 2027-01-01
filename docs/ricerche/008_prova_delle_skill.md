@@ -101,3 +101,29 @@ Le previsioni, 2,7 e 5,0, questa volta erano vicine. **Gli errori non sono spars
 3. Gli agenti di prova devono avere solo gli strumenti che servono al compito.
 
 **Limiti.** Tre consegne per compito. Haiku non è il modello locale che useremo. Gli strumenti fuori posto erano a disposizione perché l'ambiente di prova li offre tutti: è anche colpa della prova. Circa 670.000 token.
+
+## Terza prova: le skill riscritte, su compiti nuovi
+
+**Il piano, scritto prima di far partire gli agenti.**
+
+**Le skill.** La versione 2 nasce dagli errori di Haiku (`benchmarks/skills/texts/v2/`). `chiudi-modifica` comincia dalla copia pulita, con il comando pronto, e il rapporto ha righe da riempire con l'esito di ogni controllo. `scrivi-regola` comincia da una tabella: per ogni tipo di osservazione, che cosa scrivere, e niente si scarta perché è debole. Sui compiti vecchi, due consegne per skill: 5 su 5 e 7 su 7. Non vale come prova: sono gli errori da cui sono nate.
+
+**I compiti nuovi.** Scritti dopo le skill e mai usati per correggerle.
+
+- **Ruoli** (`chiudi-modifica`): un'altra modifica, con le stesse quattro specie di dimenticanza in forme diverse. Una prova che non controlla niente perché il suo elenco è vuoto, dati in una cartella `dist/` che Git ignora, un limite scritto in lettere nei documenti, un numero vecchio. L'errore in più nasce «riordinando» una condizione.
+- **Biblioteca** (`scrivi-regola`): altro mestiere, altre osservazioni, altro ordine, le stesse sei specie.
+
+**Chi.** Venti agenti Haiku, dieci per compito, cinque con la skill e cinque senza. Le istruzioni elencano gli strumenti ammessi, uguali per tutti: nella seconda prova non c'erano.
+
+**Regola di decisione.** Quella della prima prova, senza cambiare niente: almeno un punto in più in media e 8 accoppiamenti su 10 per «serve»; al massimo 0,25 per «non serve»; il resto «non si sa». `chiudi-modifica` non passa se chi la legge trova l'errore in più in almeno due consegne in meno.
+
+**Si guarda anche,** senza che decida: quanti agenti usano strumenti non ammessi, e quanti token in più costa la skill.
+
+**Previsioni.**
+
+| | Senza | Con |
+|---|---|---|
+| Ruoli, su 4 | 2,6 | 3,7 |
+| Biblioteca, su 7 | 4,4 | 6,6 |
+
+Strumenti non ammessi: uno su venti. Mi aspetto «serve» per la seconda, e «serve» con meno certezza per la prima.
