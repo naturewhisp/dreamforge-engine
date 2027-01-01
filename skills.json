@@ -11,7 +11,7 @@
       "hash": "1ef71ec0aed3e80f",
       "state": "in prova",
       "because": "dicembre 2026: una regola passava solo dove c'erano anche gli altri repository, una prova nuova falliva per il motivo sbagliato, i numeri di una ricerca venivano da una versione precedente del codice",
-      "refuted_if": "su modifiche preparate con una dimenticanza dentro, chi ha la skill se ne accorge quanto chi non ce l'ha"
+      "refuted_if": "su modifiche preparate con una dimenticanza dentro, chi ha la skill se ne accorge quanto chi ha solo AGENTS.md (ricerca 008)"
     },
     {
       "name": "scrivi-regola",
@@ -23,7 +23,7 @@
       "hash": "a6a8803fca2caf35",
       "state": "in prova",
       "because": "ricerca 003: i motivi che ci eravamo dati erano quasi sempre sbagliati, e una regola è stata ritirata perché valeva su una macchina sola",
-      "refuted_if": "partendo dalle stesse osservazioni, chi ha la skill scrive al primo colpo tante regole in regola con lo standard quante chi non ce l'ha"
+      "refuted_if": "partendo dalle stesse osservazioni e con un solo tentativo, chi ha la skill ne traduce bene in regole tante quante chi ha solo docs/10 (ricerca 008)"
     }
   ],
   "retired": []
