@@ -54,7 +54,7 @@ Gli ADR da 001 a 008 risalgono al 2026-06-03 e sono stati rivisti il 2026-12-27.
 | 042 | Quando si crea, quando si sogna, quando ci si ferma | Accettata, corretta dalla 043 |
 | 043 | Si impara quando c'è qualcosa da imparare, e si lascia il computer a chi lo usa | Accettata |
 | 044 | Il gioco gioca sé stesso, con limiti umani | Accettata |
-| 045 | Le skill insegnano, il kernel governa | Proposta |
+| 045 | Le skill insegnano, il kernel governa | Accettata |
 
 ---
 
@@ -1241,7 +1241,7 @@ Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrim
 
 ## ADR-045: le skill insegnano, il kernel governa
 
-**Stato:** Proposta il 2026-12-31. Precisa ADR-004 (MCP) e ADR-014 (scala dei miglioramenti).
+**Stato:** Accettata il 2027-01-01. Precisa ADR-004 (MCP) e ADR-014 (scala dei miglioramenti).
 
 **Contesto.** Il responsabile del progetto propone di dare all'harness una serie di skill e di server MCP, nostri o di altri, per strutturare e governare meglio la squadra. Una skill, nel formato comune [F75], è una cartella con un testo che spiega come si fa una cosa; l'agente la legge quando gli serve. Le prove dicono tre cose:
 
