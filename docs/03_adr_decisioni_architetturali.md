@@ -1251,7 +1251,7 @@ Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrim
 
 **Decisione.**
 
-1. **Una skill è un consiglio.** Chi lavora può non seguirla. Ruoli, permessi e veti restano nel kernel e nel verificatore. Una skill che chiede permessi da sola (`allowed-tools`) non passa.
+1. **Una skill è un consiglio.** Chi lavora può non seguirla. Ruoli, permessi e veti restano nel kernel e nel verificatore. Una skill che chiede permessi da sola (`allowed-tools`) non passa. Lo si è visto il 2027-01-01: quattro agenti Haiku su sei hanno usato strumenti che non c'entravano, benché le istruzioni dicessero di restare nella propria cartella (ricerca 008). **Ciò che un agente non deve fare non deve poterlo fare.**
 2. **Tre parole per tre cose**, che finora si chiamavano tutte «skill»:
 
 | Parola | Che cos'è | Dove |
@@ -1271,7 +1271,7 @@ Il lavoro dello studio non conta come computer occupato, nipoti compresi: altrim
 
 **Dove stanno.** In `.claude/skills/`, perché Claude Code legge solo lì; diversi altri strumenti cercano in `.agents/skills/` [F75]. Una copia nei due posti finirebbe per divergere, e i collegamenti tra cartelle su Windows danno problemi. `AGENTS.md` indica la cartella a tutti gli altri.
 
-**Le prime due**, `chiudi-modifica` e `scrivi-regola`, erano ricavate da ciò che era già scritto e da errori fatti davvero qui. **Il 2027-01-01 hanno perso il confronto e sono state ritirate** ([ricerca 008](ricerche/008_prova_delle_skill.md)): venti agenti, venti consegne perfette, con e senza. A un modello capace bastano `AGENTS.md` e `docs/10`. Il registro quindi è vuoto, e va bene così: serve a M2, dove lavora un modello piccolo, che secondo le prove è quello che ci guadagna.
+**Le prime due**, `chiudi-modifica` e `scrivi-regola`, erano ricavate da ciò che era già scritto e da errori fatti davvero qui. **Il 2027-01-01 hanno perso il confronto e sono state ritirate** ([ricerca 008](ricerche/008_prova_delle_skill.md)): venti agenti, venti consegne perfette, con e senza. A un modello capace bastano `AGENTS.md` e `docs/10`. A uno piccolo no: Haiku, senza skill, sbaglia sempre negli stessi punti, 3 su 4 e 4,3 su 7. Lì una skill può servire, scritta su quegli errori; il confronto è da fare. Per ora il registro è vuoto.
 
 **Limiti.** Le prove citate riguardano agenti da terminale con modelli commerciali, non un modello locale che progetta livelli. I limiti di 500 parole e tre skill per ruolo sono *valori iniziali*. Il controllo non capisce il testo: una skill cattiva scritta in chiaro la ferma solo chi la legge. L'effetto sullo studio si misura con il modello vero, in M2.
 

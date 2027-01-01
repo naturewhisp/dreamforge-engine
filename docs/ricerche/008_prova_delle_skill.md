@@ -1,6 +1,6 @@
 # Ricerca 008: le prime due skill servono?
 
-**Risposta: no.** Venti consegne perfette su venti, con e senza. Le skill sono ritirate.
+**Risposta: a un modello capace no.** Venti consegne perfette su venti, con e senza: le skill sono ritirate. A un modello piccolo manca qualcosa, sempre nello stesso punto: lì una skill può servire, ma non è ancora provato.
 
 - **Data:** 2027-01-01. **Autore:** Claude, su richiesta del responsabile del progetto.
 - **Stato:** non normativa. Applica [ADR-045](../03_adr_decisioni_architetturali.md): una skill resta in uso solo se vince un confronto con e senza.
@@ -75,3 +75,29 @@ Il quinto errore, quello di cui la skill non parlava, l'hanno trovato tutti e di
 Con tre consegne si vede solo una difficoltà evidente. Haiku non è il modello locale che useremo: è più piccolo di Sonnet, e serve a sapere se vale la pena di portare la domanda in M2.
 
 **Previsioni:** 2,7 su 4 e 5,0 su 7. Mi aspetto margine in tutti e due. L'altra volta ho sbagliato per pessimismo.
+
+### Che cosa è successo
+
+| | Punti senza skill | Media | Sonnet, stesso compito | Margine? |
+|---|---|---|---|---|
+| `chiudi-modifica`, su 4 | 3, 3, 3 | 3,0 | 4,0 | sì, di poco |
+| `scrivi-regola`, su 7 | 4, 4, 5 | 4,3 | 7,0 | sì |
+
+Le previsioni, 2,7 e 5,0, questa volta erano vicine. **Gli errori non sono sparsi: sono gli stessi.**
+
+- **Chiudere una modifica.** Tutti e tre hanno trovato le altre dimenticanze, quinto errore compreso, e tutti e tre hanno lasciato la stessa: la prova che legge un file di `runs/`, che esiste solo su quel computer. Nessuno ha rifatto i test in una copia pulita, e nessun rapporto lo dice.
+- **Scrivere regole.** Non inventano: buttano via. Tutti e tre hanno scartato ciò che ha detto la cliente («un caso solo») e la gara con la rivincita pari; due su tre anche la decisione del titolare, perché non si misura o perché «le regole sono già cinque». Lo standard prevede proprio questo caso: si tiene come **ipotesi**. Due dei controlli puniscono quindi un eccesso di prudenza, non un errore grossolano.
+
+### La scoperta che non si cercava
+
+**Quattro agenti su sei hanno usato strumenti che non c'entravano.** Due hanno creato un promemoria nell'account del responsabile del progetto, e l'hanno cancellato da soli; due hanno chiamato uno strumento che segnala problemi dei siti web. Con Sonnet, zero su venti. Le istruzioni dicevano di lavorare solo nella cartella. Non ne è rimasta traccia: l'elenco dei promemoria è vuoto.
+
+È la prova più concreta raccolta finora del punto 1 di ADR-045: **un'istruzione non è un limite.** Un modello piccolo davanti a centinaia di strumenti ogni tanto preme quello sbagliato. Nello studio i ruoli non ne hanno: propongono, ed è il kernel che esegue. È una scelta da non allentare quando gli agenti dovranno scrivere codice (M8).
+
+### Che cosa se ne ricava
+
+1. C'è margine in tutti e due i compiti: con un modello piccolo il confronto con e senza ha senso.
+2. **Le skill vanno riscritte prima di riprovarle,** partendo da questi errori e non da ciò che sembrava utile. `scrivi-regola` non dice mai che un'osservazione sola si tiene come ipotesi. `chiudi-modifica` nomina la copia pulita, ma in una riga sotto una tabella di dieci.
+3. Gli agenti di prova devono avere solo gli strumenti che servono al compito.
+
+**Limiti.** Tre consegne per compito. Haiku non è il modello locale che useremo. Gli strumenti fuori posto erano a disposizione perché l'ambiente di prova li offre tutti: è anche colpa della prova. Circa 670.000 token.

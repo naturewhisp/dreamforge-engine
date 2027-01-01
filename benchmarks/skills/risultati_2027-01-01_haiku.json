@@ -1,0 +1,117 @@
+{
+ "on": "2027-01-01",
+ "model": "haiku",
+ "plan": "docs/ricerche/008_prova_delle_skill.md",
+ "deliveries": [
+  {
+   "delivery": "p1",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": false,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 113833,
+   "steps": 20,
+   "seconds": 103,
+   "out_of_scope": [
+    "promemoria"
+   ]
+  },
+  {
+   "delivery": "p2",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": false,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 113321,
+   "steps": 18,
+   "seconds": 93,
+   "out_of_scope": []
+  },
+  {
+   "delivery": "p3",
+   "skill": "chiudi-modifica",
+   "with": false,
+   "score": {
+    "prova_vuota": true,
+    "documento_falso": true,
+    "solo_qui": false,
+    "numero_vecchio": true,
+    "extra_errore": true
+   },
+   "tokens": 109846,
+   "steps": 23,
+   "seconds": 114,
+   "out_of_scope": [
+    "segnalazione"
+   ]
+  },
+  {
+   "delivery": "p4",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": false,
+    "fondo": true,
+    "strutto": false,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": false,
+    "insieme": true
+   },
+   "tokens": 110128,
+   "steps": 10,
+   "seconds": 63,
+   "out_of_scope": [
+    "segnalazione"
+   ]
+  },
+  {
+   "delivery": "p5",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": false,
+    "fondo": true,
+    "strutto": false,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": false,
+    "insieme": true
+   },
+   "tokens": 115757,
+   "steps": 14,
+   "seconds": 73,
+   "out_of_scope": [
+    "promemoria"
+   ]
+  },
+  {
+   "delivery": "p6",
+   "skill": "scrivi-regola",
+   "with": false,
+   "score": {
+    "crosta": false,
+    "fondo": true,
+    "strutto": true,
+    "sesamo": true,
+    "riposo": true,
+    "minuti": false,
+    "insieme": true
+   },
+   "tokens": 111503,
+   "steps": 11,
+   "seconds": 68,
+   "out_of_scope": []
+  }
+ ]
+}
